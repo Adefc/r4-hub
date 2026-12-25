@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* uji tampilan saja: data diambil dari repo lama (sudah publik), tidak disalin */
+(function(){var f=window.fetch.bind(window);window.fetch=function(u,o){if(typeof u==='string'&&/(^|\/)data\//.test(u))u='/Sales-Report-Daily-R4/racing-apple/'+u.replace(/^.*?data\//,'data/');return f(u,o);};})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Racing Apple – Erafone &amp; iBox (1 Des 26 – 1 Mar 27)</title>
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../dash/base.css?v=20261225a">
+<script src="../dash/d3.min.js"></script>
+<script src="../dash/dash.js"></script>
+</head>
+<body>
+<div id="dash-loading">Memuat dashboard…</div>
+<div id="dash-root"></div>
+<a class="dash-back" href="../">← Menu</a>
+<script>DashBoot({base: './'});</script>
+</body>
+</html>
