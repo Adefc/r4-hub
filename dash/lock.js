@@ -93,14 +93,14 @@
     'radial-gradient(55vmax 55vmax at 100% 100%,rgba(56,99,235,.32),transparent 60%),radial-gradient(40vmax 40vmax at 90% 10%,rgba(168,85,247,.16),transparent 60%)}' +
     '#r4lk:after{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);' +
     'background-size:32px 32px;-webkit-mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 75%);mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 75%)}' +
-    '#r4lk .mp{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}' +
-    '#r4lk .mp .c{fill:rgba(255,255,255,.045);stroke:rgba(255,255,255,.09);stroke-width:1}' +
+    '#r4lk .mp{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}' +
+    '#r4lk .mp .c{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.06);stroke-width:1;filter:blur(3px)}' +
     '#r4lk .mp .k,#r4lk .mp .j,#r4lk .mp .b{stroke-width:1.6;stroke-linejoin:round}' +
-    '#r4lk .mp .k{fill:rgba(249,115,22,.2);stroke:rgba(251,146,60,.85);filter:drop-shadow(0 0 10px rgba(249,115,22,.55))}' +
-    '#r4lk .mp .j{fill:rgba(59,130,246,.22);stroke:rgba(96,165,250,.9);filter:drop-shadow(0 0 10px rgba(59,130,246,.55))}' +
-    '#r4lk .mp .b{fill:rgba(168,85,247,.3);stroke:rgba(192,132,252,.95);filter:drop-shadow(0 0 8px rgba(168,85,247,.6))}' +
-    '#r4lk .mp .d circle{fill:#fff;filter:drop-shadow(0 0 6px #fff)}' +
-    '#r4lk .mp .l text{fill:rgba(255,255,255,.78);font:700 19px system-ui,-apple-system,sans-serif;letter-spacing:.18em}' +
+    '#r4lk .mp .k{fill:rgba(249,115,22,.18);stroke:rgba(251,146,60,.55);filter:blur(2.5px) drop-shadow(0 0 16px rgba(249,115,22,.4))}' +
+    '#r4lk .mp .j{fill:rgba(59,130,246,.2);stroke:rgba(96,165,250,.6);filter:blur(2.5px) drop-shadow(0 0 16px rgba(59,130,246,.4))}' +
+    '#r4lk .mp .b{fill:rgba(168,85,247,.28);stroke:rgba(192,132,252,.7);filter:blur(2px) drop-shadow(0 0 14px rgba(168,85,247,.45))}' +
+    '#r4lk .mp .d circle{fill:rgba(255,255,255,.85);filter:blur(1px) drop-shadow(0 0 8px #fff)}' +
+    '#r4lk .mp .l text{fill:rgba(255,255,255,.6);font:700 19px system-ui,-apple-system,sans-serif;letter-spacing:.18em}' +
     '#r4lk form{position:relative;z-index:1;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;padding:28px 22px 24px;border-radius:24px;' +
     'background:rgba(22,27,34,.62);border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);' +
     '-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}' +
