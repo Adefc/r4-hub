@@ -1867,3 +1867,11 @@ html { -webkit-tap-highlight-color: transparent; }
 .cap-actions button { min-height: 42px; padding: 0 18px; }
 .cap-actions [hidden] { display: none; }
 .cap-actions .btn-mini-pill { background: #1e2636; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.22); }
+
+/* 25 Des: latar penuh di belakang header lengket, supaya isi halaman tidak terlihat di celah atas saat scroll */
+.top::before {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  height: calc(100% - 18px);
+  background: linear-gradient(var(--bg) 0, var(--bg) 62%, transparent);
+  pointer-events: none;
+}
