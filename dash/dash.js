@@ -532,7 +532,7 @@
     hd.classList.add('dash-hdr');
     var ph = document.createElement('div'); ph.className = 'dash-hdr-ph'; ph.setAttribute('aria-hidden', 'true');
     hd.parentNode.insertBefore(ph, hd);
-    var stuck = false, fullH = 0, fixH = 0, GAP = 6;
+    var stuck = false, fullH = 0, fixH = 0, GAP = 0;
     function narrow() { return window.innerWidth < 720; }
     function measureFix() {
       var was = stuck; if (!was) hd.classList.add('dash-hdr-fix');

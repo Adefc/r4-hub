@@ -85,7 +85,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 
 /* ===== Header beku di atas (Racing Apple, Financing, Google Review) ===== */
 .dash-hdr-ph{display:none;flex:0 0 auto;max-width:100%}
-.dash-hdr.dash-hdr-fix{position:fixed!important;top:6px!important;z-index:45!important;margin:0!important;transform:none!important;opacity:1!important;animation:none!important;
+.dash-hdr.dash-hdr-fix{position:fixed!important;top:0!important;z-index:45!important;margin:0!important;transform:none!important;opacity:1!important;animation:none!important;
   background-color:#141824!important;box-shadow:0 12px 28px rgba(0,0,0,.5)!important;max-height:calc(100vh - 80px);overflow:auto;scrollbar-width:none}
 .dash-hdr.dash-hdr-fix::-webkit-scrollbar{display:none}
 .dash-hdr.dash-hdr-fix::before,.dash-hdr.dash-hdr-fix::after{pointer-events:none}
@@ -141,3 +141,6 @@ html.dl-bv .bv-sidefoot span+span:before{content:'·'!important;display:inline!i
 /* 25 Des: strip tetap di atas layar (warna latar halaman) supaya isi tidak terlihat di celah atas header lengket saat scroll.
    position:fixed + left/right 0: tidak menambah lebar halaman. z-index 1: di bawah header/side bar lengket (z>=2). */
 body::before{content:"";position:fixed;z-index:1;left:0;right:0;top:0;height:calc(16px + env(safe-area-inset-top));background:inherit;pointer-events:none}
+
+/* 25 Des: di HP header beku menempel rata atas, selebar layar (tanpa celah di atas/samping). */
+.dash-hdr.dash-hdr-fix.dash-hdr-cmp{left:0!important;right:0!important;width:auto!important;border-radius:0 0 14px 14px!important;padding-top:calc(8px + env(safe-area-inset-top))!important;border-top:0!important}
