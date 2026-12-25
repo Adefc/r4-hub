@@ -104,7 +104,6 @@
       el.innerHTML = '<form autocomplete="on"><div class="t" id="r4lkT">Sales Review R4</div><div class="s">Masuk untuk membuka dashboard</div>' +
         '<label>Username<input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>' +
         '<label>Password<input type="password" name="password" autocomplete="current-password" required></label>' +
-        '<label class="r"><input type="checkbox" name="keep" checked>Ingat di perangkat ini</label>' +
         '<div class="e" role="alert" aria-live="polite"></div><button type="submit">Masuk</button></form>';
       document.body.appendChild(el);
       var f = el.querySelector('form'), err = el.querySelector('.e'), btn = el.querySelector('button');
@@ -116,9 +115,8 @@
           var lock = await (await rawFetch(ROOT + 'lock.json', { cache: 'no-cache' })).json();
           if (f.username.value.trim().toLowerCase() !== lock.user) throw new Error('Username atau password salah');
           var key = await unlock(lock, f.password.value).catch(function () { throw new Error('Username atau password salah'); });
-          var keep = f.keep.checked;
           sessionStorage.setItem('r4lock', '1'); sessionStorage.removeItem('r4lock_retry');
-          await db('readwrite', function (s) { return s.put({ key: key, session: !keep }, 'priv'); }).catch(function () {});
+          await db('readwrite', function (s) { return s.put({ key: key, session: true }, 'priv'); }).catch(function () {});
           el.remove(); giveKey(key);
         } catch (e) {
           err.textContent = /salah/.test(e.message) ? e.message : 'Gagal membuka. Cek koneksi lalu coba lagi.';
@@ -130,7 +128,8 @@
   }
 
   db('readonly', function (s) { return s.get('priv'); }).then(function (v) {
-    if (v && v.key && (!v.session || sessionStorage.getItem('r4lock'))) giveKey(v.key);
+    // selalu minta login: kunci hanya berlaku selama tab/aplikasi ini terbuka (Adee, 25 Des)
+    if (v && v.key && sessionStorage.getItem('r4lock')) giveKey(v.key);
     else { if (v) logout(); gate(sessionStorage.getItem('r4lock_retry') ? 'Silakan masuk lagi.' : ''); }
   }, function () { gate(''); });
 })(typeof window !== 'undefined' ? window : globalThis);
