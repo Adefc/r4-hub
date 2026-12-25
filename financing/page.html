@@ -1,0 +1,1081 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1117">
+<style>
+.fx{--nav:#14234b;--nav2:#1d3166;--h:'Poppins','DM Sans',var(--font-anthropic-sans),system-ui,sans-serif;--s:'DM Sans',var(--font-anthropic-sans),system-ui,sans-serif;font-family:var(--s);font-size:16px;color:var(--color-fg);-webkit-font-smoothing:antialiased}
+.fx *{box-sizing:border-box}
+.fx .ok{color:var(--color-ok)}.fx .bad{color:var(--color-bad)}.fx .warn{color:var(--color-warn)}.fx .mute{color:var(--color-fg-muted)}
+.fx-shell{display:grid;grid-template-columns:190px minmax(0,1fr);gap:var(--cds-gap-lg);align-items:start}
+.fx-side{position:sticky;top:12px;z-index:5;background:linear-gradient(180deg,var(--nav),var(--nav2));color:#fff;border-radius:16px;padding:18px 12px;min-height:520px}
+.fx-brand{text-align:center;padding:2px 0 14px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:12px}
+.fx-logo{width:54px;height:54px;margin:0 auto 8px;border-radius:50%;border:2px solid rgba(255,255,255,.75);display:grid;place-items:center;font:700 19px var(--h);letter-spacing:.04em}
+.fx-brand b{display:block;font:700 15px var(--h);letter-spacing:.14em}
+.fx-brand span{font-size:13px;opacity:.72}
+.fx-nav{display:flex;flex-direction:column;gap:3px}
+.fx-nav a{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.82);text-decoration:none;font:500 15px var(--h);padding:9px 10px;border-radius:10px;position:relative}
+.fx-nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.fx-nav a.on{background:#fff;color:var(--nav);font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.fx-nav a.on:before{content:'';position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#f08c2e}
+.fx-nav svg{width:16px;height:16px;flex:none}
+.fx-sidefoot{margin-top:16px;font-size:13px;opacity:.68;line-height:1.5;padding:0 6px}
+.fx-top{background:linear-gradient(90deg,var(--nav),var(--nav2));color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:var(--cds-gap-md);display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
+.fx-top h1{margin:0;font:700 1.6rem/1.15 var(--h);letter-spacing:-.01em}
+.fx-top p{margin:3px 0 0;font-size:14.5px;opacity:.85}
+.fx-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fx-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:5px 9px;font:500 14px var(--h);white-space:nowrap}
+.fx-pill select,.fx-pill input{all:unset;cursor:pointer;font:600 14px var(--h);color:#fff;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.fx-pill select{padding-right:14px;background:no-repeat right center/9px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E")}
+.fx-pill select option{color:#14234b}
+.fx-pill input[type=date]{color-scheme:dark}
+.fx-pill.date{background:#f08c2e;border-color:#f08c2e}
+.fx-step{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.22);font-weight:700}
+.fx-step:disabled{opacity:.35;cursor:default}
+.fx-btn{all:unset;cursor:pointer;background:#fff;color:var(--nav);border-radius:8px;padding:6px 12px;font:600 14px var(--h)}
+.fx-note{margin:0 0 var(--cds-gap-md);padding:9px 14px;border-radius:10px;background:color-mix(in srgb,#f08c2e 14%,transparent);border:1px solid color-mix(in srgb,#f08c2e 45%,transparent);font-size:15px}
+.fx-intro{font-size:15.5px;line-height:1.6;margin:0 0 var(--cds-gap-md);padding:12px 16px;border:1px solid var(--color-border-line);border-left:4px solid #f08c2e;border-radius:12px;background:var(--color-panel)}
+.fx-intro b{font-variant-numeric:tabular-nums}
+.fx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)}
+.fx-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:14px;padding:14px 16px;min-width:0;position:relative}
+.fx-kpi{display:grid;grid-template-columns:42px minmax(0,1fr);gap:2px 12px;align-items:center}
+.fx-ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;grid-row:span 2}
+.fx-ico svg{width:21px;height:21px}
+.fx-kpi h3{margin:0;font:500 13px var(--h);letter-spacing:.05em;text-transform:uppercase;color:var(--color-fg-muted)}
+.fx-big{font:700 1.45rem/1.15 var(--h);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.15em}
+.fx-sub{grid-column:1/-1;font-size:14px;color:var(--color-fg-muted);margin-top:4px;line-height:1.5}
+.fx-sub b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
+.fx-sub b.ok{color:var(--color-ok)}.fx-sub b.bad{color:var(--color-bad)}.fx-sub b.warn{color:var(--color-warn)}
+.fx-sec{margin:var(--cds-gap-xl) 0 var(--cds-gap-md);scroll-margin-top:12px}
+.fx-sec h2{margin:0;font:700 1.3rem var(--h);letter-spacing:-.01em}
+.fx-sec p{margin:3px 0 0;color:var(--color-fg-muted);font-size:15px;line-height:1.5}
+.fx-row{display:grid;gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)}
+.fx-r2{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.fx-r21{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.fx-card h3.t{margin:0 0 10px;font:600 14.5px var(--h);letter-spacing:.04em;text-transform:uppercase}
+.fx-card h3.t small{text-transform:none;letter-spacing:0;color:var(--color-fg-muted);font-weight:400;margin-left:6px;font-family:var(--s)}
+.fx-chart{position:relative;min-height:240px}
+.fx-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.fx-chart text,.fx-donut text{font-family:var(--s)}
+.fx .fx-axis text,.fx .fx-grid text{fill:var(--cds-text-secondary);font-size:13px}
+.fx .fx-axis .domain{stroke:var(--cds-chart-axis)}.fx .fx-axis line{stroke:var(--cds-chart-axis)}
+.fx .fx-grid line{stroke:var(--cds-chart-grid)}
+.fx svg .fx-unit,.fx svg .fx-sub{fill:var(--cds-text-secondary);font-size:12.5px}
+.fx svg .fx-val{fill:var(--color-fg);font-size:12.5px;font-weight:600}
+.fx .fx-bar-sales{fill:color-mix(in srgb,var(--color-fg) 13%,transparent)}
+.fx .fx-col.cut .fx-bar-sales{fill:color-mix(in srgb,#f08c2e 35%,transparent);stroke:#f08c2e;stroke-width:1.5}
+.fx .fx-col:hover .fx-bar-sales{fill:color-mix(in srgb,var(--color-fg) 22%,transparent)}
+.fx .fx-line-pct{fill:none;stroke:var(--color-fg);stroke-width:1.6}
+.fx .fx-dot-pct{fill:var(--color-panel);stroke:var(--color-fg);stroke-width:1.4}
+.fx .fx-line-lm{fill:none;stroke:var(--cds-chart-reference,#888);stroke-width:1.4;stroke-dasharray:4 3}
+.fx-legline{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--color-fg-muted);margin-top:8px}
+.fx-legline i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fx-legline i.ln{height:2px;width:14px;border-radius:0;vertical-align:3px}
+.fx-legline i.dash{height:0;width:14px;border-top:2px dashed var(--cds-chart-reference,#888);border-radius:0;background:none;vertical-align:3px}
+.fx-tip{position:absolute;z-index:6;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.55;min-width:190px;font-variant-numeric:tabular-nums;color:var(--color-fg)}
+.fx-tip b{display:block;margin-bottom:2px}
+.fx-tip .r{display:flex;justify-content:space-between;gap:14px}
+.fx-tip .k{color:var(--cds-text-secondary);display:inline-flex;align-items:center;gap:5px}
+.fx-tip .k i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.fx-donut{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;align-items:center;min-height:190px;position:relative}
+.fx-donut svg{display:block;width:100%}
+.fx svg .fx-dn-big{font:700 17px var(--h);fill:var(--color-fg)}
+.fx svg .fx-dn-cap{font-size:11.5px;fill:var(--cds-text-secondary)}
+.fx-leg{list-style:none;margin:0;padding:0;font-size:14.5px}
+.fx-leg li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--color-border-line)}
+.fx-leg li:last-child{border-bottom:0}
+.fx-leg i{width:10px;height:10px;border-radius:3px;flex:none}
+.fx-leg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-leg b{font:600 14.5px var(--h);font-variant-numeric:tabular-nums}
+.fx-leg small{color:var(--color-fg-muted);width:3em;text-align:right}
+.fx-empty{color:var(--color-fg-muted);font-size:15px;padding:20px 0}
+.fx-fincards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)}
+.fx-fc{border-top:4px solid var(--c);padding:12px 14px}
+.fx-fc h4{margin:0 0 4px;font:700 16px var(--h);display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.fx-fc h4 small{font:500 13.5px var(--s);color:var(--color-fg-muted)}
+.fx-fc .v{font:700 1.2rem var(--h);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-fc dl{display:grid;grid-template-columns:auto auto;gap:3px 8px;margin:8px 0 0;font-size:14px}
+.fx-fc dt{color:var(--color-fg-muted)}.fx-fc dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.fx-scroll{overflow:auto;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);max-height:640px}
+.fx-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px;font-variant-numeric:tabular-nums}
+.fx-tbl th{position:sticky;top:0;z-index:2;background:var(--color-panel);text-align:right;font:600 13px var(--h);color:var(--color-fg-muted);padding:8px 9px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.fx-tbl thead tr.g th{text-align:center;color:#fff;background:var(--nav);border-left:1px solid rgba(255,255,255,.18)}
+.fx-tbl thead tr.g th:first-child{text-align:left}
+.fx-tbl thead tr.g th.c-hci{background:#d7263d}.fx-tbl thead tr.g th.c-ind{background:#3b6fe0}.fx-tbl thead tr.g th.c-kdv{background:#f08c2e}.fx-tbl thead tr.g th.c-akl{background:#e0457b}.fx-tbl thead tr.g th.c-spl{background:#7c4ddb}.fx-tbl thead tr.g th.c-fo{background:#8a94a6}.fx-tbl thead tr.g th.c-tot{background:#c98a00}
+.fx-tbl thead tr.g + tr th{top:31px}
+.fx-tbl td{padding:7px 9px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.fx-tbl th:first-child,.fx-tbl td:first-child,.fx-tbl th.l,.fx-tbl td.l{text-align:left}
+.fx-tbl th:first-child,.fx-tbl td:first-child{position:sticky;left:0;z-index:1;background:var(--color-panel);box-shadow:1px 0 0 var(--color-border-line)}
+.fx-tbl thead th:first-child{z-index:3}
+.fx-tbl thead tr.g th:first-child{background:var(--nav)}
+.fx-tbl td.b{font-weight:600}
+.fx-tbl td.zero{color:var(--color-fg-muted);opacity:.6}
+.fx-tbl tr.tot td{font-weight:700;background:color-mix(in srgb,var(--nav) 10%,var(--color-panel));border-top:2px solid var(--color-border-line)}
+.fx-tbl tr.cut td{background:color-mix(in srgb,#f08c2e 14%,var(--color-panel))}
+.fx-tbl tr.hl td{background:color-mix(in srgb,#f08c2e 8%,var(--color-panel))}
+.fx-tbl tr.mutedrow td{color:var(--color-fg-muted);font-style:italic}
+.fx-tbl tbody tr:hover td{background:color-mix(in srgb,var(--color-fg) 5%,var(--color-panel))}
+.fx-tbl th.sortable{cursor:pointer;user-select:none}.fx-tbl th.sortable:hover,.fx-tbl th.sorted{color:var(--color-fg)}
+.fx-tbl thead tr.g th.sortable:hover,.fx-tbl thead tr.g th.sorted{color:#fff}
+.fx-tbl th.sorted:after{content:' ↕';font-size:12px}
+.fx-store{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.fx-tag{display:block;font-size:12.5px;color:var(--color-fg-muted)}
+.fx-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+.fx-cb{display:inline-flex;align-items:center;gap:7px;justify-content:flex-end}
+.fx-cb .bar{width:56px;height:6px;border-radius:99px;background:var(--cds-chart-grid);position:relative;overflow:hidden}
+.fx-cb .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.fx-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}
+.fx-toolbar input[type=search]{font:inherit;font-size:14.5px;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);min-width:220px}
+.fx-count{font-size:14px;color:var(--color-fg-muted)}
+.fx-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cds-gap-md)}
+.fx-list{list-style:none;margin:0;padding:0;font-size:15px}
+.fx-list li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--color-border-line)}
+.fx-list li:last-child{border-bottom:0}
+.fx-list.scroll{max-height:340px;overflow:auto;padding-right:4px}
+.fx-list .n{width:1.4rem;color:var(--color-fg-muted);font-size:13px;flex:none}
+.fx-list .s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-list .v{font:600 14.5px var(--h);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fx-ins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5}
+.fx-ins li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start}
+.fx-ins .d{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 13px var(--h)}
+.fx-foot{margin-top:var(--cds-gap-xl);padding:16px 20px;border-radius:16px;background:linear-gradient(90deg,var(--nav),var(--nav2));color:rgba(255,255,255,.88);font-size:14.5px;line-height:1.6}
+.fx-foot summary{cursor:pointer;font:700 15px var(--h);color:#fff}
+.fx-foot ul{margin:8px 0 0;padding-left:18px}
+@media (max-width:1100px){.fx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-fincards{grid-template-columns:repeat(3,minmax(0,1fr))}.fx-r2,.fx-r21{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.fx-shell{grid-template-columns:minmax(0,1fr)}.fx-side{position:sticky;top:0;min-height:0;padding:6px;border-radius:12px}.fx-brand,.fx-sidefoot{display:none}.fx-nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}.fx-nav a{flex:0 0 auto;padding:6px 10px;font-size:14px}.fx-nav a.on:before{display:none}.fx-grid3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.fx-kpis{grid-template-columns:minmax(0,1fr)}.fx-fincards{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-donut{grid-template-columns:minmax(0,110px) minmax(0,1fr)}.fx-top h1{font-size:calc(1.25rem + 2px)}.fx-store{max-width:130px;white-space:normal}}
+@media print{.fx-side,.fx-toolbar{display:none}.fx-shell{grid-template-columns:minmax(0,1fr)}.fx-scroll{max-height:none;overflow:visible}}
+.fx-tbl thead tr.g + tr th:first-child{left:auto;box-shadow:none;z-index:2;text-align:right}
+.fx-tbl tr.grp td{background:color-mix(in srgb,var(--nav) 12%,var(--color-panel));font:700 14px var(--h);color:var(--color-fg);letter-spacing:.02em;padding-top:9px;padding-bottom:9px}
+.fx-tbl tr.sub td{font-weight:700;background:color-mix(in srgb,#f08c2e 10%,var(--color-panel));border-bottom:2px solid var(--color-border-line)}
+.fx-tbl td.fk{font-weight:600}
+.fx-tbl td.fk-hci{background:color-mix(in srgb,#d7263d 9%,var(--color-panel));color:color-mix(in srgb,#d7263d 80%,var(--color-fg))}
+.fx-tbl td.fk-ind{background:color-mix(in srgb,#3b6fe0 9%,var(--color-panel));color:color-mix(in srgb,#3b6fe0 80%,var(--color-fg))}
+.fx-tbl td.fk-kdv{background:color-mix(in srgb,#f08c2e 11%,var(--color-panel));color:color-mix(in srgb,#c96a10 85%,var(--color-fg))}
+.fx-tbl td.fk-akl{background:color-mix(in srgb,#e0457b 9%,var(--color-panel));color:color-mix(in srgb,#c42a60 85%,var(--color-fg))}
+.fx-tbl td.fk-spl{background:color-mix(in srgb,#7c4ddb 9%,var(--color-panel));color:color-mix(in srgb,#7c4ddb 85%,var(--color-fg))}
+.fx-tbl td.fk-fo{background:color-mix(in srgb,#8a94a6 12%,var(--color-panel))}
+.fx-tbl td.fk.ok{color:var(--color-ok)}.fx-tbl td.fk.bad{color:var(--color-bad)}
+.fx-tbl td.fk.zero{opacity:.55}
+.fx-tbl th[data-field$="_hci"]{background:color-mix(in srgb,#d7263d 18%,var(--color-panel));color:#d7263d}
+.fx-tbl th[data-field$="_ind"]{background:color-mix(in srgb,#3b6fe0 18%,var(--color-panel));color:#3b6fe0}
+.fx-tbl th[data-field$="_kdv"]{background:color-mix(in srgb,#f08c2e 20%,var(--color-panel));color:#c96a10}
+.fx-tbl th[data-field$="_akl"]{background:color-mix(in srgb,#e0457b 18%,var(--color-panel));color:#e0457b}
+.fx-tbl th[data-field$="_spl"]{background:color-mix(in srgb,#7c4ddb 18%,var(--color-panel));color:#7c4ddb}
+.fx-tbl th[data-field$="_fo"]{background:color-mix(in srgb,#8a94a6 22%,var(--color-panel))}
+.fx-tbl tr.tot td.fk,.fx-tbl tr.sub td.fk{filter:saturate(1.3)}
+.fx-logoimg{margin:0 -4px 10px;padding:0}
+.fx-logoimg img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.fx-ld .lg{background:transparent!important;box-shadow:none!important;padding:0!important}
+.fx-logoimg img{display:block;width:100%;height:auto}
+.fx-bugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-md);min-height:120px}
+.fx-bu{border-top:5px solid var(--c);transition:transform .25s ease,box-shadow .25s ease}
+.fx-bu:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(20,35,75,.16)}
+.fx-bu-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx-bu-h b{font:700 19px var(--h);color:var(--c)}
+.fx-chip{display:inline-block;padding:2px 9px;border-radius:99px;font:600 13.5px var(--h);background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.fx-bu-v{font:700 1.45rem var(--h);margin-top:6px;font-variant-numeric:tabular-nums}
+.fx-bu-cap{font-size:13.5px;color:var(--color-fg-muted);margin-top:2px}
+.fx-bu-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--cds-chart-grid);margin:10px 0 8px;gap:1px}
+.fx-bu-bar i{display:block;height:100%;transform-origin:0 50%}
+.fx-bu-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;font-size:14px}
+.fx-bu-g div{display:flex;flex-direction:column;min-width:0}.fx-bu-g span{color:var(--color-fg-muted);font-size:13px}.fx-bu-g b{font-variant-numeric:tabular-nums}
+.fx-bu-g b.ok{color:var(--color-ok)}.fx-bu-g b.bad{color:var(--color-bad)}
+@media (prefers-reduced-motion: no-preference){.fx-bu{animation:fxRise .7s cubic-bezier(.2,.8,.2,1) both}.fx-bu:nth-child(2){animation-delay:.08s}.fx-bu:nth-child(3){animation-delay:.16s}.fx-bu:nth-child(4){animation-delay:.24s}.fx-bu:nth-child(n+5){animation-delay:.32s}.fx-bu-bar i{animation:fxGrowX 1.1s .2s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes fxRise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.fx-loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(1200px 600px at 50% 30%,#243a78,#0f1b3d);color:#fff;transition:opacity .6s ease,visibility .6s}
+.fx-loader.gone{opacity:0;visibility:hidden;pointer-events:none}
+.fx-loader:empty::before{content:'';width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;animation:fxSpin .8s linear infinite}
+.fx-ld{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}
+.fx-ld .lg{width:min(320px,70vw);background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 14px 34px rgba(0,0,0,.35);animation:fxFloat 2.4s ease-in-out infinite}
+.fx-ld .lg img{display:block;width:100%;height:auto}
+.fx-ld b{font:700 19px var(--h);letter-spacing:.06em}
+.fx-ld .sp{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:fxSpin .8s linear infinite}
+.fx-ld .pb{width:260px;height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.fx-ld .pb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d7263d,#f5b800,#1f9d6b,#3b6fe0);transition:width .4s ease}
+.fx-ld small{font-size:14px;opacity:.78}
+@keyframes fxSpin{to{transform:rotate(360deg)}}
+@media print{.fx-loader{display:none}}
+.fx-tbl th.sortable:after{content:' \21C5';opacity:.35;font-size:11px}
+.fx-tbl th.sorted.desc:after{content:' \25BC';opacity:1}
+.fx-tbl th.sorted.asc:after{content:' \25B2';opacity:1}
+.fx-tbl th.sorted{box-shadow:inset 0 -2px 0 #f08c2e}
+.fx-pdfbtn{display:inline-flex;align-items:center;gap:6px}
+.fx-pdfbtn svg{width:14px;height:14px}
+.fx-pdfbtn.busy{opacity:.6;cursor:progress}
+.fx-pdfmsg{flex-basis:100%;font-size:14px;color:#ffd3d3}
+.fx-fbar{display:flex;justify-content:flex-end;margin:0 0 6px}
+.fx-fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:8px;padding:4px 10px;font:600 14px var(--h);cursor:pointer}
+.fx-fbtn:hover{background:var(--cds-chart-grid)}
+.fx-fbar{gap:8px}
+.fx-cbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #ff8c42;background:color-mix(in srgb,#ff8c42 14%,transparent);color:var(--color-fg);border-radius:8px;padding:4px 10px;font:600 14px var(--h);cursor:pointer}
+.fx-cbtn::before{content:'';width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.fx-cbtn:hover{background:color-mix(in srgb,#ff8c42 24%,transparent)}
+.fx-cbtn[aria-busy="true"]{opacity:.6;cursor:progress}
+.fx-capwrap{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;padding:14px;z-index:120;background:rgba(5,8,14,.6);display:flex;align-items:center;justify-content:center;color:var(--color-fg)}
+.fx-capwrap[hidden]{display:none}
+.fx-capwrap::backdrop{background:transparent}
+.fx-capcard{width:100%;max-width:620px;max-height:100%;overflow:auto;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.fx-caphd{display:flex;align-items:center;justify-content:space-between;font:700 17px var(--h)}
+.fx-capx{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--color-border-line)}
+.fx-capimg{min-height:60px;display:grid;place-items:center;color:var(--color-fg-muted);background:var(--color-bg);border-radius:10px;overflow:auto;max-height:55vh}
+.fx-capimg img{display:block;width:100%;height:auto}
+.fx-capmsg{margin:0;font-size:14.5px;color:var(--color-fg-muted)}.fx-capmsg.bad{color:var(--color-bad)}
+.fx-capacts{display:flex;flex-wrap:wrap;gap:8px}
+.fx-capb{all:unset;cursor:pointer;padding:9px 14px;border-radius:10px;border:1px solid var(--color-border-line);font:600 15px var(--h);background:var(--color-panel);color:var(--color-fg);text-align:center;flex:1 1 140px}
+.fx-capb.main{background:#ff8c42;border-color:#ff8c42;color:#220e02}
+.fx-capb[hidden]{display:none}
+@media print{.fx-cbtn,.fx-capwrap{display:none!important}}
+.fx-fbtn::before{content:'\2922';font-size:16px;line-height:1}
+.fx-fbtn::after{content:'Full screen'}
+.fx-fbtn.on{background:#14234b;color:#fff;border-color:#14234b;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.fx-fs{background:var(--color-panel)!important;overflow:auto!important;padding:16px 18px!important;opacity:1!important;transform:none!important;border-radius:0!important}
+.fx-fs .fx-fbar{position:sticky;top:0;z-index:6}
+.fx-fs .fx-scroll{max-height:calc(100vh - 150px)!important}
+.fx-scroll.fx-fs{max-height:none!important}
+.fx-fbtn.on::before{content:'\2715'}
+.fx-fbtn.on::after{content:'Tutup'}
+.fx-scroll.full{position:relative;max-height:none!important;box-shadow:0 0 0 3px #f08c2e;z-index:4}
+.fx-scroll.full .fx-tbl{font-size:15px}
+@media print{.fx-fbar,.fx-pdfbtn,.fx-pdfmsg{display:none}}
+.fx-toolbar label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--color-fg-muted)}
+.fx-card{transition:transform .25s ease,box-shadow .25s ease}
+.fx-kpi:hover,.fx-fc:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(20,35,75,.14)}
+.fx .fx-col rect{transition:filter .15s ease,opacity .15s ease}
+.fx .fx-col:hover rect{filter:brightness(1.12)}
+.fx .fx-donut path{transition:transform .2s ease,filter .2s ease;transform-box:fill-box;transform-origin:center}
+.fx .fx-donut path:hover{transform:scale(1.05);filter:brightness(1.1)}
+@media (prefers-reduced-motion: no-preference){
+.fx-anim{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease}
+.fx-anim.in{opacity:1;transform:none}
+.fx-anim.in .fx-chart svg{animation:fxWipe 1.2s cubic-bezier(.4,0,.2,1) both}
+.fx-anim.in .fx-chart svg rect{transform-box:fill-box;transform-origin:50% 100%;animation:fxGrowY .9s cubic-bezier(.2,.8,.2,1) both}
+.fx-anim.in .fx-donut svg{animation:fxPop .9s cubic-bezier(.2,.8,.2,1) both}
+.fx-anim.in .fx-leg li,.fx-anim.in .fx-ins li,.fx-anim.in .fx-list li{animation:fxFade .5s ease both}
+.fx-anim.in .fx-leg li:nth-child(2),.fx-anim.in .fx-ins li:nth-child(2),.fx-anim.in .fx-list li:nth-child(2){animation-delay:.06s}
+.fx-anim.in .fx-leg li:nth-child(3),.fx-anim.in .fx-ins li:nth-child(3),.fx-anim.in .fx-list li:nth-child(3){animation-delay:.12s}
+.fx-anim.in .fx-leg li:nth-child(4),.fx-anim.in .fx-ins li:nth-child(4),.fx-anim.in .fx-list li:nth-child(4){animation-delay:.18s}
+.fx-anim.in .fx-leg li:nth-child(n+5),.fx-anim.in .fx-ins li:nth-child(n+5),.fx-anim.in .fx-list li:nth-child(n+5){animation-delay:.24s}
+.fx-cb .bar i{transform-origin:0 50%;animation:fxGrowX 1s cubic-bezier(.2,.8,.2,1) both}
+.fx .fx-col.cut .fx-bar-sales{animation:fxPulse 2.2s ease-in-out infinite}
+.fx-kpis .fx-ico{animation:fxFloat 3.5s ease-in-out infinite}
+}
+@keyframes fxWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fxGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fxGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fxPop{from{transform:scale(.6) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fxFade{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes fxPulse{50%{opacity:.55}}
+@keyframes fxFloat{50%{transform:translateY(-3px)}}
+@media print{.fx-anim{opacity:1!important;transform:none!important}}
+/* financier columns: neutral text, soft alternating column bands */
+.fx-tbl td.fk,.fx-tbl td.fk-hci,.fx-tbl td.fk-ind,.fx-tbl td.fk-kdv,.fx-tbl td.fk-akl,.fx-tbl td.fk-spl,.fx-tbl td.fk-fo{color:var(--color-fg);font-weight:500;background:var(--color-panel)}
+.fx-tbl td.fk-hci,.fx-tbl td.fk-kdv,.fx-tbl td.fk-spl{background:color-mix(in srgb,var(--nav) 5%,var(--color-panel))}
+.fx-tbl td.fk.ok{color:var(--color-ok)}.fx-tbl td.fk.bad{color:var(--color-bad)}
+.fx-tbl th[data-field$="_hci"],.fx-tbl th[data-field$="_ind"],.fx-tbl th[data-field$="_kdv"],.fx-tbl th[data-field$="_akl"],.fx-tbl th[data-field$="_spl"],.fx-tbl th[data-field$="_fo"]{color:var(--color-fg-muted);background:var(--color-panel)}
+.fx-tbl th[data-field$="_hci"],.fx-tbl th[data-field$="_kdv"],.fx-tbl th[data-field$="_spl"]{background:color-mix(in srgb,var(--nav) 7%,var(--color-panel))}
+.fx-tbl tr.tot td.fk,.fx-tbl tr.sub td.fk{filter:none;font-weight:700}
+.fx-tbl tbody tr:hover td.fk{background:color-mix(in srgb,var(--color-fg) 6%,var(--color-panel))}
+.fx-tbl thead tr.g th.c-hci,.fx-tbl thead tr.g th.c-ind,.fx-tbl thead tr.g th.c-kdv,.fx-tbl thead tr.g th.c-akl,.fx-tbl thead tr.g th.c-spl,.fx-tbl thead tr.g th.c-fo,.fx-tbl thead tr.g th.c-tot{background:var(--nav)}
+.fx-tbl thead tr.g th.c-ind,.fx-tbl thead tr.g th.c-akl,.fx-tbl thead tr.g th.c-fo{background:var(--nav2)}
+/* CNP */
+.fx-st{display:inline-block;padding:2px 9px;border-radius:99px;font:600 13.5px var(--h);background:color-mix(in srgb,var(--color-fg) 8%,transparent);white-space:nowrap}
+.fx-st.is-ok{background:color-mix(in srgb,var(--color-ok) 16%,transparent);color:var(--color-ok)}
+.fx-st.is-bad{background:color-mix(in srgb,var(--color-bad) 14%,transparent);color:var(--color-bad)}
+.fx-tbl td.sob-ok{color:var(--color-ok);background:color-mix(in srgb,var(--color-ok) 9%,var(--color-panel))}
+.fx-tbl td.sob-bad{color:var(--color-bad);background:color-mix(in srgb,var(--color-bad) 7%,var(--color-panel))}
+.fx-gauge{position:relative;height:8px;border-radius:99px;background:var(--cds-chart-grid);margin:8px 0 16px}
+.fx-gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transform-origin:0 50%;animation:fxGrowX 1s cubic-bezier(.2,.8,.2,1) both}
+.fx-gauge b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--color-fg);transform:translateX(-1px)}
+.fx-gauge span{position:absolute;top:11px;transform:translateX(-50%);font-size:12px;color:var(--color-fg-muted);white-space:nowrap}
+.fx svg .fx-target{stroke:var(--color-fg);stroke-width:1.3;stroke-dasharray:5 4}
+.fx svg .fx-target-t{fill:var(--color-fg);font-size:12.5px;font-weight:600}
+.fx svg .fx-okzone{fill:color-mix(in srgb,var(--color-ok) 7%,transparent)}
+.fx svg .fx-line-cum{fill:none;stroke:var(--color-fg);stroke-width:1.8}
+.fx svg .fx-sobdot{stroke:var(--color-panel);stroke-width:1.2}
+.fx svg .fx-sobdot.is-ok{fill:var(--color-ok)}.fx svg .fx-sobdot.is-bad{fill:var(--color-bad)}
+/* overflow guard: nothing may push the page wider than the screen */
+.fx{max-width:100%;overflow-x:clip}
+.fx-shell>main,.fx-kpis>*,.fx-row>*,.fx-grid3>*,.fx-fincards>*,.fx-bugrid>*,.fx-pills>*{min-width:0}
+.fx-sub,.fx-intro,.fx-sec p,.fx-top p,.fx-ins li,.fx-bu-cap{overflow-wrap:anywhere}
+.fx-kpi .fx-st{white-space:normal;max-width:100%;line-height:1.35;padding:3px 9px}
+.fx-big{max-width:100%}
+.fx-chart,.fx-donut,.fx-card{max-width:100%}
+.fx svg{max-width:100%}
+.fx-tip{max-width:calc(100% - 8px)}
+.fx svg .fx-okzone{fill:color-mix(in srgb,var(--color-ok) 5%,transparent)}
+/* financier colours: HCI merah, Indodana hijau, Kredivo biru, Akulaku merah tua, SPayLater oranye */
+.fx-tbl thead tr.g th.c-hci{box-shadow:inset 0 -4px 0 #d7263d}.fx-tbl thead tr.g th.c-ind{box-shadow:inset 0 -4px 0 #1f9d6b}.fx-tbl thead tr.g th.c-kdv{box-shadow:inset 0 -4px 0 #3b6fe0}.fx-tbl thead tr.g th.c-akl{box-shadow:inset 0 -4px 0 #8b1a2b}.fx-tbl thead tr.g th.c-spl{box-shadow:inset 0 -4px 0 #f08c2e}.fx-tbl thead tr.g th.c-fo{box-shadow:inset 0 -4px 0 #8a94a6}
+.fx-tbl th[data-field$="_hci"]{border-top:3px solid #d7263d}.fx-tbl th[data-field$="_ind"]{border-top:3px solid #1f9d6b}.fx-tbl th[data-field$="_kdv"]{border-top:3px solid #3b6fe0}.fx-tbl th[data-field$="_akl"]{border-top:3px solid #8b1a2b}.fx-tbl th[data-field$="_spl"]{border-top:3px solid #f08c2e}.fx-tbl th[data-field$="_fo"]{border-top:3px solid #8a94a6}
+.fx-wk td.wkb,.fx-wk thead tr:not(.g) th.wkb{background:color-mix(in srgb,var(--nav) 6%,var(--color-panel))}
+.fx-wk tr.tot td.wkb{background:color-mix(in srgb,var(--nav) 14%,var(--color-panel))}
+.fx-wk thead tr.g th{white-space:nowrap}
+.fx svg .fx-bar-lm{fill:color-mix(in srgb,var(--color-fg) 16%,transparent)}
+.fx svg .fx-bar-cur{fill:#3b6fe0}
+.fx svg .fx-bar-cur.cut{fill:#f08c2e}
+.fx svg .fx-ar-cur{fill:none;stroke:var(--color-fg);stroke-width:1.8}
+.fx svg .fx-ar-cur-dot{fill:var(--color-panel);stroke:var(--color-fg);stroke-width:1.5}
+.fx svg .fx-ar-lm{fill:none;stroke:var(--cds-chart-reference,#8a94a6);stroke-width:1.4;stroke-dasharray:5 4}
+.fx svg .fx-ar-lm-dot{fill:var(--cds-chart-reference,#8a94a6)}
+.fx-legline i.lm-sw{background:color-mix(in srgb,var(--color-fg) 16%,transparent)}
+.fx svg .fx-cust-lok{fill:color-mix(in srgb,#3b6fe0 22%,var(--color-panel))}
+.fx .fx-col.cut .fx-cust-lok{fill:color-mix(in srgb,#3b6fe0 40%,var(--color-panel))}
+.fx-legline i.lok-sw{background:color-mix(in srgb,#3b6fe0 22%,var(--color-panel))}
+.fx svg .fx-cust-pct{fill:var(--color-fg);font-size:11.5px;font-weight:700}
+.fx svg .fx-cust-lokt{fill:#2a4fa8;font-size:11px;font-weight:600}
+/* customer tables: soft column groups + row separators */
+.fx-tbl[data-table=cust] tbody td:nth-child(n+3):nth-child(-n+5),.fx-tbl[data-table=cust] tbody td:nth-child(n+9):nth-child(-n+11),
+.fx-tbl[data-table=custtsh] tbody td:nth-child(n+4):nth-child(-n+6),.fx-tbl[data-table=custtsh] tbody td:nth-child(n+10):nth-child(-n+12){background-color:color-mix(in srgb,#3b6fe0 7%,var(--color-panel))}
+.fx-tbl[data-table=cust] tbody td:nth-child(n+6):nth-child(-n+8),.fx-tbl[data-table=cust] tbody td:nth-child(n+12),
+.fx-tbl[data-table=custtsh] tbody td:nth-child(n+7):nth-child(-n+9),.fx-tbl[data-table=custtsh] tbody td:nth-child(n+13){background-color:color-mix(in srgb,#f08c2e 6%,var(--color-panel))}
+.fx-tbl[data-table=cust] thead tr:not(.g) th:nth-child(-n+3),.fx-tbl[data-table=cust] thead tr:not(.g) th:nth-child(n+7):nth-child(-n+9),
+.fx-tbl[data-table=custtsh] thead tr:not(.g) th:nth-child(-n+3),.fx-tbl[data-table=custtsh] thead tr:not(.g) th:nth-child(n+7):nth-child(-n+9){background-color:color-mix(in srgb,#3b6fe0 12%,var(--color-panel))}
+.fx-tbl[data-table=cust] thead tr:not(.g) th:nth-child(n+4):nth-child(-n+6),.fx-tbl[data-table=cust] thead tr:not(.g) th:nth-child(n+10),
+.fx-tbl[data-table=custtsh] thead tr:not(.g) th:nth-child(n+4):nth-child(-n+6),.fx-tbl[data-table=custtsh] thead tr:not(.g) th:nth-child(n+10){background-color:color-mix(in srgb,#f08c2e 11%,var(--color-panel))}
+.fx-tbl[data-table=cust] tbody tr:nth-child(even):not(.tot):not(.sub):not(.grp) td,.fx-tbl[data-table=custtsh] tbody tr:nth-child(even):not(.tot):not(.sub):not(.grp) td{background-image:linear-gradient(rgba(20,35,75,.045),rgba(20,35,75,.045))}
+.fx-tbl[data-table=cust] tbody td,.fx-tbl[data-table=custtsh] tbody td{border-bottom-color:color-mix(in srgb,var(--nav) 16%,var(--color-panel))}
+.fx-tbl[data-table=cust] tbody tr:hover td,.fx-tbl[data-table=custtsh] tbody tr:hover td{background-image:linear-gradient(rgba(240,140,46,.12),rgba(240,140,46,.12))}
+.fx-achsum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.fx-achsum div{border:1px solid var(--color-border-line);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,#0f9d8a 5%,var(--color-panel))}
+.fx-achsum span{display:block;font-size:12.5px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em}
+.fx-achsum b{font:700 1.15rem var(--h);font-variant-numeric:tabular-nums}
+.fx-achsum b.ok{color:var(--color-ok)}.fx-achsum b.bad{color:var(--color-bad)}
+@media (max-width:860px){.fx-achsum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fx-tbl td.ach-ok{background:color-mix(in srgb,var(--color-ok) 16%,var(--color-panel));color:color-mix(in srgb,var(--color-ok) 85%,var(--color-fg))}
+.fx-tbl td.ach-bad{background:color-mix(in srgb,var(--color-bad) 13%,var(--color-panel));color:color-mix(in srgb,var(--color-bad) 85%,var(--color-fg))}
+.fx-achtbl tr.me td{box-shadow:inset 0 2px 0 #f08c2e,inset 0 -2px 0 #f08c2e;font-weight:700}
+.fx-st.is-warn{background:color-mix(in srgb,#c98a00 16%,transparent);color:#a06a00}
+.fx-rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14.5px}
+.fx-rank li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto 2.6em;gap:10px;align-items:center}
+.fx-rank .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.fx-rank .nm small{margin-left:6px;color:var(--color-fg-muted);font-size:12.5px;font-weight:400}
+.fx-rank .bar{height:9px;border-radius:99px;background:var(--cds-chart-grid);overflow:hidden}
+.fx-rank .bar i{display:block;height:100%;border-radius:99px;transform-origin:0 50%;animation:fxGrowX .9s cubic-bezier(.2,.8,.2,1) both}
+.fx-rank b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx-rank .sh{color:var(--color-fg-muted);text-align:right;font-variant-numeric:tabular-nums}
+.fx-tbl[data-table=ti] tbody td:nth-child(n+2):nth-child(-n+4),.fx-tbl[data-table=ti] tbody td:nth-child(n+9):nth-child(-n+11),
+.fx-tbl[data-table=titsh] tbody td:nth-child(n+3):nth-child(-n+5),.fx-tbl[data-table=titsh] tbody td:nth-child(n+10):nth-child(-n+12){background-color:color-mix(in srgb,#3b6fe0 7%,var(--color-panel))}
+.fx-tbl[data-table=ti] tbody tr:nth-child(even):not(.tot):not(.sub):not(.grp) td,.fx-tbl[data-table=titsh] tbody tr:nth-child(even):not(.tot):not(.sub):not(.grp) td{background-image:linear-gradient(rgba(20,35,75,.045),rgba(20,35,75,.045))}
+.fx-tbl td.mixc{white-space:nowrap}
+.fx-mix{display:inline-flex;width:54px;height:6px;border-radius:99px;background:var(--cds-chart-grid);overflow:hidden;vertical-align:middle;margin-right:6px}
+.fx-mix i{display:block;height:100%}
+/* section order: Per TSH, Per BU, Per store, Sorotan right after Mingguan */
+.fx-shell>main{display:flex;flex-direction:column}
+.fx-shell>main>#payment,.fx-shell>main>#payment~*{order:5}
+.fx-shell>main>#cnp,.fx-shell>main>#cnp~*{order:7}
+.fx-shell>main>#cust,.fx-shell>main>#cust~*{order:6}
+.fx-shell>main>#tradein,.fx-shell>main>#tradein~*{order:8}
+.fx-shell>main>#bu,.fx-shell>main>#bu~*{order:2}
+.fx-shell>main>#tsh,.fx-shell>main>#tsh~*{order:1}
+.fx-shell>main>#store,.fx-shell>main>#store~*{order:3}
+.fx-shell>main>#sorotan,.fx-shell>main>#sorotan~*{order:4}
+/* layout helpers */
+.fx-tw{min-width:0;align-self:start}
+.fx-anim:has(.fx-scroll.full){transform:none!important;opacity:1!important;transition:none}
+.fx-fbtn.on{top:16px;right:18px}
+/* mobile */
+@media (max-width:860px){
+  .fx-sec,.fx-top,.fx-card,.fx-tw,.fx-scroll{scroll-margin-top:64px}
+  .fx-side{top:6px;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+  .fx-nav{gap:2px}
+  .fx-nav a{gap:6px}
+  .fx-nav svg{width:14px;height:14px}
+}
+@media (max-width:600px){
+  .fx{font-size:15px}
+  .fx-shell{gap:10px}
+  .fx-top{padding:12px 12px;border-radius:14px;gap:10px}
+  .fx-top p{font-size:13.5px;line-height:1.5}
+  .fx-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .fx-pill{min-width:0;justify-content:space-between;padding:6px 8px;font-size:13px}
+  .fx-pill select{flex:1;min-width:0;max-width:none;text-align:right;font-size:13.5px}
+  .fx-pill.date{grid-column:1/-1}
+  .fx-pill.date input{flex:1;text-align:center}
+  .fx-pdfbtn{grid-column:1/-1;justify-content:center;padding:8px 12px}
+  .fx-intro{font-size:14.5px;padding:10px 12px}
+  .fx-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fx-card{padding:11px 12px;border-radius:12px}
+  .fx-kpi{grid-template-columns:minmax(0,1fr);gap:2px}
+  .fx-ico{width:28px;height:28px;grid-row:auto;margin-bottom:4px}
+  .fx-ico svg{width:15px;height:15px}
+  .fx-kpi h3{font-size:11.5px;letter-spacing:.03em}
+  .fx-big{font-size:calc(1.05rem + 2px)}
+  .fx-sub{font-size:12.5px;margin-top:3px}
+  .fx-sec{margin:22px 0 10px}
+  .fx-sec h2{font-size:calc(1.1rem + 2px)}
+  .fx-sec p{font-size:14px}
+  .fx-fincards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fx-fc .v{font-size:calc(1rem + 2px)}
+  .fx-fc h4{font-size:15px}
+  .fx-chart{min-height:170px}
+  .fx-donut{grid-template-columns:minmax(0,1fr);justify-items:center;min-height:0}
+  .fx-donut svg{max-width:170px}
+  .fx-donut .fx-leg{width:100%}
+  .fx-legline{font-size:12.5px;gap:3px 10px}
+  .fx-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .fx-toolbar input[type=search]{grid-column:1/-1;min-width:0;width:100%}
+  .fx-toolbar label{min-width:0}
+  .fx-toolbar label select{min-width:0;max-width:100%;flex:1}
+  .fx-count{grid-column:1/-1}
+  .fx-scroll{max-height:70vh!important;border-radius:12px}
+  .fx-tbl{font-size:13.5px}
+  .fx-tbl td{padding:6px 7px}
+  .fx-tbl th{padding:8px 7px;font-size:12.5px}
+  .fx-tbl th:first-child,.fx-tbl td:first-child{max-width:42vw}
+  .fx-tbl tbody td:first-child{white-space:normal;overflow-wrap:anywhere;overflow:hidden;line-height:1.3;min-width:96px}
+  .fx-tbl tbody tr.grp td:first-child{max-width:none;white-space:nowrap;overflow:visible}
+  .fx-store{max-width:38vw;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;font-size:13.5px}
+  .fx-tag{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+  .fx-cb .bar{width:36px}
+  .fx-fbar{margin-bottom:4px}
+  .fx-fbtn{padding:3px 9px;font-size:13px}
+  .fx-fbtn.on{top:12px;right:12px}
+  .fx-bugrid{grid-template-columns:minmax(0,1fr)}
+  .fx-bu-v{font-size:calc(1.2rem + 2px)}
+  .fx-list{font-size:14px}
+  .fx-ins{font-size:14px}
+  .fx-tip{min-width:160px;font-size:13px}
+}
+/* tabel mingguan per TSH -> store (dropdown) */
+.fx-tbl tr.tshrow{cursor:pointer}
+.fx-tbl tr.tshrow td{font-weight:600;background-color:color-mix(in srgb,var(--nav) 7%,var(--color-panel));border-bottom:1px solid color-mix(in srgb,var(--nav) 18%,var(--color-panel))}
+.fx-tbl tr.tshrow td.fk{font-weight:600}
+.fx-tbl tr.tshrow.open td{background-color:color-mix(in srgb,#f08c2e 12%,var(--color-panel))}
+.fx-tbl tr.tshrow:hover td{background-color:color-mix(in srgb,#f08c2e 16%,var(--color-panel))}
+.fx-tbl tr.tshrow .fx-car{display:inline-block;width:14px;color:#f08c2e;font-size:15px}
+.fx-tbl tr.tshrow .fx-store{display:inline}
+.fx-tbl tr.tshrow .fx-tag{padding-left:14px}
+.fx-tbl tr.storerow td:first-child{padding-left:28px;box-shadow:inset 3px 0 0 #f08c2e,1px 0 0 var(--color-border-line)}
+.fx-tbl tr.storerow td{font-size:14px}
+/* Komparasi 2 TSH */
+.fx-shell>main>#komparasi,.fx-shell>main>#komparasi~*{order:9}
+.fx-vs-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-bottom:14px}
+.fx-vs-pl{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;font:600 14px var(--h);color:#fff;min-width:0;max-width:100%}
+.fx-vs-pl.a{background:#14234b}.fx-vs-pl.b{background:#0f9d8a}
+.fx-vs-pl select{all:unset;cursor:pointer;font:700 15px var(--h);color:#fff;min-width:0;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:16px;background:no-repeat right center/9px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E")}
+.fx-vs-pl select option{color:#14234b}
+.fx-swapbtn{all:unset;cursor:pointer;border:1px solid var(--color-border-line);background:var(--color-panel);border-radius:99px;padding:6px 14px;font:600 14px var(--h);color:var(--color-fg)}
+.fx-swapbtn:hover{background:var(--cds-chart-grid)}.fx-swapbtn:disabled{opacity:.4;cursor:default}
+.fx-vs-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.fx-vs-side{border-radius:14px;padding:12px 16px;background:color-mix(in srgb,var(--c) 10%,var(--color-panel));border:1px solid color-mix(in srgb,var(--c) 35%,transparent);display:flex;flex-direction:column;min-width:0}
+.fx-vs-side.b{text-align:right}
+.fx-vs-side .nm{font:700 17px var(--h);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-vs-side small{font-size:13px;color:var(--color-fg-muted);min-height:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-vs-side b{font:700 2.1rem/1.1 var(--h);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--c) 75%,var(--color-fg))}
+.fx-vs-side em{font-style:normal;font-size:13.5px;color:var(--color-fg-muted)}
+.fx-vs-mid{display:flex;flex-direction:column;justify-content:center;align-items:center}.fx-vs-mid b{font:800 1.4rem var(--h);color:#f08c2e}.fx-vs-mid small{font-size:13px;color:var(--color-fg-muted)}
+.fx-vs-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:12px 0;gap:2px}
+.fx-vs-bar i{display:block;height:100%;transform-origin:0 50%;animation:fxGrowX .9s cubic-bezier(.2,.8,.2,1) both}
+.fx-vs-secs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.fx-vs-sec{border:1px solid var(--color-border-line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}
+.fx-vs-sec span{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--color-fg-muted)}
+.fx-vs-sec b{font:700 1.15rem var(--h);font-variant-numeric:tabular-nums}
+.fx-vs-sec small{font-size:13px;color:var(--color-fg-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-vs-sec.w-a{border-left:4px solid #14234b;background:color-mix(in srgb,#14234b 6%,var(--color-panel))}
+.fx-vs-sec.w-b{border-left:4px solid #0f9d8a;background:color-mix(in srgb,#0f9d8a 8%,var(--color-panel))}
+.fx-cmptbl thead th:nth-child(2){background:color-mix(in srgb,#14234b 14%,var(--color-panel));color:var(--color-fg)}
+.fx-cmptbl thead th:nth-child(3){background:color-mix(in srgb,#0f9d8a 16%,var(--color-panel));color:var(--color-fg)}
+.fx-cmptbl tbody td.v-a{background:color-mix(in srgb,#14234b 4%,var(--color-panel))}
+.fx-cmptbl tbody td.v-b{background:color-mix(in srgb,#0f9d8a 5%,var(--color-panel))}
+.fx-cmptbl tbody td.win{font-weight:700;color:var(--color-ok);background:color-mix(in srgb,var(--color-ok) 13%,var(--color-panel))}
+.fx-cmptbl td.c{text-align:center}
+.fx-cmptbl tbody tr:nth-child(even):not(.grp) td{background-image:linear-gradient(rgba(20,35,75,.04),rgba(20,35,75,.04))}
+.fx-st.is-a{background:color-mix(in srgb,#14234b 15%,transparent);color:var(--color-fg)}
+.fx-st.is-b{background:color-mix(in srgb,#0f9d8a 18%,transparent);color:color-mix(in srgb,#0f9d8a 70%,var(--color-fg))}
+@media (max-width:860px){.fx-vs-secs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.fx-vs-head{gap:6px}.fx-vs-side{padding:9px 10px}.fx-vs-side .nm{font-size:14.5px}.fx-vs-side b{font-size:calc(1.5rem + 2px)}.fx-vs-mid b{font-size:calc(1rem + 2px)}.fx-vs-pl{flex:1 1 100%;justify-content:space-between}.fx-vs-pl select{max-width:none;flex:1;text-align:right}}
+/* ===== Tema "Sorvo" (mengikuti iBox_Nasional): dark glass, aksen oranye ===== */
+:root,html,body{--color-bg:#0d1117;--color-panel:#161a24;--color-fg:#f4f0ee;--cds-surface-page:#0d1117;--cds-bg:#0d1117;background:#0d1117!important;color-scheme:dark}
+body::before,body::after,html::before,html::after{background:none!important;box-shadow:none!important}
+.fx{
+  --nav:#232a3b;--nav2:#1a2030;
+  --h:'Urbanist','Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;--s:'Urbanist','Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;
+  --color-bg:#0d1117;--color-fg:#f4f0ee;--color-fg-muted:#adb5c2;--color-panel:#161a24;--color-border-line:rgba(255,255,255,.09);
+  --color-ok:#5fe0b8;--color-bad:#ff8a80;--color-warn:#f2c26b;
+  --cds-text-secondary:#adb5c2;--cds-chart-grid:rgba(255,255,255,.07);--cds-chart-axis:rgba(255,255,255,.18);--cds-chart-reference:#8a94a6;
+  --cds-surface-popover:#1b2030;--cds-border:rgba(255,255,255,.14);--cds-shadow-popover:0 18px 40px -12px rgba(0,0,0,.7);
+  --pri:#ff8c42;--pri-g:linear-gradient(150deg,#ffa264,#ff8c42 60%,#e0651a);--rim:rgba(255,255,255,.18);--rim-low:rgba(255,255,255,.08);
+  --glass:rgba(22,26,36,.72);--shadow-glass:0 1px 1px rgba(0,0,0,.35),0 22px 48px -26px rgba(0,0,0,.85);
+  color:var(--color-fg);font-size:15.5px;min-height:100vh;padding:14px;border-radius:0;
+  background:radial-gradient(960px 580px at 88% 6%,rgba(255,140,66,.16),transparent 62%),radial-gradient(780px 540px at 14% 88%,rgba(95,224,184,.10),transparent 60%),radial-gradient(700px 460px at 50% 40%,rgba(121,184,255,.08),transparent 65%),#0d1117;
+  background-attachment:fixed
+}
+.fx-side{background:rgba(18,22,32,.78);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--rim-low);box-shadow:var(--shadow-glass),inset 0 1px 0 var(--rim);border-radius:22px;color:var(--color-fg)}
+.fx-brand{border-bottom-color:var(--rim-low)}
+.fx-nav a{color:var(--color-fg-muted);border-radius:14px;font-weight:600}
+.fx-nav a:hover{background:rgba(255,255,255,.05);color:var(--color-fg)}
+.fx-nav a.on{background:var(--pri-g);color:#220e02;box-shadow:0 8px 20px -6px rgba(255,140,66,.6)}
+.fx-nav a.on:before{display:none}
+.fx-top{background:linear-gradient(145deg,rgba(18,22,34,.92) 0%,rgba(28,34,52,.88) 58%,rgba(36,26,22,.9) 100%);border:1px solid rgba(255,255,255,.14);border-radius:22px;box-shadow:0 18px 40px -14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18)}
+.fx-top h1{font-weight:800;letter-spacing:-.02em}
+.fx-pill{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px}
+.fx-pill.date{background:rgba(255,140,66,.16);border-color:rgba(255,140,66,.5)}
+.fx-step{border-radius:999px;background:rgba(255,255,255,.1)}
+.fx-btn{background:var(--pri-g);color:#220e02;border-radius:999px;font-weight:700;box-shadow:0 8px 20px -6px rgba(255,140,66,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.fx-card,.fx-scroll,.fx-intro{background-color:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--rim-low);box-shadow:var(--shadow-glass),inset 0 1px 0 var(--rim);border-radius:22px}
+.fx-scroll{border-radius:18px}
+.fx-intro{border-left:4px solid var(--pri)}
+.fx-note{background:rgba(255,140,66,.12);border-color:rgba(255,140,66,.4);border-radius:14px}
+.fx-kpis>.fx-card:nth-child(4n+1){background-color:rgba(255,140,66,.14)}
+.fx-kpis>.fx-card:nth-child(4n+2){background-color:rgba(95,224,184,.11)}
+.fx-kpis>.fx-card:nth-child(4n+3){background-color:rgba(242,194,107,.12)}
+.fx-kpis>.fx-card:nth-child(4n+4){background-color:rgba(140,199,255,.12)}
+.fx-kpi:hover,.fx-fc:hover,.fx-bu:hover{border-color:var(--rim);box-shadow:var(--shadow-glass),inset 0 1px 0 var(--rim),0 14px 32px -16px rgba(255,140,66,.25)}
+.fx-sec h2{font-weight:800;letter-spacing:-.02em}
+.fx-sec h2:after{content:'';display:block;width:42px;height:3px;border-radius:99px;background:var(--pri-g);margin-top:6px}
+.fx-tbl th{background:#161a24;color:var(--color-fg-muted)}
+.fx-tbl thead tr.g th,.fx-tbl thead tr.g th:first-child,.fx-tbl thead tr.g th.c-hci,.fx-tbl thead tr.g th.c-ind,.fx-tbl thead tr.g th.c-kdv,.fx-tbl thead tr.g th.c-akl,.fx-tbl thead tr.g th.c-spl,.fx-tbl thead tr.g th.c-fo,.fx-tbl thead tr.g th.c-tot{background:#1d2333;color:var(--color-fg);border-left-color:rgba(255,255,255,.06)}
+.fx-tbl thead tr.g th.c-tot{box-shadow:inset 0 -3px 0 var(--pri)}
+.fx-tbl td{border-bottom-color:rgba(255,255,255,.06)}
+.fx-tbl tbody tr:hover td{background:rgba(255,140,66,.09)}
+.fx-tbl tr.tot td{background:rgba(255,140,66,.12);color:var(--color-fg)}
+.fx-tbl tr.grp td{background:#1d2333}
+.fx-tbl th.sorted{box-shadow:inset 0 -2px 0 var(--pri)}
+.fx-toolbar input[type=search],.fx .dash-select{background:rgba(255,255,255,.05);color:var(--color-fg);border:1px solid rgba(255,255,255,.12);border-radius:999px}
+.fx .dash-select option,.fx-pill select option,.fx-vs-pl select option{color:#14234b}
+.fx-fbtn,.fx-swapbtn{background:rgba(255,255,255,.06);color:var(--color-fg);border:1px solid rgba(255,255,255,.12);border-radius:999px}
+.fx-fbtn:hover,.fx-swapbtn:hover{background:rgba(255,255,255,.12)}
+.fx-fbtn.on{background:var(--pri-g);color:#220e02;border-color:transparent}
+.fx-fs{background:#11151e!important}
+.fx svg .fx-bar-cur{fill:#79b8ff}
+.fx svg .fx-bar-cur.cut{fill:#ff8c42}
+.fx .fx-col.cut .fx-bar-sales{fill:rgba(255,140,66,.35);stroke:#ff8c42}
+.fx-foot{background:linear-gradient(145deg,rgba(18,22,34,.92),rgba(36,26,22,.9));border:1px solid var(--rim-low);border-radius:22px}
+.fx-loader{background:radial-gradient(1200px 600px at 50% 30%,#1c2232,#0d1117)}
+.fx-ld .pb i{background:var(--pri-g)}
+.fx-st.is-a{background:rgba(121,184,255,.18)}
+.fx-vs-pl.a{background:#2b5d9a}
+.fx-vs-sec.w-a{border-left-color:#79b8ff;background:rgba(121,184,255,.08)}
+.fx-cmptbl thead th:nth-child(2){background:linear-gradient(rgba(121,184,255,.16),rgba(121,184,255,.16)),var(--color-panel)}
+.fx-cmptbl tr.grp td .fx-grp-l{position:sticky;left:10px}.fx-cmptbl thead th{z-index:3}.fx-cmptbl thead th:first-child{z-index:4}
+.fx-cmptbl tbody td.v-a{background:rgba(121,184,255,.05)}
+.fx-tbl tr.tshrow td{background-color:#1a1f2d}
+.fx-tbl tr.tshrow.open td{background-color:rgba(255,140,66,.14)}
+.fx-tbl[data-table] tbody tr:nth-child(even):not(.tot):not(.sub):not(.grp) td{background-image:linear-gradient(rgba(255,255,255,.025),rgba(255,255,255,.025))}
+@media (max-width:600px){.fx{padding:8px}}
+/* kolom pertama yang menempel harus solid di semua kondisi baris (hover, total, subtotal, terbuka) */
+.fx-tbl tbody tr:hover td:first-child{background:linear-gradient(rgba(255,140,66,.09),rgba(255,140,66,.09)),#161a24}
+.fx-tbl tr.tot td:first-child{background:linear-gradient(rgba(255,140,66,.12),rgba(255,140,66,.12)),#161a24}
+.fx-tbl tr.sub td:first-child{background:linear-gradient(rgba(255,140,66,.10),rgba(255,140,66,.10)),#161a24}
+.fx-tbl tr.tshrow.open td:first-child{background:linear-gradient(rgba(255,140,66,.14),rgba(255,140,66,.14)),#161a24}
+.fx-tbl tr.tshrow:hover td:first-child{background:linear-gradient(rgba(255,140,66,.16),rgba(255,140,66,.16)),#1a1f2d}
+/* baris total territory (nama territory + angka total): pita biru, tebal, garis atas tebal, beda jelas dari baris TSH/store.
+   warna solid (bukan gradien) supaya ikut terbaca di gambar Capture HD */
+.fx-tbl tr.sub.terrtot td,.fx-tbl tbody tr.sub.terrtot:hover td,.fx-tbl tr.sub.terrtot td:first-child,.fx-tbl tbody tr.sub.terrtot:hover td:first-child{background:#24364f;color:#eaf3ff;font-weight:800;border-top:3px solid #79b8ff;border-bottom:3px solid #0d1117;filter:none}
+.fx-tbl tr.sub.terrtot td:first-child,.fx-tbl tr.sub.terrtot td:first-child .fx-store{color:#9fcbff;letter-spacing:.04em;font-weight:800}
+.fx-tbl tr.sub.terrtot td.ok{color:#5fe3a1}.fx-tbl tr.sub.terrtot td.bad{color:#ff8f8f}
+.fx-tbl td:first-child{z-index:1}
+</style>
+
+<div class="fx" lang="id">
+<div class="fx-loader" data-draw="loader" data-source="trx sites"></div>
+<div class="fx-shell">
+  <aside class="fx-side" id="menu">
+    <div class="fx-brand"><div class="fx-logoimg"><img src="assets/bbf85687f2354241c7f9eb03af52c804.svg" alt="Financing Region 4" width="300" height="120"></div><b>SALES REVIEW</b><span>Financing · Payment method</span></div>
+    <nav class="fx-nav" data-main="ringkasan,harian=Harian,store">
+      <a href="#ringkasan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Ringkasan</a>
+      <a href="#harian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Review harian</a>
+      <a href="#financing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 14.5h2"/></svg>Financing</a>
+      <a href="#mingguan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Mingguan</a>
+      <a href="#tsh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11l2 2 4-4"/></svg>Per TSH</a>
+      <a href="#bu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v6H4z"/><path d="M4 14h7v6H4z"/><path d="M15 14h5v6h-5z"/></svg>Per BU</a>
+      <a href="#store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>Per store</a>
+      <a href="#sorotan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z"/></svg>Sorotan</a>
+      <a href="#payment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/></svg>Payment method</a>
+      <a href="#cust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>Bule vs lokal</a>
+      <a href="#cnp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M9.5 13.5l2 2 3.5-3.5"/></svg>CNP · SOB%</a>
+      <a href="#tradein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="14" rx="1.5"/><rect x="13" y="7" width="8" height="14" rx="1.5"/><path d="M8 20h3l-1.5-1.5M16 4h-3l1.5 1.5"/></svg>Trade-in</a>
+      <a href="#komparasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2.2-5 5-5s5 2 5 5"/><path d="M12 20c0-3 2.2-5 5-5s5 2 5 5"/></svg>Komparasi TSH</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="fx-top" id="ringkasan">
+      <div>
+        <h1>Sales &amp; Financing Daily Review</h1>
+        <p><span data-draw="scope">—</span> · review <b data-draw="kv" data-source="period" data-field="cut_label" data-row="0" data-fmt="text">—</b> · MTD <span data-draw="kv" data-source="period" data-field="month_label" data-row="0" data-fmt="text">—</span> · data s/d <span data-draw="kv" data-source="period" data-field="max" data-row="0" data-fmt="date">—</span></p>
+      </div>
+      <div class="fx-pills">
+        <span class="fx-pill date">Tanggal review
+          <button type="button" class="fx-step" data-step="-1" aria-label="Hari sebelumnya">‹</button>
+          <input type="date" data-draw="cutdate" aria-label="Tanggal review">
+          <button type="button" class="fx-step" data-step="1" aria-label="Hari berikutnya">›</button>
+        </span>
+        <label class="fx-pill">Territory <select data-draw="filter" data-param="terr" data-source="sites" aria-label="Territory"></select></label>
+        <label class="fx-pill">LOB <select data-draw="filter" data-param="lob" data-source="sites" aria-label="LOB"></select></label>
+        <label class="fx-pill">TSH <select data-draw="filter" data-param="tsh" data-source="sites" aria-label="TSH"></select></label>
+        <label class="fx-pill">BU <select data-draw="filter" data-param="bu" data-source="sites" aria-label="BU"></select></label>
+        <label class="fx-pill fx-pdfpick">PDF <select id="fx-pdffin" aria-label="Isi PDF"><option value="">Semua (lengkap)</option><option value="hci">Khusus HCI</option><option value="ind">Khusus Indodana</option><option value="kdv">Khusus Kredivo</option><option value="akl">Khusus Akulaku</option><option value="spl">Khusus SPayLater</option></select></label>
+        <button type="button" class="fx-btn fx-pdfbtn" id="fx-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Save as PDF</button>
+        <small class="fx-pdfmsg" data-pdfmsg="wait" hidden>Data masih dimuat, coba lagi sebentar.</small>
+        <small class="fx-pdfmsg" data-pdfmsg="err" hidden>PDF gagal dibuat, coba lagi.</small>
+        <small class="fx-pdfmsg" data-pdfmsg="fb" hidden>Unduhan tidak tersedia di tampilan ini dan pop-up diblokir. Buka dashboard di tab browser biasa lalu coba lagi.</small>
+      </div>
+    </header>
+
+    <p class="fx-note" data-show="notlatest" hidden>Anda sedang melihat tanggal review sebelum data terakhir. MTD, minggu dan pembanding mengikuti tanggal ini. Tekan › di tanggal review untuk maju ke tanggal terakhir.</p>
+
+    <p class="fx-intro" id="ringkas">Sales MTD <b data-draw="kv" data-source="kpi" data-field="sales" data-row="0" data-fmt="rp" class="dash-skeleton">—</b><span data-show="lm">, <span data-draw="word" data-field="mom_sales">—</span> <b data-draw="kv" data-source="kpi" data-field="mom_sales" data-row="0" data-fmt="spct" data-tone="sign">—</b> dibanding periode yang sama bulan lalu</span>. Financing <b data-draw="kv" data-source="kpi" data-field="fin" data-row="0" data-fmt="rp">—</b> dari <b data-draw="kv" data-source="kpi" data-field="fin_trx" data-row="0" data-fmt="int">—</b> transaksi, FIN% <b data-draw="kv" data-source="kpi" data-field="fin_pct" data-row="0" data-fmt="pct">—</b><span data-show="lm"> (<b data-draw="kv" data-source="kpi" data-field="fin_pct_chg" data-row="0" data-fmt="pp" data-tone="sign">—</b> vs bulan lalu)</span>. Financier terbesar <b data-draw="topfin" data-source="byfin">—</b>. Pada tanggal review, sales <b data-draw="kv" data-source="kpi" data-field="day_sales" data-row="0" data-fmt="rp">—</b> (<b data-draw="kv" data-source="kpi" data-field="day_vs_lw" data-row="0" data-fmt="spct" data-tone="sign">—</b> vs hari yang sama minggu lalu) dan financing <b data-draw="kv" data-source="kpi" data-field="day_fin" data-row="0" data-fmt="rp">—</b>.</p>
+
+    <section class="fx-kpis" id="kpi">
+      <div class="fx-card fx-kpi fx-anim" id="kpi-sales">
+        <div class="fx-ico" style="background:#3b6fe0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+        <h3>Sales MTD</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="sales" data-row="0" data-fmt="rp">—</div>
+        <div class="fx-sub" data-show="lm">vs <span data-draw="kv" data-source="period" data-field="pm_label" data-row="0" data-fmt="text">—</span> periode sama <b data-draw="kv" data-source="kpi" data-field="mom_sales" data-row="0" data-fmt="spct" data-tone="sign">—</b> (<b data-draw="kv" data-source="kpi" data-field="sales_lm" data-row="0" data-fmt="rp">—</b>)</div>
+        <div class="fx-sub">Proyeksi akhir bulan <b data-draw="kv" data-source="kpi" data-field="proj_sales" data-row="0" data-fmt="rp">—</b> · <b data-draw="kv" data-source="kpi" data-field="nota" data-row="0" data-fmt="int">—</b> nota</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim" id="kpi-fin">
+        <div class="fx-ico" style="background:#f08c2e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 14.5h2"/></svg></div>
+        <h3>Financing MTD</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="fin" data-row="0" data-fmt="rp">—</div>
+        <div class="fx-sub" data-show="lm">vs periode sama bulan lalu <b data-draw="kv" data-source="kpi" data-field="mom_fin" data-row="0" data-fmt="spct" data-tone="sign">—</b> (<b data-draw="kv" data-source="kpi" data-field="fin_lm" data-row="0" data-fmt="rp">—</b>)</div>
+        <div class="fx-sub"><b data-draw="kv" data-source="kpi" data-field="fin_trx" data-row="0" data-fmt="int">—</b> transaksi · rata-rata <b data-draw="kv" data-source="kpi" data-field="fin_ticket" data-row="0" data-fmt="rp">—</b></div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim" id="kpi-finpct">
+        <div class="fx-ico" style="background:#7c4ddb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M19 5L5 19"/></svg></div>
+        <h3>FIN% MTD</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="fin_pct" data-row="0" data-fmt="pct">—</div>
+        <div class="fx-sub" data-show="lm">Bulan lalu (periode sama) <b data-draw="kv" data-source="kpi" data-field="fin_pct_lm" data-row="0" data-fmt="pct">—</b> · <b data-draw="kv" data-source="kpi" data-field="fin_pct_chg" data-row="0" data-fmt="pp" data-tone="sign">—</b></div>
+        <div class="fx-sub">Financing ÷ sales (tanpa return/replacement)</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim" id="kpi-store">
+        <div class="fx-ico" style="background:#e0457b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg></div>
+        <h3>Store aktif bulan ini</h3>
+        <div class="fx-big"><span class="dash-skeleton" data-draw="kv" data-source="kpi" data-field="stores_active" data-row="0" data-fmt="int">—</span><span class="mute"> / </span><span data-draw="kv" data-source="kpi" data-field="stores" data-row="0" data-fmt="int">—</span></div>
+        <div class="fx-sub"><b class="bad" data-draw="kv" data-source="kpi" data-field="stores_nofin" data-row="0" data-fmt="int">—</b> store aktif belum ada financing</div>
+        <div class="fx-sub">Return / replacement MTD <b data-draw="kv" data-source="kpi" data-field="ret" data-row="0" data-fmt="rp">—</b> (di luar sales)</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim" id="kpi-day">
+        <div class="fx-ico" style="background:#14234b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+        <h3>Sales tanggal review</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="day_sales" data-row="0" data-fmt="rp">—</div>
+        <div class="fx-sub">vs <span data-draw="kv" data-source="period" data-field="lw_label" data-row="0" data-fmt="text">—</span> <b data-draw="kv" data-source="kpi" data-field="day_vs_lw" data-row="0" data-fmt="spct" data-tone="sign">—</b> · vs rata-rata 7 hari <b data-draw="kv" data-source="kpi" data-field="day_vs_avg7" data-row="0" data-fmt="spct" data-tone="sign">—</b></div>
+        <div class="fx-sub"><b data-draw="kv" data-source="kpi" data-field="day_nota" data-row="0" data-fmt="int">—</b> nota</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim" id="kpi-dayfin">
+        <div class="fx-ico" style="background:#d7263d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Financing tanggal review</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="day_fin" data-row="0" data-fmt="rp">—</div>
+        <div class="fx-sub">FIN% <b data-draw="kv" data-source="kpi" data-field="day_pct" data-row="0" data-fmt="pct">—</b> · <b data-draw="kv" data-source="kpi" data-field="day_fin_trx" data-row="0" data-fmt="int">—</b> transaksi</div>
+        <div class="fx-sub">vs minggu lalu <b data-draw="kv" data-source="kpi" data-field="day_fin_vs_lw" data-row="0" data-fmt="spct" data-tone="sign">—</b> · vs rata-rata 7 hari <b data-draw="kv" data-source="kpi" data-field="day_fin_vs_avg7" data-row="0" data-fmt="spct" data-tone="sign">—</b></div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim" id="kpi-wtd">
+        <div class="fx-ico" style="background:#1f9d6b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+        <h3>Sales minggu berjalan (<span data-draw="kv" data-source="period" data-field="wk" data-row="0" data-fmt="text">—</span>)</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="sales_wtd" data-row="0" data-fmt="rp">—</div>
+        <div class="fx-sub">vs <span data-draw="kv" data-source="period" data-field="pwk" data-row="0" data-fmt="text">—</span> hari yang sama <b data-draw="kv" data-source="kpi" data-field="wow_sales" data-row="0" data-fmt="spct" data-tone="sign">—</b> (<b data-draw="kv" data-source="kpi" data-field="sales_pw" data-row="0" data-fmt="rp">—</b>)</div>
+        <div class="fx-sub">Senin s/d tanggal review · <b data-draw="kv" data-source="period" data-field="wdays" data-row="0" data-fmt="int">—</b> hari</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim" id="kpi-wfin">
+        <div class="fx-ico" style="background:#c98a00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+        <h3>Financing minggu berjalan</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="fin_wtd" data-row="0" data-fmt="rp">—</div>
+        <div class="fx-sub">vs minggu lalu hari yang sama <b data-draw="kv" data-source="kpi" data-field="wow_fin" data-row="0" data-fmt="spct" data-tone="sign">—</b> (<b data-draw="kv" data-source="kpi" data-field="fin_pw" data-row="0" data-fmt="rp">—</b>)</div>
+        <div class="fx-sub">Proyeksi financing akhir bulan <b data-draw="kv" data-source="kpi" data-field="proj_fin" data-row="0" data-fmt="rp">—</b></div>
+      </div>
+    </section>
+
+    <div class="fx-card fx-anim" id="insight"><h3 class="t">Key insights</h3><ul class="fx-ins" data-draw="insights" data-source="kpi byfin bytsh bypm period"></ul></div>
+
+    <div class="fx-sec" id="harian"><h2>Review harian</h2><p>Grafik membandingkan sales per hari bulan ini (bar biru) dengan sales tanggal yang sama bulan lalu (bar abu), serta FIN% (financing ÷ sales) bulan ini (garis hitam) dengan FIN% tanggal yang sama bulan lalu (garis putus). Financing per financier ada di tabel di bawah. Klik bar atau baris tabel untuk mengganti tanggal review.</p></div>
+    <div class="fx-card fx-anim" id="tren-harian">
+      <h3 class="t">Sales &amp; FIN% per hari vs bulan lalu<small>tanggal yang sama bulan lalu · bar = sales (juta, sumbu kiri) · garis = FIN% (sumbu kanan)</small></h3>
+      <div class="fx-chart dash-skeleton" data-draw="trend" data-source="byday"></div>
+      <div class="fx-legline"><span><i class="lm-sw"></i>Sales bulan lalu (tanggal sama)</span><span><i style="background:#79b8ff"></i>Sales bulan ini</span><span><i style="background:#f08c2e"></i>Tanggal review</span><span><i class="ln" style="background:var(--color-fg)"></i>FIN% bulan ini</span><span><i class="dash"></i>FIN% bulan lalu (tanggal sama)</span></div>
+    </div>
+    <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Review harian per tanggal · nilai dalam juta" aria-label="Capture HD Review harian per tanggal, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="margin-top:var(--cds-gap-md);max-height:520px" id="tabel-harian">
+      <table class="fx-tbl" data-source="byday" data-row-key="date" data-table="day">
+        <thead><tr><th class="l" data-field="label">Tanggal</th><th data-field="sales">Sales (jt)</th><th data-field="fin_pct">FIN%</th><th data-field="fin">Total fin (jt)</th><th data-field="fin_trx">Qty fin</th><th data-field="vs_lm">Sales vs bln lalu</th><th data-field="nota">Nota</th><th data-field="f_hci">HCI</th><th data-field="f_ind">Indodana</th><th data-field="f_kdv">Kredivo</th><th data-field="f_akl">Akulaku</th><th data-field="f_spl">SPayLater</th><th data-field="f_fo">Fin lain</th></tr></thead>
+        <tbody data-draw="daytable"></tbody>
+      </table>
+    </div>
+
+    <div class="fx-sec" id="financing"><h2>Financing per financier</h2><p>MTD sampai tanggal review. MoM dibanding tanggal 1 s/d tanggal yang sama bulan lalu. WoW = <b data-draw="kv" data-source="period" data-field="w1_lab" data-row="0" data-fmt="text">—</b> vs <b data-draw="kv" data-source="period" data-field="w2" data-row="0" data-fmt="text">—</b> penuh (Senin–Minggu). <span data-draw="kv" data-source="period" data-field="w1_note" data-row="0" data-fmt="text">—</span>.</p></div>
+    <div class="fx-fincards">
+      <div class="fx-card fx-fc fx-anim" style="--c:#d7263d" id="fc-hci"><h4>HCI <small data-draw="kv" data-source="byfin" data-where="key=hci" data-field="share" data-fmt="pct0">—</small></h4><div class="v" data-draw="kv" data-source="byfin" data-where="key=hci" data-field="mtd" data-fmt="rp">—</div><dl><dt>MoM</dt><dd data-draw="kv" data-source="byfin" data-where="key=hci" data-field="mom" data-fmt="spct" data-tone="sign">—</dd><dt>WoW</dt><dd data-draw="kv" data-source="byfin" data-where="key=hci" data-field="wow" data-fmt="spct" data-tone="sign">—</dd><dt>Qty</dt><dd data-draw="kv" data-source="byfin" data-where="key=hci" data-field="trx" data-fmt="int">—</dd></dl></div>
+      <div class="fx-card fx-fc fx-anim" style="--c:#1f9d6b" id="fc-ind"><h4>Indodana <small data-draw="kv" data-source="byfin" data-where="key=ind" data-field="share" data-fmt="pct0">—</small></h4><div class="v" data-draw="kv" data-source="byfin" data-where="key=ind" data-field="mtd" data-fmt="rp">—</div><dl><dt>MoM</dt><dd data-draw="kv" data-source="byfin" data-where="key=ind" data-field="mom" data-fmt="spct" data-tone="sign">—</dd><dt>WoW</dt><dd data-draw="kv" data-source="byfin" data-where="key=ind" data-field="wow" data-fmt="spct" data-tone="sign">—</dd><dt>Qty</dt><dd data-draw="kv" data-source="byfin" data-where="key=ind" data-field="trx" data-fmt="int">—</dd></dl></div>
+      <div class="fx-card fx-fc fx-anim" style="--c:#3b6fe0" id="fc-kdv"><h4>Kredivo <small data-draw="kv" data-source="byfin" data-where="key=kdv" data-field="share" data-fmt="pct0">—</small></h4><div class="v" data-draw="kv" data-source="byfin" data-where="key=kdv" data-field="mtd" data-fmt="rp">—</div><dl><dt>MoM</dt><dd data-draw="kv" data-source="byfin" data-where="key=kdv" data-field="mom" data-fmt="spct" data-tone="sign">—</dd><dt>WoW</dt><dd data-draw="kv" data-source="byfin" data-where="key=kdv" data-field="wow" data-fmt="spct" data-tone="sign">—</dd><dt>Qty</dt><dd data-draw="kv" data-source="byfin" data-where="key=kdv" data-field="trx" data-fmt="int">—</dd></dl></div>
+      <div class="fx-card fx-fc fx-anim" style="--c:#8b1a2b" id="fc-akl"><h4>Akulaku <small data-draw="kv" data-source="byfin" data-where="key=akl" data-field="share" data-fmt="pct0">—</small></h4><div class="v" data-draw="kv" data-source="byfin" data-where="key=akl" data-field="mtd" data-fmt="rp">—</div><dl><dt>MoM</dt><dd data-draw="kv" data-source="byfin" data-where="key=akl" data-field="mom" data-fmt="spct" data-tone="sign">—</dd><dt>WoW</dt><dd data-draw="kv" data-source="byfin" data-where="key=akl" data-field="wow" data-fmt="spct" data-tone="sign">—</dd><dt>Qty</dt><dd data-draw="kv" data-source="byfin" data-where="key=akl" data-field="trx" data-fmt="int">—</dd></dl></div>
+      <div class="fx-card fx-fc fx-anim" style="--c:#f08c2e" id="fc-spl"><h4>SPayLater <small data-draw="kv" data-source="byfin" data-where="key=spl" data-field="share" data-fmt="pct0">—</small></h4><div class="v" data-draw="kv" data-source="byfin" data-where="key=spl" data-field="mtd" data-fmt="rp">—</div><dl><dt>MoM</dt><dd data-draw="kv" data-source="byfin" data-where="key=spl" data-field="mom" data-fmt="spct" data-tone="sign">—</dd><dt>WoW</dt><dd data-draw="kv" data-source="byfin" data-where="key=spl" data-field="wow" data-fmt="spct" data-tone="sign">—</dd><dt>Qty</dt><dd data-draw="kv" data-source="byfin" data-where="key=spl" data-field="trx" data-fmt="int">—</dd></dl></div>
+      <div class="fx-card fx-fc fx-anim" style="--c:#8a94a6" id="fc-fo"><h4>Fin lainnya <small data-draw="kv" data-source="byfin" data-where="key=fo" data-field="share" data-fmt="pct0">—</small></h4><div class="v" data-draw="kv" data-source="byfin" data-where="key=fo" data-field="mtd" data-fmt="rp">—</div><dl><dt>MoM</dt><dd data-draw="kv" data-source="byfin" data-where="key=fo" data-field="mom" data-fmt="spct" data-tone="sign">—</dd><dt>WoW</dt><dd data-draw="kv" data-source="byfin" data-where="key=fo" data-field="wow" data-fmt="spct" data-tone="sign">—</dd><dt>Qty</dt><dd data-draw="kv" data-source="byfin" data-where="key=fo" data-field="trx" data-fmt="int">—</dd></dl></div>
+    </div>
+    <div class="fx-row fx-r2">
+      <div class="fx-card fx-anim" id="mix-fin"><h3 class="t">Porsi financing MTD<small>juta · % dari total financing</small></h3><div class="fx-donut dash-skeleton" data-draw="donut" data-source="byfin"></div></div>
+      <div class="fx-tw"><div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Financing per financier · nilai dalam juta" aria-label="Capture HD Financing per financier, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" id="tabel-financier">
+        <table class="fx-tbl" data-source="byfin" data-row-key="key" data-table="fin">
+          <thead><tr><th class="l" data-field="label">Financier</th><th data-field="mtd">MTD</th><th data-field="trx">Qty</th><th data-field="share">% fin</th><th data-field="pct_sales">% sales</th><th data-field="ticket">Rata²/trx</th><th data-field="lm">Bln lalu</th><th data-field="mom">MoM</th><th data-field="w2"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow">WoW</th><th data-field="day">Hari review</th><th data-field="day_trx">Qty hari</th></tr></thead>
+          <tbody data-draw="fintable"></tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <div class="fx-sec" id="mingguan"><h2>Tren mingguan</h2><p>Minggu Senin–Minggu (nomor minggu ISO). Perbandingan store: <b data-draw="kv" data-source="period" data-field="w1_lab" data-row="0" data-fmt="text">—</b> vs <b data-draw="kv" data-source="period" data-field="w2" data-row="0" data-fmt="text">—</b> penuh; <span data-draw="kv" data-source="period" data-field="w1_note" data-row="0" data-fmt="text">—</span>. Di grafik &amp; tabel mingguan, * = minggu belum penuh (awal data atau minggu berjalan), jadi bandingkan pakai kolom financing per hari.</p></div>
+    <div class="fx-row fx-r21">
+      <div class="fx-card fx-anim" id="chart-minggu"><h3 class="t">Financing per minggu<small>juta · garis = FIN%</small></h3><div class="fx-chart dash-skeleton" data-draw="weekchart" data-source="byweek"></div></div>
+      <div class="fx-tw"><div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Financing per minggu · nilai dalam juta" aria-label="Capture HD Financing per minggu, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" id="tabel-minggu">
+        <table class="fx-tbl" data-source="byweek" data-row-key="week" data-table="wk">
+          <thead><tr><th class="l" data-field="week">Minggu</th><th class="l" data-field="start">Periode</th><th data-field="days">Hari</th><th data-field="sales">Sales</th><th data-field="f_hci">HCI</th><th data-field="f_ind">IND</th><th data-field="f_kdv">KDV</th><th data-field="f_akl">AKL</th><th data-field="f_spl">SPL</th><th data-field="f_fo">Lain</th><th data-field="fin">Total fin</th><th data-field="fin_pct">FIN%</th><th data-field="fin_day">Fin/hari</th><th>Fin/hari vs mgg lalu</th></tr></thead>
+          <tbody data-draw="wktable"></tbody>
+        </table>
+      </div></div>
+    </div>
+    <div class="fx-card fx-anim" id="kompar-minggu" style="padding-bottom:6px;margin-bottom:var(--cds-gap-md)">
+      <h3 class="t">Komparasi financing per financier per minggu<small>5 minggu terakhir · juta · minggu berjalan diestimasi 7 hari dari run-rate · "vs mg lalu" = perubahan vs minggu sebelumnya</small></h3>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Komparasi financing per financier per minggu" aria-label="Capture HD Komparasi financing per financier per minggu, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll">
+        <div class="dash-skeleton" data-draw="wkmatrix" data-dim="fin" data-source="wkcmp"></div>
+      </div>
+    </div>
+    <div class="fx-card fx-anim" id="kompar-minggu-tsh" style="padding-bottom:6px;margin-bottom:var(--cds-gap-md)">
+      <h3 class="t">Komparasi financing per TSH per minggu<small>juta · FIN% = financing ÷ sales minggu tersebut · urut dari minggu terakhir terbesar</small></h3>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Komparasi financing per TSH per minggu" aria-label="Capture HD Komparasi financing per TSH per minggu, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:520px">
+        <div class="dash-skeleton" data-draw="wkmatrix" data-dim="tsh" data-source="wkcmp"></div>
+      </div>
+    </div>
+    <div class="fx-card fx-anim" id="store-mingguan" style="padding-bottom:6px">
+      <h3 class="t">Financing per TSH &amp; store — <span data-draw="wklab" data-source="period" data-w="w2"></span> vs <span data-draw="wklab" data-source="period" data-w="w1_lab"></span><small>baris TSH = total store-nya · klik baris TSH untuk buka / tutup daftar store · minggu ini diestimasi 7 hari dari run-rate · juta · klik judul kolom untuk urutkan</small></h3>
+      <div class="fx-toolbar"><input type="search" data-search="siteweek" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="siteweek" data-source="bysite" aria-label="Filter TSH tabel mingguan"></select></label><label>Tampilan <select class="dash-select" data-group="siteweek" aria-label="Tampilan tabel mingguan"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="swexpand" data-source="bysite" aria-label="Buka atau tutup semua TSH"></button></div>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Financing per TSH &amp; store per minggu" aria-label="Capture HD Financing per TSH &amp; store per minggu, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:560px">
+        <table class="fx-tbl" data-source="bysite" data-row-key="site" data-table="siteweek">
+          <thead>
+            <tr class="g"><th rowspan="2" class="l" data-field="name" data-sort="name">Site desc.</th><th colspan="3" class="c-hci">HCI</th><th colspan="3" class="c-ind">Indodana</th><th colspan="3" class="c-kdv">Kredivo</th><th colspan="3" class="c-akl">Akulaku</th><th colspan="3" class="c-spl">SPayLater</th><th colspan="3" class="c-fo">Fin lain</th><th colspan="3" class="c-tot">Value</th><th colspan="3" class="c-tot">Qty</th></tr>
+            <tr><th data-field="w2_hci" data-sort="w2_hci"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_hci" data-sort="w1_hci"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_hci" data-sort="wow_hci">%</th><th data-field="w2_ind" data-sort="w2_ind"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_ind" data-sort="w1_ind"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_ind" data-sort="wow_ind">%</th><th data-field="w2_kdv" data-sort="w2_kdv"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_kdv" data-sort="w1_kdv"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_kdv" data-sort="wow_kdv">%</th><th data-field="w2_akl" data-sort="w2_akl"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_akl" data-sort="w1_akl"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_akl" data-sort="wow_akl">%</th><th data-field="w2_spl" data-sort="w2_spl"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_spl" data-sort="w1_spl"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_spl" data-sort="wow_spl">%</th><th data-field="w2_fo" data-sort="w2_fo"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_fo" data-sort="w1_fo"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_fo" data-sort="wow_fo">%</th><th data-field="w2_fin" data-sort="w2_fin"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_fin" data-sort="w1_fin"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_fin" data-sort="wow_fin">%</th><th data-field="w2_q" data-sort="w2_q"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_q" data-sort="w1_q"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_q" data-sort="wow_q">%</th></tr>
+          </thead>
+          <tbody data-draw="siteweek"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="fx-sec" id="payment"><h2>Payment method</h2><p>Sales dipecah per metode bayar. Return/replacement dipisah karena bukan uang masuk baru. Porsi = nilai metode ÷ sales.</p></div>
+    <div class="fx-row fx-r2">
+      <div class="fx-card fx-anim" id="mix-pm"><h3 class="t">Porsi payment method MTD<small>juta · % dari sales</small></h3><div class="fx-donut dash-skeleton" data-draw="donut" data-source="bypm"></div></div>
+      <div class="fx-tw"><div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Payment method" aria-label="Capture HD Payment method, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" id="tabel-pm">
+        <table class="fx-tbl" data-source="bypm" data-row-key="key" data-table="pm">
+          <thead><tr><th class="l" data-field="label">Payment method</th><th data-field="mtd">MTD</th><th data-field="trx">Nota</th><th data-field="share">Porsi</th><th data-field="share_lm">Porsi bln lalu</th><th data-field="share_chg">Δ porsi</th><th data-field="mom">MoM</th><th data-field="wow">WoW (WTD)</th><th data-field="day">Hari review</th><th data-field="day_share">Porsi hari</th></tr></thead>
+          <tbody data-draw="pmtable"></tbody>
+        </table>
+      </div></div>
+    </div>
+    <div class="fx-card fx-anim" id="pm-harian">
+      <h3 class="t">Komposisi payment method per hari<small>% dari sales harian</small></h3>
+      <div class="fx-chart dash-skeleton" data-draw="pmday" data-source="byday"></div>
+      <div class="fx-legline"><span><i style="background:#1f9d6b"></i>Tunai</span><span><i style="background:#3b6fe0"></i>Kartu debit</span><span><i style="background:#14b8a6"></i>QRIS</span><span><i style="background:#7c4ddb"></i>Cicilan 0%</span><span><i style="background:#a78bfa"></i>KK reguler</span><span><i style="background:#f08c2e"></i>Financing</span><span><i style="background:#64748b"></i>Transfer/VA/e-wallet</span><span><i style="background:#e0457b"></i>Voucher &amp; poin</span><span><i style="background:#b45309"></i>Trade-in</span><span><i style="background:#0ea5e9"></i>Click &amp; pickup</span></div>
+    </div>
+
+    <div class="fx-sec" id="cnp"><h2>CNP (Click &amp; Pickup) · SOB%</h2><p>SOB% = value CNP ÷ total sales store. Target setiap store minimal <b>3%</b>. "Kurang ke target" = tambahan value CNP yang masih dibutuhkan supaya SOB% store mencapai 3% dari sales MTD-nya.</p></div>
+    <section class="fx-kpis" id="cnp-kpi">
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#0ea5e9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
+        <h3>Value CNP MTD</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="cnp" data-row="0" data-fmt="rp">—</div>
+        <div class="fx-sub"><b data-draw="kv" data-source="kpi" data-field="cnp_q" data-row="0" data-fmt="int">—</b> transaksi · proyeksi akhir bulan <b data-draw="kv" data-source="kpi" data-field="cnp_proj" data-row="0" data-fmt="rp">—</b></div>
+        <div class="fx-sub" data-show="lm">vs bulan lalu periode sama <b data-draw="kv" data-source="kpi" data-field="cnp_mom" data-row="0" data-fmt="spct" data-tone="sign">—</b> (<b data-draw="kv" data-source="kpi" data-field="cnp_lm" data-row="0" data-fmt="rp">—</b>)</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#14234b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5"/></svg></div>
+        <h3>SOB% MTD</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="sob" data-row="0" data-fmt="pct">—</div>
+        <div class="fx-sub"><span class="fx-st" data-draw="cnpstat">—</span></div>
+        <div class="fx-sub" data-draw="cnpgauge"></div>
+        <div class="fx-sub" data-show="lm">Bulan lalu <b data-draw="kv" data-source="kpi" data-field="sob_lm" data-row="0" data-fmt="pct">—</b> · <b data-draw="kv" data-source="kpi" data-field="sob_chg" data-row="0" data-fmt="pp" data-tone="sign">—</b></div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#1f9d6b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9.5 14.5l2 2 3.5-3.5"/></svg></div>
+        <h3>Store capai ≥ 3%</h3>
+        <div class="fx-big"><span class="dash-skeleton" data-draw="kv" data-source="kpi" data-field="sob_stores_ok" data-row="0" data-fmt="int">—</span><span class="mute"> / </span><span data-draw="kv" data-source="kpi" data-field="sob_stores" data-row="0" data-fmt="int">—</span></div>
+        <div class="fx-sub"><b data-draw="kv" data-source="kpi" data-field="sob_ok_rate" data-row="0" data-fmt="pct0">—</b> store ber-sales sudah capai target</div>
+        <div class="fx-sub">Total kekurangan store di bawah target <b class="bad" data-draw="kv" data-source="kpi" data-field="sob_gap_stores" data-row="0" data-fmt="rp">—</b></div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#7c4ddb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+        <h3>CNP tanggal review</h3>
+        <div class="fx-big dash-skeleton" data-draw="kv" data-source="kpi" data-field="day_cnp" data-row="0" data-fmt="rp">—</div>
+        <div class="fx-sub">SOB% hari <b data-draw="kv" data-source="kpi" data-field="day_sob" data-row="0" data-fmt="pct">—</b> · <b data-draw="kv" data-source="kpi" data-field="day_cnp_q" data-row="0" data-fmt="int">—</b> transaksi</div>
+        <div class="fx-sub">SOB% minggu berjalan <b data-draw="kv" data-source="kpi" data-field="sob_wtd" data-row="0" data-fmt="pct">—</b> · minggu lalu <b data-draw="kv" data-source="kpi" data-field="sob_pw" data-row="0" data-fmt="pct">—</b></div>
+      </div>
+    </section>
+    <div class="fx-row fx-r21">
+      <div class="fx-card fx-anim" id="cnp-harian"><h3 class="t">CNP &amp; SOB% per hari<small>bar = value CNP (juta) · titik = SOB% harian · garis = SOB% MTD kumulatif</small></h3><div class="fx-chart dash-skeleton" data-draw="cnpday" data-source="byday"></div>
+        <div class="fx-legline"><span><i style="background:#0ea5e9"></i>Value CNP</span><span><i style="background:var(--color-ok)"></i>SOB% hari ≥ 3%</span><span><i style="background:var(--color-bad)"></i>SOB% hari &lt; 3%</span><span><i class="ln" style="background:var(--color-fg)"></i>SOB% MTD kumulatif</span><span><i class="dash"></i>Target 3%</span></div></div>
+      <div class="fx-tw"><div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="CNP SOB% per TSH" aria-label="Capture HD CNP SOB% per TSH, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" id="tabel-cnp-tsh">
+        <table class="fx-tbl" data-source="bysite" data-row-key="tsh" data-table="cnptsh">
+          <thead><tr><th class="l" data-field="tsh">TSH</th><th data-field="sob_ok">Store capai</th><th data-field="ok_rate">% capai</th><th data-field="sales">Sales</th><th data-field="cnp">CNP</th><th data-field="sob">SOB%</th><th data-field="cnp_gap">Kurang</th><th data-field="sob_lm">SOB bln lalu</th><th data-field="sob_chg">Δ SOB</th></tr></thead>
+          <tbody data-draw="cnptsh"></tbody>
+        </table>
+      </div></div>
+    </div>
+    <div class="fx-card fx-anim" id="cnp-store" style="padding-bottom:6px">
+      <h3 class="t">SOB% per store<small>juta · default diurutkan dari kekurangan terbesar · klik judul kolom untuk urutkan</small></h3>
+      <div class="fx-toolbar"><input type="search" data-search="cnp" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="cnp" data-source="bysite" aria-label="Filter TSH tabel CNP"></select></label><label>Status <select class="dash-select" data-cnpst aria-label="Filter status target"><option value="">Semua</option><option value="no">Belum capai 3%</option><option value="ok">Sudah capai 3%</option></select></label><label>Tampilan <select class="dash-select" data-group="cnp" aria-label="Tampilan tabel CNP"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="tshexpand" data-table="cnp" data-source="bysite" aria-label="Buka atau tutup semua TSH"></button><span class="fx-count" data-draw="cnpcount" data-source="bysite"></span></div>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="CNP SOB% per store" aria-label="Capture HD CNP SOB% per store, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:560px">
+        <table class="fx-tbl" data-source="bysite" data-row-key="site" data-table="cnp">
+          <thead>
+            <tr class="g"><th rowspan="2" class="l" data-field="name" data-sort="name">Site desc.</th><th colspan="7" class="c-tot">MTD</th><th colspan="4">Pembanding SOB%</th><th colspan="2">Tanggal review</th></tr>
+            <tr><th data-field="sales" data-sort="sales">Sales</th><th data-field="cnp" data-sort="cnp">CNP</th><th data-field="cnp_q" data-sort="cnp_q">Qty</th><th data-field="sob" data-sort="sob">SOB%</th><th data-field="cnp_target" data-sort="cnp_target">Target 3%</th><th data-field="cnp_gap" data-sort="cnp_gap">Kurang</th><th data-field="sob_ok" data-sort="sob_ok">Status</th><th data-field="sob_lm" data-sort="sob_lm">Bln lalu*</th><th data-field="sob_chg" data-sort="sob_chg">Δ</th><th data-field="sob_w2" data-sort="sob_w2"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="sob_w1" data-sort="sob_w1"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="day_cnp" data-sort="day_cnp">CNP</th><th data-field="day_sob" data-sort="day_sob">SOB%</th></tr>
+          </thead>
+          <tbody data-draw="cnptable"></tbody>
+        </table>
+      </div>
+      <p class="fx-count" style="margin:6px 0 0">* Bulan lalu tanggal 1 s/d tanggal yang sama. Hanya store yang ada sales di bulan review.</p>
+    </div>
+
+    <div class="fx-sec" id="cust"><h2>Customer bule vs lokal <span class="fx-st is-bad" style="vertical-align:middle">estimasi</span></h2><p>Dihitung per nota dari file EXPORT. <b>Bule</b> = nama pemegang kartu berkarakter barat. <b>Potensi bule</b> = dibayar kartu yang bisa kartu luar negeri (kredit REGULAR OFF US / DEBIT OTHER) dan nama tidak berkarakter Indonesia atau tanpa nama. <b>Lokal</b> = selain itu: cicilan, GPN / on-us, financing, tunai, QRIS, voucher, CNP, trade-in. Customer asing = bule + potensi bule. Walk-in (walkin@erajaya.com) belum bisa dihitung karena email customer tidak ada di EXPORT.</p></div>
+    <section class="fx-kpis" id="cust-kpi">
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#d9480f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg></div>
+        <h3>Sales customer asing MTD</h3>
+        <div class="fx-big dash-skeleton" data-draw="custkpi" data-source="custsite" data-field="asing" data-fmt="rp">—</div>
+        <div class="fx-sub"><b data-draw="custkpi" data-source="custsite" data-field="pct" data-fmt="pct">—</b> dari sales · <b data-draw="custkpi" data-source="custsite" data-field="n_asing" data-fmt="int">—</b> nota</div>
+        <div class="fx-sub" data-show="lm">vs bln lalu periode sama <b data-draw="custkpi" data-source="custsite" data-field="asing_mom" data-fmt="spct" data-tone="1">—</b></div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#14234b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M19 5L5 19"/></svg></div>
+        <h3>Porsi customer asing</h3>
+        <div class="fx-big dash-skeleton" data-draw="custkpi" data-source="custsite" data-field="pct" data-fmt="pct">—</div>
+        <div class="fx-sub" data-show="lm">Bulan lalu <b data-draw="custkpi" data-source="custsite" data-field="pct_lm" data-fmt="pct">—</b> · <b data-draw="custkpi" data-source="custsite" data-field="pct_chg" data-fmt="pp" data-tone="1">—</b></div>
+        <div class="fx-sub">Rata-rata per nota asing <b data-draw="custkpi" data-source="custsite" data-field="ticket_asing" data-fmt="rp">—</b></div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#f6a04d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg></div>
+        <h3>Bule (nama) · potensi</h3>
+        <div class="fx-big dash-skeleton" data-draw="custkpi" data-source="custsite" data-field="s_bule" data-fmt="rp">—</div>
+        <div class="fx-sub">Potensi bule (kartu intl) <b data-draw="custkpi" data-source="custsite" data-field="s_potensi" data-fmt="rp">—</b></div>
+        <div class="fx-sub"><b data-draw="custkpi" data-source="custsite" data-field="n_bule" data-fmt="int">—</b> nota nama bule · <b data-draw="custkpi" data-source="custsite" data-field="n_potensi" data-fmt="int">—</b> nota kartu intl</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#7c4ddb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+        <h3>Asing tanggal review</h3>
+        <div class="fx-big dash-skeleton" data-draw="custkpi" data-source="custsite" data-field="dasing" data-fmt="rp">—</div>
+        <div class="fx-sub"><b data-draw="custkpi" data-source="custsite" data-field="dpct" data-fmt="pct">—</b> dari sales hari itu</div>
+        <div class="fx-sub">Store dengan customer asing <b data-draw="custkpi" data-source="custsite" data-field="n_store_asing" data-fmt="int">—</b> / <b data-draw="custkpi" data-source="custsite" data-field="n_store" data-fmt="int">—</b></div>
+      </div>
+    </section>
+    <div class="fx-card fx-anim" id="cust-harian" style="margin-bottom:var(--cds-gap-md)"><h3 class="t">Kontribusi bule vs lokal per hari<small>% dari sales harian · angka di bawah = % asing (bule + potensi), angka di atas = % lokal</small></h3><div class="fx-chart dash-skeleton" data-draw="custday" data-source="custday"></div>
+      <div class="fx-legline"><span><i class="lok-sw"></i>Lokal</span><span><i style="background:#d9480f"></i>Bule (nama)</span><span><i style="background:#f6a04d"></i>Potensi bule (kartu internasional)</span><span><i class="dash"></i>% asing tanggal sama bulan lalu</span></div></div>
+    <div class="fx-card fx-anim" id="cust-area" style="padding-bottom:6px;margin-bottom:var(--cds-gap-md)">
+      <h3 class="t">Per area &amp; TSH<small>juta · klik judul kolom untuk urutkan</small></h3>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Customer bule vs lokal per area &amp; TSH" aria-label="Capture HD Customer bule vs lokal per area &amp; TSH, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:520px">
+        <table class="fx-tbl" data-source="custsite" data-row-key="tsh" data-table="custtsh">
+          <thead>
+            <tr class="g"><th rowspan="2" class="l" data-field="tsh" data-sort="tsh">Area / TSH</th><th rowspan="2" data-field="n_store_asing" data-sort="n_store_asing">Store ada asing</th><th rowspan="2" data-field="tot" data-sort="tot">Sales MTD</th><th colspan="3" class="c-tot">Value asing · Month to Month</th><th colspan="3">% asing dari sales</th><th colspan="3" class="c-tot">Value asing · Week to Week</th><th colspan="3">Detail</th></tr>
+            <tr><th data-field="asing" data-sort="asing"><span data-draw="wklab" data-source="period" data-w="month_label"></span></th><th data-field="lasing" data-sort="lasing"><span data-draw="wklab" data-source="period" data-w="pm_label"></span></th><th data-field="asing_mom" data-sort="asing_mom">MoM %</th><th data-field="pct" data-sort="pct">Bln ini</th><th data-field="pct_lm" data-sort="pct_lm">Bln lalu</th><th data-field="pct_chg" data-sort="pct_chg">Δ</th><th data-field="w2_asing" data-sort="w2_asing"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_asing" data-sort="w1_asing"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="asing_wow" data-sort="asing_wow">WoW %</th><th data-field="n_asing" data-sort="n_asing">Nota asing</th><th data-field="ticket_asing" data-sort="ticket_asing">Rata²/nota</th><th data-field="s_lokal" data-sort="s_lokal">Lokal</th></tr>
+          </thead>
+          <tbody data-draw="custtsh"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="fx-card fx-anim" id="cust-store" style="padding-bottom:6px">
+      <h3 class="t">Per store<small>juta · asing = bule + potensi bule · bulan lalu = tanggal 1 s/d tanggal yang sama · minggu berjalan diestimasi 7 hari</small></h3>
+      <div class="fx-toolbar"><input type="search" data-search="cust" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="cust" data-source="bysite" aria-label="Filter TSH tabel customer"></select></label><label>Tampilan <select class="dash-select" data-group="cust" aria-label="Tampilan tabel customer"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="tshexpand" data-table="cust" data-source="custsite" aria-label="Buka atau tutup semua TSH"></button></div>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Customer bule vs lokal per store" aria-label="Capture HD Customer bule vs lokal per store, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:560px">
+        <table class="fx-tbl" data-source="custsite" data-row-key="site" data-table="cust">
+          <thead>
+            <tr class="g"><th rowspan="2" class="l" data-field="name" data-sort="name">Site desc.</th><th rowspan="2" data-field="tot" data-sort="tot">Sales MTD</th><th colspan="3" class="c-tot">Value asing · Month to Month</th><th colspan="3">% asing dari sales</th><th colspan="3" class="c-tot">Value asing · Week to Week</th><th colspan="3">Detail</th></tr>
+            <tr><th data-field="asing" data-sort="asing"><span data-draw="wklab" data-source="period" data-w="month_label"></span></th><th data-field="lasing" data-sort="lasing"><span data-draw="wklab" data-source="period" data-w="pm_label"></span></th><th data-field="asing_mom" data-sort="asing_mom">MoM %</th><th data-field="pct" data-sort="pct">Bln ini</th><th data-field="pct_lm" data-sort="pct_lm">Bln lalu</th><th data-field="pct_chg" data-sort="pct_chg">Δ</th><th data-field="w2_asing" data-sort="w2_asing"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_asing" data-sort="w1_asing"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="asing_wow" data-sort="asing_wow">WoW %</th><th data-field="n_asing" data-sort="n_asing">Nota asing</th><th data-field="ticket_asing" data-sort="ticket_asing">Rata²/nota</th><th data-field="s_lokal" data-sort="s_lokal">Lokal</th></tr>
+          </thead>
+          <tbody data-draw="custtable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="fx-sec" id="tradein"><h2>Trade-in</h2><p><b>Unit trade-in</b> = jumlah transaksi pembayaran TRADE IN (1 transaksi = 1 HP lama ditukar). <b>AR% trade-in</b> = unit trade-in ÷ unit device (HP/tablet) terjual, dari laporan artikel B2C. Nilai trade-in = potongan harga dari HP lama. Data seri HP <i>lama</i> yang ditukar tidak ada di EXPORT; yang tersedia adalah seri HP <i>baru</i> yang dibeli di nota trade-in.</p></div>
+    <div class="fx-card fx-anim" id="ti-ach" style="padding-bottom:6px;margin-bottom:var(--cds-gap-md)">
+      <h3 class="t">Achievement target trade-in · <span data-draw="kv" data-source="period" data-field="month_label" data-row="0" data-fmt="text">—</span><small>ikut filter Territory / TSH / BU (pilih "Semua TSH" untuk All Region 4) · estimasi = MTD ÷ hari berjalan × jumlah hari · hijau ≥ 90%</small></h3>
+      <div class="fx-achsum">
+        <div><span>Target</span><b data-draw="tiachkpi" data-source="tiach" data-field="target" data-fmt="int" class="dash-skeleton">—</b></div>
+        <div><span>Realisasi MTD</span><b data-draw="tiachkpi" data-source="tiach" data-field="act" data-fmt="int">—</b></div>
+        <div><span>Achievement</span><b data-draw="tiachkpi" data-source="tiach" data-field="ach" data-fmt="pct" data-ach="1">—</b></div>
+        <div><span>Est. achievement</span><b data-draw="tiachkpi" data-source="tiach" data-field="est_ach" data-fmt="pct" data-ach="1">—</b></div>
+        <div><span>Time gone</span><b data-draw="tiachkpi" data-source="tiach" data-field="tg" data-fmt="pct">—</b></div>
+        <div><span>Kurang ke 100%</span><b data-draw="tiachkpi" data-source="tiach" data-field="gap" data-fmt="int">—</b></div>
+      </div>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Achievement target trade-in" aria-label="Capture HD Achievement target trade-in, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:620px">
+        <table class="fx-tbl fx-achtbl">
+          <thead><tr><th class="l">TSH</th><th>Target</th><th>MTD</th><th>AR% trade-in</th><th>Achievement</th><th>Est. achievement</th><th>Est. unit akhir bulan</th><th>Kurang ke 100%</th><th>Perlu / hari</th><th>Store belum trade-in</th></tr></thead>
+          <tbody data-draw="tiachtable"></tbody>
+        </table>
+      </div>
+      <p class="fx-count" style="margin:6px 0 0">Realisasi dihitung dari transaksi TRADE IN di EXPORT, jadi bisa sedikit berbeda dengan laporan manual.</p>
+    </div>
+    <section class="fx-kpis" id="ti-kpi">
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#0f9d8a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="14" rx="1.5"/><rect x="13" y="7" width="8" height="14" rx="1.5"/></svg></div>
+        <h3>Unit trade-in MTD</h3>
+        <div class="fx-big dash-skeleton" data-draw="tikpi" data-source="tisite" data-field="ti_q" data-fmt="int">—</div>
+        <div class="fx-sub" data-show="lm">Bulan lalu periode sama <b data-draw="tikpi" data-source="tisite" data-field="lm_q" data-fmt="int">—</b> · <b data-draw="tikpi" data-source="tisite" data-field="mom_q" data-fmt="spct" data-tone="1">—</b></div>
+        <div class="fx-sub"><b data-draw="tikpi" data-source="tisite" data-field="n_store_ti" data-fmt="int">—</b> dari <b data-draw="tikpi" data-source="tisite" data-field="n_store" data-fmt="int">—</b> store sudah ada trade-in</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#14234b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M19 5L5 19"/></svg></div>
+        <h3>AR% trade-in</h3>
+        <div class="fx-big dash-skeleton" data-draw="tikpi" data-source="tisite" data-field="ar" data-fmt="pct">—</div>
+        <div class="fx-sub" data-show="lm">Bulan lalu <b data-draw="tikpi" data-source="tisite" data-field="ar_lm" data-fmt="pct">—</b> · <b data-draw="tikpi" data-source="tisite" data-field="ar_chg" data-fmt="pp" data-tone="1">—</b></div>
+        <div class="fx-sub">dari <b data-draw="tikpi" data-source="tisite" data-field="dev_q" data-fmt="int">—</b> unit device terjual</div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#c98a00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Nilai trade-in MTD</h3>
+        <div class="fx-big dash-skeleton" data-draw="tikpi" data-source="tisite" data-field="ti_v" data-fmt="rp">—</div>
+        <div class="fx-sub">Rata-rata per unit <b data-draw="tikpi" data-source="tisite" data-field="avg" data-fmt="rp">—</b></div>
+        <div class="fx-sub">Rata-rata belanja nota trade-in <b data-draw="tikpi" data-source="tisite" data-field="basket" data-fmt="rp">—</b></div>
+      </div>
+      <div class="fx-card fx-kpi fx-anim">
+        <div class="fx-ico" style="background:#7c4ddb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+        <h3>Week to week</h3>
+        <div class="fx-big dash-skeleton" data-draw="tikpi" data-source="tisite" data-field="w1_q" data-fmt="int">—</div>
+        <div class="fx-sub"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span> vs <span data-draw="wklab" data-source="period" data-w="w2"></span> <b data-draw="tikpi" data-source="tisite" data-field="w2_q" data-fmt="int">—</b> unit · <b data-draw="tikpi" data-source="tisite" data-field="wow_q" data-fmt="spct" data-tone="1">—</b></div>
+        <div class="fx-sub">Tanggal review <b data-draw="tikpi" data-source="tisite" data-field="d_q" data-fmt="int">—</b> unit</div>
+      </div>
+    </section>
+    <div class="fx-card fx-anim" id="ti-harian" style="margin-bottom:var(--cds-gap-md)"><h3 class="t">Trade-in per hari vs bulan lalu<small>bar = unit (hijau bulan ini, abu tanggal sama bulan lalu) · garis = AR% trade-in</small></h3><div class="fx-chart dash-skeleton" data-draw="tiday" data-source="tiday"></div>
+      <div class="fx-legline"><span><i class="lm-sw"></i>Unit bulan lalu (tanggal sama)</span><span><i style="background:#0f9d8a"></i>Unit bulan ini</span><span><i style="background:#f08c2e"></i>Tanggal review</span><span><i class="ln" style="background:var(--color-fg)"></i>AR% bulan ini</span><span><i class="dash"></i>AR% bulan lalu</span></div></div>
+    <div class="fx-row fx-r2">
+      <div class="fx-card fx-anim" id="ti-series"><h3 class="t">HP baru yang dibeli dengan trade-in<small>top 12 seri · unit MTD · % dari total</small></h3><div class="dash-skeleton" data-draw="tiseries" data-source="tiseries"></div></div>
+      <div class="fx-card fx-anim" id="ti-bands"><h3 class="t">Nilai HP lama yang ditukar<small>jumlah nota per rentang nilai trade-in · indikasi kelas HP lama</small></h3><div class="dash-skeleton" data-draw="tibands" data-source="tisite"></div></div>
+    </div>
+    <div class="fx-card fx-anim" id="ti-none" style="padding-bottom:6px;margin-bottom:var(--cds-gap-md)">
+      <h3 class="t">Store belum closing trade-in<small>per TSH · "belum pernah" = tidak ada trade-in sama sekali sejak 1 Oktober · "belum closing bulan ini" = pernah, tapi belum ada di bulan review</small></h3>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Store belum closing trade-in" aria-label="Capture HD Store belum closing trade-in, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:460px">
+        <table class="fx-tbl" data-source="tisite" data-row-key="site">
+          <thead><tr><th class="l">Store</th><th class="l">Status</th><th>Trade-in terakhir</th><th>Sejak terakhir</th><th>Device terjual sejak 1 Okt</th><th>Device MTD</th></tr></thead>
+          <tbody data-draw="tinone"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="fx-card fx-anim" id="ti-area" style="padding-bottom:6px;margin-bottom:var(--cds-gap-md)">
+      <h3 class="t">Trade-in per area &amp; TSH<small>klik judul kolom untuk urutkan · nilai dalam juta</small></h3>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Trade-in per area &amp; TSH" aria-label="Capture HD Trade-in per area &amp; TSH, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:520px">
+        <table class="fx-tbl" data-source="tisite" data-row-key="tsh" data-table="titsh">
+          <thead>
+            <tr class="g"><th rowspan="2" class="l" data-field="tsh" data-sort="tsh">Area / TSH</th><th rowspan="2" data-field="n_store_ti" data-sort="n_store_ti">Store ada trade-in</th><th colspan="3" class="c-tot">Unit · Month to Month</th><th colspan="4">AR% trade-in</th><th colspan="3" class="c-tot">Unit · Week to Week</th><th colspan="3">Nilai</th></tr>
+            <tr><th data-field="ti_q" data-sort="ti_q"><span data-draw="wklab" data-source="period" data-w="month_label"></span></th><th data-field="lm_q" data-sort="lm_q"><span data-draw="wklab" data-source="period" data-w="pm_label"></span></th><th data-field="mom_q" data-sort="mom_q">MoM %</th><th data-field="dev_q" data-sort="dev_q">Device terjual</th><th data-field="ar" data-sort="ar">AR%</th><th data-field="ar_lm" data-sort="ar_lm">AR% bln lalu</th><th data-field="ar_chg" data-sort="ar_chg">Δ</th><th data-field="w2_q" data-sort="w2_q"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_q" data-sort="w1_q"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_q" data-sort="wow_q">WoW %</th><th data-field="ti_v" data-sort="ti_v">Nilai TI</th><th data-field="avg" data-sort="avg">Rata²/unit</th><th data-field="basket" data-sort="basket">Belanja/nota</th></tr>
+          </thead>
+          <tbody data-draw="titsh"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="fx-card fx-anim" id="ti-store" style="padding-bottom:6px">
+      <h3 class="t">Trade-in per store<small>nilai dalam juta · minggu berjalan diestimasi 7 hari</small></h3>
+      <div class="fx-toolbar"><input type="search" data-search="ti" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="ti" data-source="bysite" aria-label="Filter TSH tabel trade-in"></select></label><label>Tampilan <select class="dash-select" data-group="ti" aria-label="Tampilan tabel trade-in"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="tshexpand" data-table="ti" data-source="tisite" aria-label="Buka atau tutup semua TSH"></button></div>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Trade-in per store" aria-label="Capture HD Trade-in per store, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:560px">
+        <table class="fx-tbl" data-source="tisite" data-row-key="site" data-table="ti">
+          <thead>
+            <tr class="g"><th rowspan="2" class="l" data-field="name" data-sort="name">Site desc.</th><th colspan="3" class="c-tot">Unit · Month to Month</th><th colspan="4">AR% trade-in</th><th colspan="3" class="c-tot">Unit · Week to Week</th><th colspan="3">Nilai</th></tr>
+            <tr><th data-field="ti_q" data-sort="ti_q"><span data-draw="wklab" data-source="period" data-w="month_label"></span></th><th data-field="lm_q" data-sort="lm_q"><span data-draw="wklab" data-source="period" data-w="pm_label"></span></th><th data-field="mom_q" data-sort="mom_q">MoM %</th><th data-field="dev_q" data-sort="dev_q">Device terjual</th><th data-field="ar" data-sort="ar">AR%</th><th data-field="ar_lm" data-sort="ar_lm">AR% bln lalu</th><th data-field="ar_chg" data-sort="ar_chg">Δ</th><th data-field="w2_q" data-sort="w2_q"><span data-draw="wklab" data-source="period" data-w="w2"></span></th><th data-field="w1_q" data-sort="w1_q"><span data-draw="wklab" data-source="period" data-w="w1_lab"></span></th><th data-field="wow_q" data-sort="wow_q">WoW %</th><th data-field="ti_v" data-sort="ti_v">Nilai TI</th><th data-field="avg" data-sort="avg">Rata²/unit</th><th data-field="basket" data-sort="basket">Belanja/nota</th></tr>
+          </thead>
+          <tbody data-draw="titable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="fx-sec" id="bu"><h2>Review per BU</h2><p>Erafone = Erafone Multibrand, Megastore, &amp; More, Franchise dan XL Store · iBox = iBox + iBox APP · Samsung = Nasa/SES. Bar warna = porsi tiap financier dalam financing BU.</p></div>
+    <div class="fx-bugrid" data-draw="bucards" data-source="bybu"></div>
+    <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Review per BU" aria-label="Capture HD Review per BU, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="margin-bottom:var(--cds-gap-md)">
+      <table class="fx-tbl" data-source="bybu" data-row-key="bu" data-table="bu">
+        <thead>
+          <tr class="g"><th rowspan="2" class="l" data-field="bu" data-sort="bu">BU</th><th rowspan="2" data-field="active" data-sort="active">Store</th><th colspan="6">Financing MTD (juta)</th><th colspan="7" class="c-tot">Total</th><th colspan="10" class="c-kdv">% kontribusi payment method (dari sales)</th></tr>
+          <tr><th data-field="f_hci" data-sort="f_hci">HCI</th><th data-field="f_ind" data-sort="f_ind">IND</th><th data-field="f_kdv" data-sort="f_kdv">KDV</th><th data-field="f_akl" data-sort="f_akl">AKL</th><th data-field="f_spl" data-sort="f_spl">SPL</th><th data-field="f_fo" data-sort="f_fo">Lain</th><th data-field="fin" data-sort="fin">Financing</th><th data-field="fin_pct" data-sort="fin_pct">FIN%</th><th data-field="sales" data-sort="sales">Sales</th><th data-field="contr_sales" data-sort="contr_sales">Kontribusi sales</th><th data-field="mom_sales" data-sort="mom_sales">Sales MoM</th><th data-field="mom_fin" data-sort="mom_fin">Fin MoM</th><th data-field="wow_fin" data-sort="wow_fin">Fin WoW</th><th data-field="s_cash" data-sort="s_cash">Tunai</th><th data-field="s_debit" data-sort="s_debit">Debit</th><th data-field="s_qris" data-sort="s_qris">QRIS</th><th data-field="s_cc0" data-sort="s_cc0">Cicilan 0%</th><th data-field="s_ccr" data-sort="s_ccr">KK reguler</th><th data-field="s_fin" data-sort="s_fin">Financing</th><th data-field="s_va" data-sort="s_va">Transfer/VA</th><th data-field="s_vch" data-sort="s_vch">Voucher</th><th data-field="s_ti" data-sort="s_ti">Trade-in</th><th data-field="s_onl" data-sort="s_onl">Click &amp; pickup</th></tr>
+        </thead>
+        <tbody data-draw="butable"></tbody>
+      </table>
+    </div>
+
+    <div class="fx-sec" id="tsh"><h2>Scorecard per TSH</h2><p>Klik judul kolom untuk mengurutkan. Store = aktif / total store yang bertransaksi di data. Tanpa fin = store aktif yang belum ada financing bulan ini.</p></div>
+    <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Scorecard per TSH" aria-label="Capture HD Scorecard per TSH, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll">
+      <table class="fx-tbl" data-source="bytsh" data-row-key="tsh" data-table="tsh">
+        <thead><tr><th class="l" data-field="tsh" data-sort="tsh">TSH</th><th data-field="active" data-sort="active">Store</th><th data-field="nofin" data-sort="nofin">Tanpa fin</th><th data-field="f_hci" data-sort="f_hci">HCI</th><th data-field="f_ind" data-sort="f_ind">IND</th><th data-field="f_kdv" data-sort="f_kdv">KDV</th><th data-field="f_akl" data-sort="f_akl">AKL</th><th data-field="f_spl" data-sort="f_spl">SPL</th><th data-field="f_fo" data-sort="f_fo">Lain</th><th data-field="fin" data-sort="fin">Total fin</th><th data-field="fin_pct" data-sort="fin_pct">FIN%</th><th data-field="sales" data-sort="sales">Sales</th><th data-field="contr_fin" data-sort="contr_fin">Kontribusi fin</th><th data-field="mom_fin" data-sort="mom_fin">Fin MoM</th><th data-field="mom_sales" data-sort="mom_sales">Sales MoM</th><th data-field="wow_fin" data-sort="wow_fin">Fin WoW</th><th data-field="day_fin" data-sort="day_fin">Fin hari review</th><th data-field="day_pct" data-sort="day_pct">FIN% hari</th></tr></thead>
+        <tbody data-draw="tshtable"></tbody>
+      </table>
+    </div>
+
+    <div class="fx-sec" id="store"><h2>Per store — financing MTD</h2><p>Format seperti laporan manual: nilai per financier, total, qty, FIN%, sales, kontribusi tiap financier terhadap financing store, dan pembanding bulan lalu. Angka dalam juta. Klik judul kolom untuk mengurutkan.</p></div>
+    <div class="fx-toolbar"><input type="search" data-search="site" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="site" data-source="bysite" aria-label="Filter TSH tabel per store"></select></label><label>Tampilan <select class="dash-select" data-group="site" aria-label="Tampilan tabel per store"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="tshexpand" data-table="site" data-source="bysite" aria-label="Buka atau tutup semua TSH"></button><span class="fx-count" data-draw="sitecount" data-source="bysite"></span></div>
+    <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Per store: financing MTD" aria-label="Capture HD Per store: financing MTD, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll">
+      <table class="fx-tbl" data-source="bysite" data-row-key="site" data-table="site">
+        <thead>
+          <tr class="g"><th rowspan="2" class="l" data-field="name" data-sort="name">Site desc.</th><th colspan="6">Financing MTD</th><th colspan="4" class="c-tot">Total</th><th colspan="5">% kontribusi</th><th colspan="4">Pembanding</th></tr>
+          <tr><th data-field="f_hci" data-sort="f_hci">HCI</th><th data-field="f_ind" data-sort="f_ind">IND</th><th data-field="f_kdv" data-sort="f_kdv">KDV</th><th data-field="f_akl" data-sort="f_akl">AKL</th><th data-field="f_spl" data-sort="f_spl">SPL</th><th data-field="f_fo" data-sort="f_fo">Lain</th><th data-field="fin" data-sort="fin">Value</th><th data-field="fin_trx" data-sort="fin_trx">Qty</th><th data-field="fin_pct" data-sort="fin_pct">FIN%</th><th data-field="sales" data-sort="sales">Sales</th><th data-field="c_hci" data-sort="c_hci">HCI</th><th data-field="c_ind" data-sort="c_ind">IND</th><th data-field="c_kdv" data-sort="c_kdv">KDV</th><th data-field="c_akl" data-sort="c_akl">AKL</th><th data-field="c_spl" data-sort="c_spl">SPL</th><th data-field="fin_lm" data-sort="fin_lm">Fin bln lalu*</th><th data-field="mom_fin" data-sort="mom_fin">MoM</th><th data-field="fin_lmfull" data-sort="fin_lmfull">Fin bln lalu penuh</th><th data-field="day_fin" data-sort="day_fin">Fin hari review</th></tr>
+        </thead>
+        <tbody data-draw="sitetable"></tbody>
+      </table>
+    </div>
+    <p class="fx-count" style="margin-top:6px">* Bulan lalu tanggal 1 s/d tanggal yang sama dengan tanggal review.</p>
+
+    <div class="fx-card fx-anim" id="store-pm" style="margin-top:var(--cds-gap-md)">
+      <h3 class="t">Payment method per store<small>% dari sales MTD (trade-in = jumlah transaksi) · klik judul kolom untuk urutkan</small></h3>
+      <div class="fx-toolbar"><input type="search" data-search="sitepm" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="sitepm" data-source="bysite" aria-label="Filter TSH tabel payment method"></select></label><label>Tampilan <select class="dash-select" data-group="sitepm" aria-label="Tampilan tabel payment method"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="tshexpand" data-table="sitepm" data-source="bysite" aria-label="Buka atau tutup semua TSH"></button></div>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Payment method per store" aria-label="Capture HD Payment method per store, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:520px">
+        <table class="fx-tbl" data-source="bysite" data-row-key="site" data-table="sitepm">
+          <thead><tr><th class="l" data-field="name" data-sort="name">Site desc.</th><th data-field="sales" data-sort="sales">Sales</th><th data-field="s_cash" data-sort="s_cash">Tunai</th><th data-field="s_debit" data-sort="s_debit">Debit</th><th data-field="s_qris" data-sort="s_qris">QRIS</th><th data-field="s_cc0" data-sort="s_cc0">Cicilan 0%</th><th data-field="s_ccr" data-sort="s_ccr">KK reguler</th><th data-field="s_fin" data-sort="s_fin">Financing</th><th data-field="s_va" data-sort="s_va">Transfer/VA</th><th data-field="s_vch" data-sort="s_vch">Voucher</th><th data-field="nq_ti" data-sort="nq_ti">Trade-in (qty)</th><th data-field="s_onl" data-sort="s_onl">Click &amp; pickup</th><th data-field="nota" data-sort="nota">Nota</th></tr></thead>
+          <tbody data-draw="sitepm"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="fx-sec" id="sorotan"><h2>Sorotan</h2><p>Ikut filter di atas. MoM hanya untuk store dengan financing bulan lalu ≥ Rp 20 jt.</p></div>
+    <div class="fx-toolbar"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="hl" data-source="bysite" aria-label="Filter TSH sorotan"></select></label></div>
+    <div class="fx-grid3">
+      <div class="fx-card fx-anim" id="s-top"><h3 class="t">Top 10 financing MTD</h3><ol class="fx-list" data-draw="hl" data-kind="topfin" data-source="bysite"></ol></div>
+      <div class="fx-card fx-anim" id="s-growth"><h3 class="t">Financing tumbuh tertinggi<small>vs bulan lalu</small></h3><ol class="fx-list" data-draw="hl" data-kind="growth" data-source="bysite"></ol></div>
+      <div class="fx-card fx-anim" id="s-drop"><h3 class="t">Financing turun terdalam<small>vs bulan lalu</small></h3><ol class="fx-list" data-draw="hl" data-kind="drop" data-source="bysite"></ol></div>
+      <div class="fx-card fx-anim" id="s-nofin"><h3 class="t">Ada sales, belum ada financing<small>MTD</small></h3><ol class="fx-list scroll" data-draw="hl" data-kind="nofin" data-source="bysite"></ol></div>
+      <div class="fx-card fx-anim" id="s-lowpct"><h3 class="t">FIN% terendah<small>store sales ≥ Rp 300 jt</small></h3><ol class="fx-list" data-draw="hl" data-kind="lowpct" data-source="bysite"></ol></div>
+      <div class="fx-card fx-anim" id="s-daydrop"><h3 class="t">Sales tanggal review turun<small>vs hari yang sama minggu lalu</small></h3><ol class="fx-list" data-draw="hl" data-kind="daydrop" data-source="bysite"></ol></div>
+    </div>
+
+    <div class="fx-sec" id="komparasi"><h2>Komparasi 2 TSH</h2><p>Pilih <b>TSH A</b> dan <b>TSH B</b>: semua isi dashboard (Ringkasan, Review harian, Financing, Mingguan, Payment method, Bule vs lokal, CNP, Trade-in) dibandingkan head-to-head. Ikut tanggal review dan filter Territory / LOB / BU; filter TSH di atas tidak dipakai di sini. <b>Unggul</b> = nilai yang lebih baik (hijau). <b>Rank</b> = posisi di antara semua TSH Region 4. Payment method hanya pembanding porsi, tanpa pemenang.</p></div>
+    <div class="fx-card fx-anim" id="cmp-head" style="margin-bottom:var(--cds-gap-md)">
+      <div class="fx-vs-pick">
+        <label class="fx-vs-pl a">TSH A <select data-draw="cmppick" data-side="a" data-source="cmp" aria-label="TSH A"></select></label>
+        <button type="button" class="fx-swapbtn" data-draw="cmpswap" data-source="cmp" aria-label="Tukar TSH A dan B"></button>
+        <label class="fx-vs-pl b">TSH B <select data-draw="cmppick" data-side="b" data-source="cmp" aria-label="TSH B"></select></label>
+      </div>
+      <div class="dash-skeleton" data-draw="cmpscore" data-source="cmp"></div>
+    </div>
+    <div class="fx-card fx-anim" id="cmp-harian" style="margin-bottom:var(--cds-gap-md)">
+      <h3 class="t">Sales &amp; FIN% per hari<small>bar = sales (juta, sumbu kiri) · garis = FIN% (sumbu kanan)</small></h3>
+      <div class="fx-chart dash-skeleton" data-draw="cmpday" data-source="cmpday"></div>
+      <div class="fx-legline"><span><i style="background:#79b8ff"></i>Sales <b data-draw="cmpname" data-side="a" data-source="cmp"></b></span><span><i style="background:#5fe0b8"></i>Sales <b data-draw="cmpname" data-side="b" data-source="cmp"></b></span><span><i class="ln" style="background:#f08c2e"></i>FIN% <b data-draw="cmpname" data-side="a" data-source="cmp"></b></span><span><i class="ln" style="background:#7c4ddb"></i>FIN% <b data-draw="cmpname" data-side="b" data-source="cmp"></b> (putus-putus)</span></div>
+    </div>
+    <div class="fx-card fx-anim" id="cmp-detail" style="padding-bottom:6px">
+      <h3 class="t">Semua metrik<small>selisih = A − B · hijau = lebih baik · minggu berjalan diestimasi 7 hari</small></h3>
+      <div class="fx-toolbar"><label>Bagian <select class="dash-select" data-draw="cmpsec" data-source="cmp" aria-label="Pilih bagian"></select></label></div>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Komparasi TSH: semua metrik" aria-label="Capture HD Komparasi TSH: semua metrik, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:680px">
+        <table class="fx-tbl fx-cmptbl">
+          <thead><tr><th class="l">Metrik</th><th><span data-draw="cmpname" data-side="a" data-source="cmp"></span></th><th><span data-draw="cmpname" data-side="b" data-source="cmp"></span></th><th>Selisih (A − B)</th><th>Unggul</th><th>Rank A</th><th>Rank B</th><th>Rata² TSH</th></tr></thead>
+          <tbody data-draw="cmptable" data-source="cmp"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+<div class="fx-capwrap" id="fx-cap" popover="manual" hidden role="dialog" aria-label="Capture HD">
+  <div class="fx-capcard">
+    <div class="fx-caphd"><b>Capture HD</b><button type="button" class="fx-capx" data-capact="close" aria-label="Tutup">✕</button></div>
+    <div class="fx-capimg" data-draw="capview">—</div>
+    <p class="fx-capmsg" data-capmsg="busy">Membuat gambar HD…</p>
+    <p class="fx-capmsg" data-capmsg="ready" hidden>Gambar siap: seluruh tabel, semua baris dan kolom, resolusi 3x.</p>
+    <p class="fx-capmsg" data-capmsg="hold" hidden>Tekan lama gambar di atas untuk menyimpan atau membagikannya.</p>
+    <p class="fx-capmsg" data-capmsg="shared" hidden>Gambar sudah dikirim ke menu bagikan.</p>
+    <p class="fx-capmsg" data-capmsg="copied" hidden>Gambar tersalin. Tempel (paste) di chat WhatsApp.</p>
+    <p class="fx-capmsg" data-capmsg="saved" hidden>Gambar tersimpan. Buka WhatsApp, lalu lampirkan dari galeri atau file.</p>
+    <p class="fx-capmsg" data-capmsg="wait" hidden>Masih ada jendela simpan yang terbuka. Coba lagi sebentar.</p>
+    <p class="fx-capmsg bad" data-capmsg="noshare" hidden>Menu bagikan tidak tersedia di tampilan ini. Pakai Simpan PNG atau Salin gambar.</p>
+    <p class="fx-capmsg bad" data-capmsg="nocopy" hidden>Salin gambar tidak didukung di tampilan ini. Pakai Simpan PNG.</p>
+    <p class="fx-capmsg bad" data-capmsg="nosave" hidden>Simpan tidak tersedia di tampilan ini. Tekan lama gambar di atas untuk menyimpannya.</p>
+    <p class="fx-capmsg bad" data-capmsg="err" hidden>Gambar gagal dibuat. Tutup lalu tekan Capture HD lagi.</p>
+    <div class="fx-capacts"><button type="button" class="fx-capb main" data-capact="share" hidden>Bagikan ke WhatsApp</button><button type="button" class="fx-capb main" data-capact="save" hidden>Simpan PNG</button><button type="button" class="fx-capb" data-capact="copy" hidden>Salin gambar</button></div>
+  </div>
+</div>
+</div>
+
+<script src="fin-core.js"></script>
+<script src="fin-app.js"></script>
+<script src="fin-cnp.js"></script>
+<script src="fin-cust.js"></script>
+<script src="fin-ti.js"></script>
+<script src="fin-cmp.js"></script>
+<script src="fin-ui.js"></script>
+<script src="fin-pdf.js"></script>
+<script src="fin-cap.js"></script>
+<script src="ux.js"></script>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" width="300" height="120" role="img" aria-label="Financing Region 4">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7a45"></stop>
+      <stop offset="0.55" stop-color="#ff4f7b"></stop>
+      <stop offset="1" stop-color="#7b2ff7"></stop>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6c2"></stop>
+      <stop offset="0.6" stop-color="#ffd23f"></stop>
+      <stop offset="1" stop-color="#ffb000"></stop>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#19c3d6"></stop>
+      <stop offset="1" stop-color="#0a6fb8"></stop>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd76a"></stop>
+      <stop offset="1" stop-color="#ff9f43"></stop>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="58" cy="60" r="50"></circle></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <rect x="0" y="0" width="120" height="120" fill="url(#sky)"></rect>
+    <circle cx="58" cy="66" r="20" fill="url(#sun)"></circle>
+    <circle cx="58" cy="66" r="28" fill="#ffd23f" opacity="0.18"></circle>
+    <g fill="#1a1238">
+      <path d="M8 92 L8 78 L12 78 L12 70 L16 70 L16 62 L20 62 L20 54 L24 54 L24 46 L28 46 L28 38 L32 38 L32 30 L36 30 L36 22 L40 22 L40 92 Z"></path>
+      <path d="M108 92 L108 78 L104 78 L104 70 L100 70 L100 62 L96 62 L96 54 L92 54 L92 46 L88 46 L88 38 L84 38 L84 30 L80 30 L80 22 L76 22 L76 92 Z"></path>
+      <rect x="0" y="90" width="120" height="6"></rect>
+    </g>
+    <rect x="0" y="94" width="120" height="30" fill="url(#sea)"></rect>
+    <g fill="none" stroke="#bff6ff" stroke-width="2" stroke-linecap="round" opacity="0.85">
+      <path d="M-20 101 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0"></path>
+      <path d="M-28 108 q8 -4 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" opacity="0.6"></path>
+    </g>
+  </g>
+  <circle cx="58" cy="60" r="50" fill="none" stroke="url(#gold)" stroke-width="3"></circle>
+  <g transform="translate(96 22)">
+    <g>
+      <g fill="#ffffff" stroke="#ffe08a" stroke-width="0.8">
+        <ellipse cx="0" cy="-8" rx="5" ry="9" transform="rotate(0)"></ellipse>
+        <ellipse cx="0" cy="-8" rx="5" ry="9" transform="rotate(72)"></ellipse>
+        <ellipse cx="0" cy="-8" rx="5" ry="9" transform="rotate(144)"></ellipse>
+        <ellipse cx="0" cy="-8" rx="5" ry="9" transform="rotate(216)"></ellipse>
+        <ellipse cx="0" cy="-8" rx="5" ry="9" transform="rotate(288)"></ellipse>
+      </g>
+      <circle r="4.5" fill="#ffc531"></circle>
+    </g>
+  </g>
+  <text x="124" y="62" font-family="Poppins, 'DM Sans', Arial, sans-serif" font-weight="800" font-size="34" fill="#ffffff" letter-spacing="-0.5">Financing</text>
+  <text x="126" y="88" font-family="Poppins, 'DM Sans', Arial, sans-serif" font-weight="700" font-size="15" fill="url(#gold)" letter-spacing="3.6">REGION 4</text>
+  <rect x="126" y="96" width="158" height="3" rx="1.5" fill="url(#gold)" opacity="0.9"></rect>
+</svg>

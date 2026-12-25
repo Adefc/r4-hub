@@ -1,0 +1,764 @@
+<meta name='dash-one-writer'>
+<meta name='dash-form' content='dashboard'>
+<style>
+@font-face{font-family:'BV DM Sans';src:url('assets/9669c40c336495fb6e9a136ae160290b.woff') format('woff');font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:'BV Poppins';src:url('assets/9d5014df278b73b8683de190d9b8af2a.woff') format('woff');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'BV Poppins';src:url('assets/90f41997c87433308a654bc754bd7170.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
+.bv{--bv-sans:'BV DM Sans',var(--font-anthropic-sans),system-ui,sans-serif;--bv-head:'BV Poppins','BV DM Sans',var(--font-anthropic-sans),sans-serif;font-size:16px;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+.bv{container-type:inline-size;font-family:var(--bv-sans);color:var(--color-fg);--nav:#14234b;--nav2:#1d3166;--k1:#3b6fe0;--k2:#1f9d6b;--k3:#7c4ddb;--k4:#f08c2e;--k5:#e0457b}
+.bv *{box-sizing:border-box}
+.bv{position:relative;min-height:420px}
+.bv-loader{position:absolute;inset:0;z-index:60;background:color-mix(in srgb,var(--color-bg) 86%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding:110px 16px 0;border-radius:16px}
+.bv-loader[hidden],.bv-loader:empty{display:none}
+.bv-ld-card{position:sticky;top:110px;display:flex;align-items:center;gap:12px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:99px;padding:12px 22px 12px 14px;box-shadow:0 10px 28px rgba(20,35,75,.16)}
+.bv-ld-card .bv-ld-spin{width:24px;height:24px;border-width:3px}
+.bv-ld-card b{font-size:16px!important}
+.bv-swload{background:color-mix(in srgb,var(--color-bg) 55%,transparent);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.bv-ld-card img{height:30px;width:auto}
+.bv-ld-card b{font-family:var(--bv-head);font-size:18px;color:var(--color-fg)}
+.bv-ld-card span{font-size:14.5px;color:var(--color-fg-muted);line-height:1.5}
+.bv-ld-spin{width:42px;height:42px;border-radius:50%;border:4px solid color-mix(in srgb,var(--k1) 18%,transparent);border-top-color:var(--k1);border-right-color:#e0457b;animation:bvSpin .9s linear infinite}
+@keyframes bvSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.bv-ld-spin{animation-duration:3s}}
+.bv-ld-bar{width:100%;height:6px;border-radius:99px;background:var(--cds-chart-grid);overflow:hidden;margin-top:4px}
+.bv-ld-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--k1),#e0457b);transition:width .4s ease}
+.bv-shell{display:grid;grid-template-columns:188px minmax(0,1fr);gap:var(--cds-gap-lg);align-items:start}
+.bv-nav a{transition:background .2s ease,color .2s ease,box-shadow .2s ease;position:relative}
+.bv-nav a.on{box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.bv-nav a.on:before{content:'';position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#e0457b}
+.bv-side{position:relative;z-index:2;will-change:transform;transition:transform .18s ease-out;background:linear-gradient(180deg,var(--nav),var(--nav2));color:#fff;border-radius:16px;padding:18px 12px;min-height:520px}
+.bv-brand{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 16px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:12px;text-align:center}
+.bv-logo{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;font-family:var(--font-anthropic-serif);font-size:24px}
+.bv-brand b{letter-spacing:.12em;font-size:15px}
+.bv-brand span{font-size:13px;opacity:.7}
+.bv-nav{display:flex;flex-direction:column;gap:4px}
+.bv-nav a{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.82);text-decoration:none;font-size:15px;padding:9px 10px;border-radius:10px}
+.bv-nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.bv-nav a.on{background:#fff;color:var(--nav);font-weight:600}
+.bv-nav svg{width:16px;height:16px;flex:none}
+.bv-sidefoot{margin-top:18px;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.3;color:rgba(255,255,255,.72)}
+.bv-sidefoot b{font-family:var(--bv-head);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff;margin-bottom:2px}
+.bv-sidefoot span{display:flex;align-items:center;gap:8px}
+.bv-sidefoot span:before{content:'';width:5px;height:5px;border-radius:50%;background:#e0457b;flex:none}
+.bv-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:var(--cds-gap-lg);background:linear-gradient(120deg,#ffffff 0%,#f3f6fc 55%,#ffffff 100%);border:1px solid var(--color-border-line);border-radius:16px;padding:14px 22px;margin-bottom:var(--cds-gap-md);overflow:hidden;color:#14234b}
+.bv-hero-l{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bv-hero-l img{height:52px;width:auto;max-width:100%;object-fit:contain;align-self:flex-start}
+.bv-hero-l b{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#14234b}
+.bv-hero-l span{font-size:14px;color:#5b6478;line-height:1.5}
+.bv-hero-x{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.12em;color:#c0392b;font-weight:600;text-transform:uppercase}
+.bv-hero-x:before,.bv-hero-x:after{content:'';height:1px;width:22px;background:#c9cfdc}
+.bv-hero-r{display:flex;justify-content:flex-end;min-width:0}
+.bv-hero-r img{width:100%;max-width:520px;max-height:190px;object-fit:contain;mix-blend-mode:multiply}
+.bv-chiplogo{background:#fff;border-radius:12px;padding:10px 12px;display:flex;justify-content:center;width:100%}
+.bv-chiplogo img{height:26px;width:auto}
+/* logo bernuansa Bali: senja, candi bentar, laut & bunga jepun */
+.bv-brand.bv-brand-bali{position:relative;display:block;height:168px;padding:0;border:0;border-radius:14px;overflow:hidden;margin:0 0 14px;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
+.bv-brand-bali .bv-bali{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bv-brand-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 0;text-align:center}
+.bv-brand-in img{width:104px;height:auto;filter:drop-shadow(0 2px 6px rgba(20,10,60,.55))}
+.bv-brand-bali .bv-brand-in span{font-family:var(--bv-head);font-weight:600;font-size:11.5px;line-height:1.2;letter-spacing:.2em;text-transform:uppercase;color:#ffe3b0;opacity:1;text-shadow:0 1px 4px rgba(20,10,60,.6)}
+@media (prefers-reduced-motion: no-preference){
+  .bv-jepun-r{animation:bvJepun 18s linear infinite}
+  .bv-jepun-r2{animation:bvJepun 26s linear infinite reverse}
+  .bv-sun{transform-box:fill-box;transform-origin:center;animation:bvSunGlow 4.5s ease-in-out infinite}
+  .bv-stars circle{animation:bvTwinkle 3.2s ease-in-out infinite}
+  .bv-stars circle:nth-child(2){animation-delay:.8s}.bv-stars circle:nth-child(3){animation-delay:1.6s}.bv-stars circle:nth-child(4){animation-delay:2.2s}.bv-stars circle:nth-child(5){animation-delay:1.1s}
+  .bv-waves path{animation:bvShimmer 3.6s ease-in-out infinite}
+  .bv-waves path:nth-child(2){animation-delay:.6s}.bv-waves path:nth-child(3){animation-delay:1.2s}
+}
+@keyframes bvJepun{to{transform:rotate(360deg)}}
+@keyframes bvSunGlow{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}
+@keyframes bvTwinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes bvShimmer{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+@container (max-width:760px){.bv-hero{grid-template-columns:minmax(0,1fr)}.bv-hero-r{justify-content:center}.bv-hero-l{align-items:center;text-align:center}.bv-hero-l img{align-self:center}}
+.bv-top{position:relative;z-index:5;transition:box-shadow .2s ease}
+.bv-top.float{box-shadow:0 12px 28px rgba(20,35,75,.32)}
+.bv-row,.bv-sec,.bv-kpis{scroll-margin-top:96px}
+#ar-mingguan{grid-template-columns:minmax(0,1fr)}
+.bv-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--cds-gap-md);background:linear-gradient(90deg,var(--nav),var(--nav2));color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:var(--cds-gap-md)}
+.bv-top h1{margin:0;font-family:var(--bv-head);font-weight:700;letter-spacing:-.01em;font-size:calc(1.7rem + 2px);line-height:1.15}
+.bv-top p{margin:2px 0 0;font-size:14px;opacity:.8}
+.bv-pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bv-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 10px;font-size:14px;white-space:nowrap}
+.bv-pill b{font-weight:600}
+.bv-tersel{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4);font-size:15px;padding:6px 12px}
+.bv-tersel select{all:unset;cursor:pointer;font-weight:700;font-family:var(--bv-head);padding-right:16px;margin-left:4px;background:no-repeat right center/10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E")}
+.bv-tersel select option{color:#14234b}
+.bv-tersel:focus-within{outline:2px solid #fff;outline-offset:2px}
+.bv-terbtn{all:unset;cursor:pointer;font-family:var(--bv-head);font-size:14.5px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.28);color:rgba(255,255,255,.85);background:rgba(255,255,255,.06);transition:background .2s,color .2s}
+.bv-terbtn:hover{background:rgba(255,255,255,.16);color:#fff}
+.bv-terbtn.on{background:#fff;color:var(--nav);border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.bv-terbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bv-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)}
+.bv-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:14px;padding:14px 16px;min-width:0;position:relative}
+.bv-kpi{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center}
+.bv-ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;grid-row:span 2}
+.bv-ico svg{width:22px;height:22px}
+.bv-kpi h3{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.bv-big{font-family:var(--bv-head);font-weight:700;letter-spacing:-.01em;font-size:calc(1.7rem + 2px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bv-kpi .bv-sub{grid-column:1 / -1;font-size:14px;color:var(--color-fg-muted);margin-top:2px}
+.bv-sub b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.bv-spark{grid-column:1 / -1;height:38px;margin-top:6px}
+.bv-spark[data-kind="ar"],.bv-spark[data-kind="weeks"],.bv-spark[data-kind="last7"]{height:68px}
+.bv-row{display:grid;gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-md)}
+.bv-r1{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}
+.bv-r2{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}
+.bv-r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr)}
+.bv-kpi h3,.bv-card h2,.bv-pill,.bv-nav a,.bv-hero-l b,.bv-chip,.bv-hb .v,.bv-list .v,.bv-leg b{font-family:var(--bv-head)}
+.bv-kpi h3{font-weight:500;letter-spacing:.05em}
+.bv-big{font-size:calc(1.6rem + 2px)}
+.bv-card h2{margin:0 0 12px;font-size:14.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.bv-card h2 small{text-transform:none;letter-spacing:0;color:var(--color-fg-muted);font-weight:400;margin-left:6px}
+.bv-chart{position:relative;min-height:220px}
+.bv-chart svg text{fill:var(--cds-text-secondary);font-size:13px}
+.bv-chart .domain{stroke:var(--cds-chart-axis)}.bv-chart .tick line{stroke:var(--cds-chart-grid)}
+.bv-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.5;min-width:170px;font-variant-numeric:tabular-nums;z-index:4}
+.bv-tip .r{display:flex;justify-content:space-between;gap:14px}
+.bv-donut{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr);gap:12px;align-items:center;min-height:180px}
+.bv-leg{list-style:none;margin:0;padding:0;font-size:14px}
+.bv-leg li{display:flex;align-items:center;gap:7px;padding:4px 0}
+.bv-leg i{width:10px;height:10px;border-radius:3px;flex:none}
+.bv-leg span{flex:1;min-width:4.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bv-leg b{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium);white-space:nowrap}.bv-leg small{color:var(--color-fg-muted);width:2.6em;text-align:right;flex:none}
+.bv-hbars{display:flex;flex-direction:column;gap:9px;font-size:14px;min-height:150px}
+.bv-hb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.bv-hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bv-hb .t{height:12px;border-radius:4px;background:var(--cds-chart-grid);position:relative}
+.bv-hb .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.bv-hb .t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--color-fg)}
+.bv-hb .v{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium);text-align:right}
+.bv-hb .v small{color:var(--color-fg-muted);font-weight:400}
+.bv-gauge{position:relative;min-height:250px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.bv-gauge svg{display:block;overflow:visible}
+.bv-gv{margin-top:2px}
+.bv-gnum{font-family:var(--bv-head);font-weight:700;font-size:calc(2.2rem + 2px);line-height:1;letter-spacing:-.02em}
+.bv-gcap{font-size:13px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.07em;margin-top:6px}
+.bv-gleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:14px;color:var(--color-fg-muted);margin-top:12px}
+.bv-gleg span{display:inline-flex;align-items:center;gap:6px}
+.bv-gleg i{width:14px;height:8px;border-radius:4px;display:inline-block}
+.bv-gleg b{color:var(--color-fg);font-family:var(--bv-head);font-weight:700}
+.bv-gfoot{border-top:1px dashed var(--color-border-line);padding-top:10px;margin-top:12px}
+.bv-gfoot{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:4px}
+.bv-gfoot div{text-align:center;flex:1}
+.bv-gfoot b{display:block;font-family:var(--bv-head);font-weight:700;letter-spacing:-.01em;font-size:calc(1.15rem + 2px)}
+.bv-gfoot span{color:var(--color-fg-muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.bv-ins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45}
+.bv-ins li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start}
+.bv-ins .d{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
+.bv-ins b{font-weight:var(--cds-font-weight-medium)}
+.ok{color:var(--color-ok)}.warn{color:var(--color-warn)}.bad{color:var(--color-bad)}
+.bv-sec{margin:var(--cds-gap-lg) 0 var(--cds-gap-md)}
+.bv-sec h2{font-family:var(--bv-head);font-weight:700;letter-spacing:-.01em;font-size:calc(1.35rem + 2px);margin:0}
+.bv-sec p{margin:2px 0 0;color:var(--color-fg-muted);font-size:15px}
+.bv-scroll{overflow:auto;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel)}
+.bv-tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.bv-tbl th{position:sticky;top:0;background:var(--color-panel);text-align:right;font-size:13px;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);padding:10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap;z-index:1}
+.bv-tbl th:first-child,.bv-tbl td:first-child{text-align:left}
+/* freeze: baris judul (atas) + kolom pertama (kiri) saat tabel digeser */
+.bv-tbl th{z-index:3}
+.bv-tbl th:first-child,.bv-tbl td:first-child{position:sticky;left:0;background:var(--color-panel);box-shadow:inset -1px 0 0 var(--color-border-line),6px 0 8px -6px rgba(20,35,75,.18)}
+.bv-tbl td:first-child{z-index:2}
+.bv-tbl th:first-child{z-index:4}
+.bv-tbl tr.tot td:first-child{background:color-mix(in srgb,var(--color-fg) 5%,var(--color-panel))}
+#bv-etbl tbody tr:hover td:first-child{background:color-mix(in srgb,var(--k1) 6%,var(--color-panel))}
+.bv-tbl td{padding:9px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.bv-tbl tr:last-child td{border-bottom:0}
+.bv-tbl tr.tot td{font-weight:var(--cds-font-weight-medium);background:color-mix(in srgb,var(--color-fg) 5%,transparent)}
+.bv-tbl th button{all:unset;cursor:pointer}.bv-tbl th.sorted{color:var(--color-fg)}
+.bv-tbl th button:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.bv-store{max-width:270px;overflow:hidden;text-overflow:ellipsis;display:block}
+.bv-tag{font-size:13px;color:var(--color-fg-muted)}
+.bv-cb{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.bv-cb .bar{width:64px;height:6px;border-radius:99px;background:var(--cds-chart-grid);position:relative;overflow:hidden}
+.bv-cb .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.bv-chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:14px;font-weight:var(--cds-font-weight-medium);border:1px solid currentColor}
+.bv-mini{display:inline-flex;height:6px;width:70px;border-radius:99px;overflow:hidden;gap:1px;vertical-align:middle}.bv-mini i{display:block;height:100%}
+.bv-mixc{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end}
+.bv-mixt{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.2;min-width:5.6em}
+.bv-mixt b{font-family:var(--bv-head);font-weight:700;font-size:15px}
+.bv-mixt small{font-size:12.5px;color:var(--color-fg-muted);white-space:nowrap}
+.bv-armonth b.h{display:block;color:var(--color-fg);font-family:var(--bv-head);font-size:13.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.bv-arm{display:flex;flex-wrap:wrap;gap:6px}
+.bv-arm span{display:inline-flex;gap:6px;align-items:baseline;padding:4px 9px;border-radius:99px;border:1px solid var(--color-border-line);font-size:14px;background:var(--color-panel)}
+.bv-arm span.tot{border-color:var(--color-fg);font-weight:600}
+.bv-arm em{font-style:normal;color:var(--color-fg-muted)}
+.bv-armonth{margin:10px 0 0;font-size:14px;color:var(--color-fg-muted);border-top:1px dashed var(--color-border-line);padding-top:8px}
+.bv-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.bv-toolbar label{font-size:14px;color:var(--color-fg-muted)}
+.bv-count{font-size:14px;color:var(--color-fg-muted)}
+.bv-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cds-gap-md)}
+.bv-list{list-style:none;margin:0;padding:0;font-size:15px}
+.bv-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--color-border-line)}
+.bv-list li:last-child{border-bottom:0}
+.bv-list[data-kind='nosale'],.bv-list[data-kind='no2436']{max-height:372px;overflow-y:auto;padding-right:4px}
+.bv-list .n{color:var(--color-fg-muted);font-size:13px;width:1.2rem;flex:none}
+.bv-list .s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bv-list .v{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.bv-kpis.bv-erokpis{margin-top:var(--cds-gap-sm);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.bv-ek h3{margin:0 0 6px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--color-fg-muted);font-family:var(--bv-head);font-weight:500}
+.bv-ek .bv-sub{font-size:14px;color:var(--color-fg-muted);margin-top:4px}
+#bv-etbl th:nth-child(2),#bv-etbl td:nth-child(2){text-align:left}
+#bv-etbl tbody tr{cursor:pointer}#bv-etbl tbody tr:hover td{background:color-mix(in srgb,var(--k1) 6%,transparent)}
+.bv-esearch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:var(--cds-gap-md) 0 10px}
+.bv-esearch svg{width:18px;height:18px;color:var(--color-fg-muted);margin-right:-36px;position:relative;z-index:1;pointer-events:none;flex:none;margin-left:12px}
+.bv-esearch input{flex:1 1 280px;max-width:460px;font:inherit;font-size:16px;padding:10px 36px 10px 40px;border-radius:12px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);outline:none;-webkit-appearance:none}
+.bv-esearch input:focus{border-color:var(--k1);box-shadow:0 0 0 3px color-mix(in srgb,var(--k1) 20%,transparent)}
+.bv-esearch input::-webkit-search-cancel-button{display:none}
+.bv-esearch button{all:unset;cursor:pointer;margin-left:-40px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:var(--color-fg-muted);font-size:20px}
+.bv-esearch button:hover{background:var(--cds-chart-grid)}
+.bv-edetail{margin-bottom:var(--cds-gap-md);border-left:4px solid var(--k1)}
+.bv-ed-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bv-ed-h b{display:block;font-family:var(--bv-head);font-weight:700;font-size:19px}
+.bv-ed-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 18px}
+.bv-ed-g>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bv-ed-g span{font-size:13px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em}
+.bv-ed-g b{font-family:var(--bv-head);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.bv-ed-g small{font-size:13.5px;color:var(--color-fg-muted)}
+.bv-ed-mix{display:flex;gap:2px;height:20px;border-radius:8px;overflow:hidden;margin-top:14px}
+.bv-ed-mix i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-style:normal;font-weight:600;white-space:nowrap;overflow:hidden;min-width:0}
+.bv-chgrid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.bv-ch{border-top:4px solid var(--chc);display:flex;flex-direction:column;gap:6px}
+.bv-ch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bv-ch-h b{font-family:var(--bv-head);font-weight:700;font-size:17px}
+.bv-ch .bv-sub{font-size:14px;color:var(--color-fg-muted)}
+.bv-ch-bar{height:8px;border-radius:99px;background:var(--cds-chart-grid);position:relative;margin:2px 0 6px}
+.bv-ch-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--chc)}
+.bv-ch-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--color-fg)}
+.bv-ch-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;font-size:14px;border-top:1px dashed var(--color-border-line);padding-top:8px}
+.bv-ch-g>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bv-ch-g>div>span{color:var(--color-fg-muted);font-size:13px}
+.bv-ch-g b{font-family:var(--bv-head);font-weight:600;font-variant-numeric:tabular-nums}
+.bv-ch-g .bv-mixt{align-items:flex-start}
+.bv-ch-g .bv-chip{align-self:flex-start}
+.bv-ch-ns{font-size:14px;color:var(--color-fg-muted);border-top:1px dashed var(--color-border-line);padding-top:6px}
+.bv-empty{color:var(--color-fg-muted);padding:6px 0;font-size:15px}
+.bv-footer{margin-top:var(--cds-gap-xl);padding:18px 20px;border-radius:16px;background:linear-gradient(90deg,var(--nav),var(--nav2));color:rgba(255,255,255,.85);font-size:14.5px;line-height:1.6}
+.bv-footer-brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.15)}
+.bv-footer-brand img{height:26px;width:auto;background:#fff;border-radius:8px;padding:5px 9px;box-sizing:content-box}
+.bv-footer-brand span{font-family:var(--bv-head);font-size:14px;letter-spacing:.04em;color:#fff}
+.bv-footer h4{margin:0 0 4px;font-family:var(--bv-head);font-weight:700;font-size:15px;color:#fff;letter-spacing:.03em}
+.bv-footer p{margin:0;max-width:72rem}
+.bv-footer-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;margin-top:12px;font-size:14px;color:rgba(255,255,255,.7)}
+.bv-footer-meta b{color:#fff;font-weight:600}.bv-footer-meta .ok{color:#6ee7b7}.bv-footer-meta .warn{color:#fcd34d}.bv-footer-meta .bad{color:#fca5a5}
+.bv-foot{font-size:14px;color:var(--color-fg-muted);margin-top:var(--cds-gap-md)}.bv-foot summary{cursor:pointer}
+@container (max-width:1100px){.bv-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.bv-r1,.bv-r2,.bv-r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bv-r1>:first-child,.bv-r2>:nth-child(2),.bv-r3>:last-child{grid-column:1 / -1}.bv-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:860px){.bv-shell{grid-template-columns:minmax(0,1fr)}.bv-side{position:static;min-height:0;padding:10px}.bv-brand,.bv-sidefoot{display:none}.bv-nav{flex-direction:row;flex-wrap:wrap}.bv-nav a{padding:6px 9px}}
+@container (max-width:640px){.bv-kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bv-kpis>.bv-kpi:last-child:nth-child(odd){grid-column:1 / -1}.bv-r1,.bv-r2,.bv-r3,.bv-grid4{grid-template-columns:minmax(0,1fr)}.opt{display:none}.bv-donut{grid-template-columns:minmax(0,120px) minmax(0,1fr)}}
+.bv-pdfwrap{position:relative}
+.bv-pdf{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--nav);font-family:var(--bv-head);font-weight:600;font-size:14px;border-radius:8px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.bv-pdf:hover{background:#eef2fb}.bv-pdf:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bv-pdf svg{width:15px;height:15px}
+.bv-pdf.busy{opacity:.55;cursor:progress}
+.bv-pdftip{position:absolute;right:0;top:calc(100% + 8px);width:270px;background:var(--cds-surface-popover);color:var(--color-fg);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;z-index:9}
+.bv-pdftip b{font-weight:700}
+.bv-pdfmenu{display:flex;flex-direction:column;gap:8px}.bv-pdfmenu[hidden]{display:none}
+.bv-pdfopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bv-pdfopt{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;border:1px solid var(--color-border-line);font-size:14.5px;font-weight:600;text-align:center;background:var(--color-panel);color:var(--color-fg);transition:background .15s,border-color .15s}
+.bv-pdfopt:hover,.bv-pdfopt:focus-visible{border-color:var(--k1);background:color-mix(in srgb,var(--k1) 10%,transparent)}
+.bv-pdfopt.main{grid-column:1 / -1;background:var(--nav);color:#fff;border-color:var(--nav)}.bv-pdfopt.main:hover{background:var(--nav2);color:#fff}
+.bv-pdfmenu small{color:var(--color-fg-muted);font-size:13px}
+.bv-printonly{display:none}
+/* layar penuh untuk tabel / daftar yang ber-scroll */
+.bv-fsbar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 6px}
+.bv-fsbtn,.bv-fsctl button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:var(--bv-head);font-weight:600;font-size:14px;line-height:1;padding:7px 11px;border-radius:8px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);transition:background .15s,border-color .15s}
+.bv-fsbtn:hover,.bv-fsctl button:hover{border-color:var(--k1);background:color-mix(in srgb,var(--k1) 9%,var(--color-panel))}
+.bv-fsbtn:focus-visible,.bv-fsctl button:focus-visible{outline:2px solid var(--k1);outline-offset:2px}
+.bv-fsbtn svg{width:15px;height:15px}
+.bv-fsctl{display:none;gap:6px;flex-wrap:wrap;align-items:center}
+.bv-fsctl button[data-fs='in'],.bv-fsctl button[data-fs='out']{min-width:14px;justify-content:center;font-size:17px}
+.bv-fsctl button.x{background:var(--nav);color:#fff;border-color:var(--nav)}
+.bv-card.bv-fswrap>.bv-fsbar{position:absolute;top:8px;right:8px;margin:0;z-index:2}
+.bv-card.bv-fswrap>.bv-fsbtn,.bv-card.bv-fswrap .bv-fsbtn{padding:6px}
+.bv-card.bv-fswrap>h2{padding-right:38px}
+.bv-fswrap.bv-full{position:fixed!important;inset:0;z-index:300;margin:0!important;border-radius:0!important;background:var(--color-bg);padding:12px 14px;display:flex!important;flex-direction:column;overflow:hidden;opacity:1!important;transform:none!important;width:auto;height:auto}
+.bv-fswrap.bv-full:fullscreen{width:100vw;height:100vh}
+.bv-fswrap.bv-full .bv-fsctl{display:inline-flex}
+.bv-fswrap.bv-full .bv-fsbtn{display:none}
+.bv-fswrap.bv-full>.bv-fsbar{position:static;flex:none;margin:0 0 10px;justify-content:flex-end}
+.bv-fsbtn{padding:6px}
+.bv-fswrap.bv-full>.bv-scroll{flex:1;min-height:0;max-height:none!important;overflow:auto;opacity:1!important;transform:none!important}
+.bv-card.bv-fswrap.bv-full{overflow:auto}
+.bv-card.bv-fswrap.bv-full>h2{padding-right:0}
+.bv-fswrap.bv-full .bv-list{max-height:none!important;overflow:visible!important}
+.bv.bv-hasfull{container-type:normal}
+@media print{.bv-fsbar{display:none!important}}
+/* header & sidebar dibekukan (sticky) — tidak ikut bergerak/bergetar saat scroll */
+.bv-side{position:sticky;top:12px;will-change:auto;transition:box-shadow .2s ease}
+.bv-top{position:sticky;top:0;z-index:20;will-change:auto}
+@container (max-width:860px){
+  .bv-brand.bv-brand-bali{display:none}
+  .bv-side{position:sticky;top:0;z-index:25}
+  .bv-top{position:relative;top:auto;z-index:5}
+}
+@media print{.bv-side,.bv-top{position:static!important}}
+/* ERO belum jual >= 3 hari */
+.bv-eronos{margin-top:var(--cds-gap-md)}
+.bv-eronos-sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.bv-eronos-sum span{display:inline-flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:99px;border:1px solid currentColor;font-size:14px}
+.bv-eronos-sum b{font-family:var(--bv-head);font-size:16px}
+.bv-eronos-scroll{max-height:460px}
+/* layar penuh tabel ERO belum jual: semua baris tampil tanpa scroll dalam (untuk screenshot) */
+.bv-card.bv-fswrap.bv-eronos.bv-full{overflow:hidden}
+.bv-fswrap.bv-eronos.bv-full>h2,.bv-fswrap.bv-eronos.bv-full .bv-eronos-sum{flex:none}
+.bv-fswrap.bv-eronos.bv-full>[data-draw='eronosale']{flex:1;min-height:0;display:flex;flex-direction:column}
+.bv-fswrap.bv-eronos.bv-full .bv-eronos-scroll{flex:1;min-height:0;max-height:none!important;overflow:auto;opacity:1!important;transform:none!important}
+.bv .bv-fswrap.bv-eronos.bv-full .bv-eronos-scroll{background:#10141d}
+/* komparasi 2 TSH */
+.bv-cmp{min-height:120px}
+.bv-cmp-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.bv-cmp-slot{display:flex;flex-direction:column;gap:6px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;padding:10px 12px}
+.bv-cmp-slot>span{display:flex;align-items:center;gap:7px;font-family:var(--bv-head);font-weight:600;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted)}
+.bv-cmp-slot>span i,.bv-cmp-tbl th i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.bv-cmp-tbl th i{margin-right:7px;vertical-align:-1px}
+.bv-cmp-slot select{width:100%}
+.bv-cmp-tbl td.best{color:var(--color-ok);font-weight:700}
+.bv-cmp-tbl td.txt{white-space:normal;max-width:260px}
+.bv-cmp-tbl td.diff{font-weight:600}
+.bv-cmp-tbl tr.grp td{background:color-mix(in srgb,var(--k1) 7%,var(--color-panel));font-family:var(--bv-head);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg);text-align:left}
+.bv-cmp-tbl th{text-align:right}
+.bv-cmp-note{font-size:14px;color:var(--color-fg-muted);margin:8px 2px 0}
+.bv-cmp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-md)}
+.bv-cmp-chart{min-height:150px}
+.bv-cmp-lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--color-fg-muted);margin:0 0 8px}
+.bv-cmp-lg span{display:inline-flex;align-items:center;gap:6px}
+.bv-cmp-lg i,.bv-cmp-sb .l i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.bv-cmp-sb{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.bv-cmp-sb .l{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+.bv-cmp-sb .bar{display:flex;height:24px;border-radius:7px;overflow:hidden;gap:2px;background:var(--cds-chart-grid)}
+.bv-cmp-sb .bar i{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-style:normal;color:#fff;font-weight:600;min-width:0;overflow:hidden;white-space:nowrap}
+.bv-cmp-sb .bar em{font-style:normal;color:var(--color-fg-muted);padding:0 8px;line-height:24px}
+@container (max-width:1100px){.bv-cmp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:640px){.bv-cmp-grid{grid-template-columns:minmax(0,1fr)}.bv-cmp-pick{gap:8px}.bv-cmp-slot{padding:8px}}
+/* ===== Tema iBox Analytics: dark glass + aksen oranye ===== */
+.bv{--color-bg:#0d1117;--color-panel:rgba(22,26,36,.72);--color-fg:#f4f0ee;--color-fg-muted:#adb5c2;--color-border-line:rgba(255,255,255,.09);--color-ok:#5fe0b8;--color-warn:#f2c26b;--color-bad:#ff8a80;
+  --cds-text-secondary:#adb5c2;--cds-chart-grid:rgba(255,255,255,.07);--cds-chart-axis:rgba(255,255,255,.18);--cds-chart-reference:rgba(255,255,255,.35);--cds-surface-popover:#161a24;--cds-border:rgba(255,255,255,.12);--cds-shadow-popover:0 18px 40px -14px rgba(0,0,0,.65);
+  --k1:#ff8c42;--k2:#5fe0b8;--k3:#f2c26b;--k4:#79b8ff;--k5:#ec4899;--nav:#ff8c42;--nav2:#f27424;--ib-solid:#161a24;--ib-rim:rgba(255,255,255,.18);--ib-rim-low:rgba(255,255,255,.08);--ib-glass:0 1px 1px rgba(0,0,0,.35),0 22px 48px -26px rgba(0,0,0,.85);
+  color-scheme:dark;color:var(--color-fg);background-color:#0d1117;background-image:radial-gradient(960px 580px at 88% 6%,rgba(255,140,66,.16),transparent 62%),radial-gradient(780px 540px at 14% 88%,rgba(95,224,184,.10),transparent 60%),radial-gradient(700px 460px at 50% 40%,rgba(121,184,255,.08),transparent 65%);border-radius:24px;padding:14px}
+.bv .bv-card,.bv .bv-cmp-slot{background:var(--color-panel);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--ib-rim-low);box-shadow:var(--ib-glass),inset 0 1px 0 var(--ib-rim);border-radius:22px;transition:transform .42s cubic-bezier(.22,1,.36,1),border-color .28s ease}
+.bv .bv-kpis>.bv-card:hover{transform:translateY(-4px);border-color:var(--ib-rim)}
+.bv .bv-scroll{background:var(--color-panel);border:1px solid var(--ib-rim-low);box-shadow:var(--ib-glass),inset 0 1px 0 var(--ib-rim);border-radius:18px}
+.bv .bv-kpis>.bv-card:nth-child(1){background:rgba(255,140,66,.14)}.bv .bv-kpis>.bv-card:nth-child(2){background:rgba(95,224,184,.11)}.bv .bv-kpis>.bv-card:nth-child(3){background:rgba(242,194,107,.12)}.bv .bv-kpis>.bv-card:nth-child(4){background:rgba(140,199,255,.12)}.bv .bv-kpis>.bv-card:nth-child(5){background:rgba(236,72,153,.12)}
+.bv .bv-top{background:linear-gradient(145deg,rgba(18,22,34,.94) 0%,rgba(28,34,52,.92) 58%,rgba(36,26,22,.94) 100%);border:1px solid rgba(255,255,255,.14);border-radius:22px;box-shadow:0 18px 40px -14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+.bv .bv-accent{font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;color:#ff8c42;letter-spacing:-.01em}
+/* layar penuh tabel: kartu kaca (backdrop-filter) menjebak position:fixed dan sel sticky tembus pandang → matikan efek kaca & buat sel sticky solid */
+.bv .bv-fswrap.bv-full,.bv .bv-card.bv-fswrap.bv-full{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0d1117!important;box-shadow:none!important;transition:none!important;contain:none!important;filter:none!important;z-index:9999!important}
+.bv .bv-tbl{border-collapse:separate;border-spacing:0}
+.bv .bv-tbl th{background:#161b26;vertical-align:middle;line-height:1.25;box-sizing:border-box}
+.bv .bv-tbl th button{font:inherit;color:inherit;text-align:inherit;padding:0;margin:0;background:none;border:0;line-height:inherit}
+.bv .bv-tbl td,.bv .bv-tbl th{box-sizing:border-box}
+.bv .bv-tbl td:first-child{background:#141923}
+.bv .bv-tbl tr.tot td:first-child{background:#1c2230}
+.bv .bv-tbl tr.tot td{background:#1a2030}
+.bv .bv-fswrap.bv-full>.bv-scroll{background:#10141d}
+.bv .bv-scroll{isolation:isolate}
+.bv .bv-side{background:rgba(18,22,32,.82);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--ib-rim-low);box-shadow:var(--ib-glass),inset 0 1px 0 var(--ib-rim);border-radius:22px}
+.bv .bv-nav a{color:#adb5c2;border-radius:12px}
+.bv .bv-nav a:hover{background:rgba(255,255,255,.06);color:#f4f0ee}
+.bv .bv-nav a.on{background:linear-gradient(135deg,#ffa264,#ff8c42 60%,#f27424);color:#220e02;box-shadow:0 10px 22px -10px rgba(255,140,66,.75)}
+.bv .bv-nav a.on:before{background:#ffa264}
+.bv .bv-pill{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#f4f0ee}
+.bv .bv-tersel{background:rgba(255,140,66,.12);border-color:rgba(255,140,66,.38)}
+.bv select option,.bv select optgroup{background:#161a24;color:#f4f0ee}
+.bv .dash-select{background-color:#161a24;color:#f4f0ee;border-color:rgba(255,255,255,.14)}
+.bv .bv-pdf{background:linear-gradient(135deg,#ffb27a,#ff8c42 55%,#f27424);color:#220e02;box-shadow:0 10px 22px -10px rgba(255,140,66,.7)}
+.bv .bv-pdf:hover{background:linear-gradient(135deg,#ffc196,#ffa264 55%,#ff8c42)}
+.bv .bv-sec h2:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8c42;box-shadow:0 0 12px #ff8c42;margin-right:10px;vertical-align:middle}
+.bv .bv-tbl th{background:var(--ib-solid)}
+.bv .bv-tbl th:first-child,.bv .bv-tbl td:first-child{background:var(--ib-solid)}
+.bv .bv-tbl tr.tot td{background:color-mix(in srgb,#ff8c42 9%,var(--ib-solid))}
+/* baris territory (20/12): nama territory saja, pita oranye tebal seperti dashboard Operator; ikut di Capture HD */
+.bv .bv-tbl tr.tot.bv-subt td,.bv .bv-tbl tr.bv-terh td{background:#4e352b!important;color:#f4f0ee;font-weight:800;border-top:2px solid #ff8c42;border-bottom:2px solid #ff8c42}
+.bv .bv-tbl tr.tot.bv-subt td *,.bv .bv-tbl tr.bv-terh td *{font-weight:800}
+.bv .bv-tbl tr.tot.bv-subt td:first-child,.bv .bv-tbl tr.bv-terh td:first-child,.bv .bv-tbl tr.tot.bv-subt td:first-child *{color:#ff8c42;letter-spacing:.06em}
+.bv .bv-tbl tr.bv-terh td{text-align:left;padding-top:9px;padding-bottom:9px}
+.bv .bv-tbl tr.tot:not(.bv-subt) td{border-top:2px solid rgba(244,240,238,.45);font-weight:700}
+.bv #bv-etbl tbody tr:hover td,.bv #bv-etbl tbody tr:hover td:first-child{background:color-mix(in srgb,#ff8c42 10%,var(--ib-solid))}
+.bv .bv-fsctl button.x{background:#ff8c42;color:#220e02;border-color:#ff8c42}
+.bv .bv-fswrap.bv-full{background:#0d1117}
+.bv .bv-footer{background:linear-gradient(145deg,rgba(18,22,34,.94),rgba(36,26,22,.94))}
+.bv .bv-ld-spin{border-color:rgba(255,140,66,.18);border-top-color:#ff8c42;border-right-color:#5fe0b8}
+/* animasi saat dibuka & di-scroll */
+@media (prefers-reduced-motion: no-preference){
+  .bv-anim{opacity:0;transform:translateY(18px);transition:opacity .6s var(--cds-ease-out,cubic-bezier(.2,.8,.2,1)),transform .6s var(--cds-ease-out,cubic-bezier(.2,.8,.2,1))}
+  .bv-anim.in{opacity:1;transform:none}
+  @keyframes bvGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes bvGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes bvReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes bvPop{from{opacity:0;transform:scale(.55) rotate(-120deg)}to{opacity:1;transform:none}}
+  @keyframes bvFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .bv-anim.in:not(.done) .bv-spark rect{transform-box:fill-box;transform-origin:50% 100%;animation:bvGrowY .9s cubic-bezier(.2,.8,.2,1) both}
+  .bv-anim.in:not(.done) .bv-spark rect:nth-of-type(2){animation-delay:.06s}.bv-anim.in:not(.done) .bv-spark rect:nth-of-type(3){animation-delay:.12s}.bv-anim.in:not(.done) .bv-spark rect:nth-of-type(4){animation-delay:.18s}.bv-anim.in:not(.done) .bv-spark rect:nth-of-type(5){animation-delay:.24s}.bv-anim.in:not(.done) .bv-spark rect:nth-of-type(6){animation-delay:.3s}.bv-anim.in:not(.done) .bv-spark rect:nth-of-type(7){animation-delay:.36s}
+  .bv-anim.in:not(.done) .bv-spark text{animation:bvFadeUp .6s .5s both}
+  .bv-anim.in:not(.done) .bv-spark[data-kind='daily'] svg,.bv-anim.in:not(.done) .bv-spark[data-kind='cum'] svg{animation:bvReveal 1.3s cubic-bezier(.3,.7,.2,1) both}
+  .bv-anim.in:not(.done) .bv-chart>svg{animation:bvReveal 1.4s cubic-bezier(.3,.7,.2,1) both}
+  .bv-anim.in:not(.done) .bv-chart>svg circle{animation:bvFadeUp .5s 1s both}
+  .bv-anim.in:not(.done) .bv-hb .t i,.bv-anim.in:not(.done) .bv-cb .bar i,.bv-anim.in:not(.done) .bv-mini i,.bv-anim.in:not(.done) .bv-ch-bar i{transform-origin:0 50%;animation:bvGrowX 1s cubic-bezier(.2,.8,.2,1) both}
+  .bv-anim.in:not(.done) .bv-hb:nth-child(2) .t i{animation-delay:.05s}.bv-anim.in:not(.done) .bv-hb:nth-child(3) .t i{animation-delay:.1s}.bv-anim.in:not(.done) .bv-hb:nth-child(4) .t i{animation-delay:.15s}.bv-anim.in:not(.done) .bv-hb:nth-child(5) .t i{animation-delay:.2s}.bv-anim.in:not(.done) .bv-hb:nth-child(6) .t i{animation-delay:.25s}.bv-anim.in:not(.done) .bv-hb:nth-child(7) .t i{animation-delay:.3s}.bv-anim.in:not(.done) .bv-hb:nth-child(8) .t i{animation-delay:.35s}.bv-anim.in:not(.done) .bv-hb:nth-child(9) .t i{animation-delay:.4s}.bv-anim.in:not(.done) .bv-hb:nth-child(10) .t i{animation-delay:.45s}
+  .bv-anim.in:not(.done) .bv-donut svg{animation:bvPop 1s cubic-bezier(.2,.8,.2,1) both}
+  .bv-anim.in:not(.done) .bv-leg li,.bv-anim.in:not(.done) .bv-ins li,.bv-anim.in:not(.done) .bv-list li{animation:bvFadeUp .5s both}
+  .bv-anim.in:not(.done) .bv-ins li:nth-child(2),.bv-anim.in:not(.done) .bv-list li:nth-child(2),.bv-anim.in:not(.done) .bv-leg li:nth-child(2){animation-delay:.06s}
+  .bv-anim.in:not(.done) .bv-ins li:nth-child(3),.bv-anim.in:not(.done) .bv-list li:nth-child(3),.bv-anim.in:not(.done) .bv-leg li:nth-child(3){animation-delay:.12s}
+  .bv-anim.in:not(.done) .bv-ins li:nth-child(4),.bv-anim.in:not(.done) .bv-list li:nth-child(4),.bv-anim.in:not(.done) .bv-leg li:nth-child(4){animation-delay:.18s}
+  .bv-anim.in:not(.done) .bv-ins li:nth-child(n+5),.bv-anim.in:not(.done) .bv-list li:nth-child(n+5),.bv-anim.in:not(.done) .bv-leg li:nth-child(n+5){animation-delay:.24s}
+  .bv-anim.in:not(.done) tbody tr{animation:bvFadeUp .45s both}
+  .bv-anim.in:not(.done) tbody tr:nth-child(2){animation-delay:.04s}.bv-anim.in:not(.done) tbody tr:nth-child(3){animation-delay:.08s}.bv-anim.in:not(.done) tbody tr:nth-child(4){animation-delay:.12s}.bv-anim.in:not(.done) tbody tr:nth-child(5){animation-delay:.16s}.bv-anim.in:not(.done) tbody tr:nth-child(6){animation-delay:.2s}.bv-anim.in:not(.done) tbody tr:nth-child(n+7){animation-delay:.24s}
+  .bv-anim.in:not(.done) .bv-big,.bv-anim.in:not(.done) .bv-gnum{animation:bvFadeUp .7s .15s both}
+}
+@media print{.bv-anim{opacity:1!important;transform:none!important}.bv-anim *{animation:none!important}}
+/* ---- tampilan HP / layar sempit ---- */
+@container (max-width:860px){
+  .bv-shell{gap:var(--cds-gap-md)}
+  .bv-side{border-radius:14px;padding:8px;z-index:8;transition:box-shadow .2s ease}
+  .bv-side.float{box-shadow:0 10px 24px rgba(20,35,75,.35)}
+  .bv-row,.bv-sec,.bv-kpis{scroll-margin-top:72px}
+  .bv-nav{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .bv-nav::-webkit-scrollbar{display:none}
+  .bv-nav a{flex:none;white-space:nowrap;font-size:14.5px}
+  .bv-nav a.on:before{display:none}
+}
+@container (max-width:640px){
+  .bv{font-size:15px}
+  .bv-top{padding:14px;border-radius:14px;gap:10px;flex-direction:column;align-items:stretch}
+  .bv-top h1{font-size:calc(1.3rem + 2px);line-height:1.2}
+  .bv-top p{font-size:14px;line-height:1.45}
+  .bv-pills{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .bv-pill{font-size:14px;padding:6px 9px;text-align:center;white-space:nowrap}
+  .bv-tersel{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;text-align:left}
+  .bv-tersel select{flex:1;text-align:right}
+  .bv-pdfwrap{grid-column:1 / -1}
+  .bv-pdf{width:100%;justify-content:center;box-sizing:border-box;padding:9px 12px}
+  .bv-pdftip{left:0;right:0;width:auto}
+  .bv-kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .bv-card{padding:12px;border-radius:12px}
+  .bv-kpi{grid-template-columns:34px minmax(0,1fr);gap:2px 10px}
+  .bv-ico{width:34px;height:34px}.bv-ico svg{width:17px;height:17px}
+  .bv-kpi h3{font-size:12px;letter-spacing:.03em;line-height:1.25}
+  .bv-big{font-size:calc(1.2rem + 2px)}
+  .bv-kpi .bv-sub{font-size:13px;line-height:1.4}
+  .bv-spark,.bv-spark[data-kind="ar"],.bv-spark[data-kind="weeks"],.bv-spark[data-kind="last7"]{height:64px}
+  .bv-spark[data-kind="daily"],.bv-spark[data-kind="cum"]{height:38px}
+  .bv-card h2{font-size:13.5px;margin-bottom:10px;line-height:1.35}
+  .bv-card h2 small{display:block;margin:2px 0 0;font-size:13px}
+  .bv-sec{margin:var(--cds-gap-md) 0 8px}
+  .bv-sec h2{font-size:calc(1.1rem + 2px)}
+  .bv-sec p{font-size:14px;line-height:1.45}
+  .bv-tbl{font-size:14px}
+  .bv-tbl th,.bv-tbl td{padding:8px 7px}
+  .bv-store{max-width:170px}
+  .bv-hb{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px}
+  .bv-hbars{font-size:13.5px}
+  .bv-ins{font-size:14.5px}
+  .bv-gnum{font-size:calc(1.8rem + 2px)}
+  .bv-toolbar{gap:6px 8px}
+  .bv-toolbar .dash-select{flex:1 1 40%;min-width:0}
+  .bv-esearch input{flex:1 1 100%;max-width:none;font-size:15px}
+  .bv-esearch .bv-count{flex:1 1 100%;font-size:13.5px}
+  .bv-ed-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+  .bv-ed-g b{font-size:16px}
+  .bv-ch-g{gap:6px 10px}
+  .bv-list{font-size:14.5px}
+}
+@container (max-width:420px){
+  .bv-kpis{grid-template-columns:minmax(0,1fr)}
+  .bv-big{font-size:calc(1.35rem + 2px)}
+  .bv-kpis.bv-erokpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bv-erokpis .bv-big{font-size:calc(1.15rem + 2px)}
+}
+@media print{
+  .bv-side,.bv-toolbar,.bv-noprint,.bv-pdfwrap,.opt,#ar-mingguan,.bv-r2,#top-ar{display:none!important}
+  .bv-shell{grid-template-columns:minmax(0,1fr)}
+  .bv-top{transform:none!important;box-shadow:none!important}
+  .bv-scroll{max-height:none!important;overflow:visible;border-radius:10px}
+  .bv-r3{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+  .bv-list[data-kind='nosale'],.bv-list[data-kind='no2436']{max-height:none;overflow:visible}
+  #scorecard,#sorotan{break-before:page}
+  .bv-sec{margin-top:0}
+  .bv-printonly{display:block;font-size:13px;color:var(--color-fg-muted);margin-top:8px}
+  .bv-card,.bv-tbl tr{break-inside:avoid}
+}
+.bv-onetsh #kontribusi-tsh,.bv-onetsh #ach-tsh,tr.bv-duptot{display:none!important}
+</style>
+
+<div class='bv' lang='id'>
+<div class='bv-loader' data-draw='loader' data-source='info tsh stores daily weekly ero' role='status' aria-live='polite'></div>
+<div class='bv-loader bv-swload' id='bv-swload' role='status' aria-live='polite' hidden><div class='bv-ld-card'><i class='bv-ld-spin'></i><b>Memuat data…</b></div></div>
+<div class='bv-shell'>
+  <aside class='bv-side' id='menu'>
+    <div class='bv-brand bv-brand-bali'><svg class='bv-bali' viewBox='0 0 176 180' preserveAspectRatio='xMidYMax slice' aria-hidden='true' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='bvb-bsky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#17184f'/><stop offset='.5' stop-color='#5a2d86'/><stop offset='.78' stop-color='#e0457b'/><stop offset='.9' stop-color='#f6a04d'/></linearGradient><linearGradient id='bvb-bsea' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f08c4a' stop-opacity='.55'/><stop offset='.35' stop-color='#244d86'/><stop offset='1' stop-color='#14234b'/></linearGradient><radialGradient id='bvb-bsun' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff3c4'/><stop offset='.55' stop-color='#ffd27a'/><stop offset='1' stop-color='#ffb35c' stop-opacity='0'/></radialGradient><radialGradient id='bvb-pt' cx='.5' cy='.9' r='.9'><stop offset='0' stop-color='#ffd447'/><stop offset='.45' stop-color='#fff6dc'/><stop offset='1' stop-color='#ffffff'/></radialGradient></defs><rect width='176' height='180' fill='url(#bvb-bsky)'/><g transform='translate(0 48)'><g class='bv-stars' fill='#fff' transform='translate(0 -40)'><circle cx='20' cy='14' r='.8'/><circle cx='52' cy='8' r='.6'/><circle cx='96' cy='18' r='.7'/><circle cx='122' cy='9' r='.5'/><circle cx='8' cy='40' r='.6'/></g><circle class='bv-sun' cx='88' cy='96' r='30' fill='url(#bvb-bsun)'/><circle cx='88' cy='96' r='15' fill='#ffe39a'/><g fill='#2a1238' opacity='.92'><polygon points='40,112 40,104 45,104 45,96 50,96 50,88 55,88 55,80 60,80 60,72 65,72 65,64 70,64 70,56 73,56 73,49 77,49 77,112'/><polygon points='136,112 136,104 131,104 131,96 126,96 126,88 121,88 121,80 116,80 116,72 111,72 111,64 106,64 106,56 103,56 103,49 99,49 99,112'/><rect x='30' y='110' width='116' height='4' rx='1'/></g><g fill='#2a1238' opacity='.75'><path d='M0 112 L0 100 Q6 94 10 100 L12 92 Q16 86 20 93 L24 112Z'/><path d='M176 112 L176 98 Q170 92 166 99 L163 90 Q159 85 156 92 L152 112Z'/><path d='M160 112 C158 96 160 78 166 64' stroke='#2a1238' stroke-width='1.6' fill='none'/><path d='M166 64 q6 2 4 9' stroke='#2a1238' stroke-width='1.2' fill='none'/></g><rect y='112' width='176' height='20' fill='url(#bvb-bsea)'/><g class='bv-waves' stroke='#ffd27a' stroke-linecap='round' fill='none' opacity='.55'><path d='M72 117 h32' stroke-width='1.4'/><path d='M78 121 h20' stroke-width='1.1'/><path d='M83 125 h10' stroke-width='.9'/></g></g><g transform='translate(154 92)'><g class='bv-jepun-r'><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' fill='url(#bvb-pt)'/><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' transform='rotate(72)' fill='url(#bvb-pt)'/><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' transform='rotate(144)' fill='url(#bvb-pt)'/><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' transform='rotate(216)' fill='url(#bvb-pt)'/><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' transform='rotate(288)' fill='url(#bvb-pt)'/><circle r='2.6' fill='#f5b301'/></g></g><g transform='translate(140 108) scale(.55)' opacity='.85'><g class='bv-jepun-r2'><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' fill='url(#bvb-pt)'/><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' transform='rotate(72)' fill='url(#bvb-pt)'/><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' transform='rotate(144)' fill='url(#bvb-pt)'/><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' transform='rotate(216)' fill='url(#bvb-pt)'/><path d='M0 0 C -7 -6 -6 -16 0 -19 C 6 -16 7 -6 0 0Z' transform='rotate(288)' fill='url(#bvb-pt)'/><circle r='2.6' fill='#f5b301'/></g></g></svg><div class='bv-brand-in'><img src='assets/bae6f7bdcfa2543cea4f5e05a6383819.png' alt='bolttech'><span>Erajaya · Region 4</span></div></div>
+    <nav class='bv-nav' data-main='ringkasan,harian=Harian,store'>
+      <a href='#ringkasan' class='on'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/></svg>Dashboard</a>
+      <a href='#analisis'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 3v18h18'/><path d='M7 15l4-4 3 3 5-6'/></svg>Analisis</a>
+      <a href='#scorecard'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='9' cy='8' r='4'/><path d='M2 21c0-4 3-6 7-6s7 2 7 6'/><path d='M17 11l2 2 4-4'/></svg>Scorecard TSH</a>
+      <a href='#harian'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='3' y='4' width='18' height='17' rx='2'/><path d='M3 9h18M8 2v4M16 2v4M8 14l2 2 5-5'/></svg>Review Harian</a>
+      <a href='#peluang'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 3v18M7 8l5-5 5 5'/><path d='M5 21h14'/></svg>Peluang Insentif</a>
+      
+      <a href='#diagnosis'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4M8 11h6'/></svg>Diagnosis Store</a>
+      <a href='#refund'><svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 12a9 9 0 1 0 3-6.7M3 4v5h5'/></svg>Refund TecPro</a><a href='#yoy'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 17l6-6 4 4 8-8M15 7h6v6'/></svg>YoY, YTD &amp; AR L3M</a>
+      
+      <a href='#komparasi'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M8 3v18M16 3v18'/><path d='M3 8h5M16 16h5'/><path d='M5 5l-2 3 2 3M19 13l2 3-2 3'/></svg>Komparasi TSH</a>
+      <a href='#channel'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='3' y='3' width='7' height='18' rx='1'/><rect x='14' y='8' width='7' height='13' rx='1'/></svg>Per Channel</a>
+      <a href='#store'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 9l1.5-5h15L21 9'/><path d='M4 9v11h16V9'/><path d='M9 20v-6h6v6'/></svg>Per Store</a>
+      <a href='#ero'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='8' cy='8' r='3'/><circle cx='17' cy='8' r='3'/><path d='M2 20c0-3 3-5 6-5s6 2 6 5'/><path d='M14 15.5c1-.4 2-.5 3-.5 3 0 5 2 5 5'/></svg>Produktivitas ERO</a>
+      <a href='#sorotan'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z'/></svg>Sorotan</a>
+    </nav>
+    <div class='bv-sidefoot'><b>TecPro · Region 4</b><span>Bali Nusra</span><span>Jatim 1</span><span>Jatim 2</span><span>Kalimantan</span></div>
+  </aside>
+
+  <main>
+    <header class='bv-top' id='ringkasan'>
+      <div>
+        <h1>bolttech <span class='bv-accent'>Performance</span> Dashboard</h1>
+        <p><b data-draw='arealabel'></b> · Pencapaian TecPro per TSH &amp; store · <span data-draw='month' data-source='info' data-field='month' data-row='0'>—</span></p>
+      </div>
+      <div class='bv-pills'>
+        <label class='bv-pill bv-tersel'>Territory <select id='bv-f-ter' aria-label='Pilih territory' data-draw='terpick' data-source='info'></select></label>
+        <label class='bv-pill bv-tersel bv-lob'>LOB <select id='bv-f-lob' aria-label='Pilih LOB' data-draw='lobpick' data-source='stores'></select></label>
+        <label class='bv-pill bv-tersel bv-tshg'>TSH <select id='bv-f-tshg' aria-label='Pilih TSH' data-draw='tshpick' data-source='tsh'></select></label>
+        <span class='bv-pill'>Hari ke-<b data-draw='info' data-k='day' data-source='info' data-field='day' data-row='0'>—</b>/<b data-draw='info' data-k='days_in_month' data-source='info' data-field='days_in_month' data-row='0'>—</b></span>
+        <span class='bv-pill'>Sisa <b data-draw='info' data-k='days_left' data-source='info' data-field='days_left' data-row='0'>—</b> hari</span>
+        <span class='bv-pill'>Data s/d <b data-draw='cutoff' data-source='info' data-field='cutoff' data-row='0'>—</b></span>
+        <span class='bv-pdfwrap'><button type='button' class='bv-pdf' id='bv-pdf' aria-expanded='false' aria-controls='bv-pdftip'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 3v12'/><path d='M7 10l5 5 5-5'/><path d='M5 21h14'/></svg>Save as PDF</button>
+          <span class='bv-pdftip' id='bv-pdftip' role='status' hidden><span id='bv-pdf-menu' class='bv-pdfmenu' data-draw='pdfmenu' data-source='tsh' hidden></span><span id='bv-pdf-wait' hidden>Data masih dimuat, coba lagi sebentar.</span><span id='bv-pdf-err' hidden>PDF gagal dibuat. Coba lagi, atau pakai <b>Share → Export → PDF</b>.</span><span id='bv-pdf-fb' hidden>Unduhan PDF tidak diizinkan di tampilan/akses ini (biasanya akses <b>lihat saja</b> atau browser HP). Minta PDF ke pemilik dashboard, atau buka dashboard di aplikasi Claude / browser komputer.</span></span></span>
+      </div>
+    </header>
+
+    <section class='bv-kpis' id='kpi'>
+      <div class='bv-card bv-kpi' id='kpi-mtd'>
+        <div class='bv-ico' style='background:var(--k1)'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='2' y='6' width='20' height='13' rx='2'/><path d='M16 12.5h2'/><path d='M2 10h20'/></svg></div>
+        <h3>Pencapaian MTD</h3>
+        <div class='bv-big' data-draw='tot' data-fmt='rp' data-source='tsh' data-field='mtd' data-where='tsh=Total'>—</div>
+        <div class='bv-sub'><b data-draw='tot' data-fmt='pct' data-source='tsh' data-field='ach' data-where='tsh=Total'>—</b> dari target <b data-draw='tot' data-fmt='rp' data-source='tsh' data-field='target' data-where='tsh=Total'>—</b></div>
+        <div class='bv-spark' data-draw='spark' data-kind='daily' data-color='--k1' data-source='daily'></div>
+      </div>
+      <div class='bv-card bv-kpi' id='kpi-est'>
+        <div class='bv-ico' style='background:var(--k2)'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/></svg></div>
+        <h3>Estimasi akhir bulan</h3>
+        <div class='bv-big' data-draw='tot' data-fmt='rp' data-source='tsh' data-field='est' data-where='tsh=Total'>—</div>
+        <div class='bv-sub'><b data-draw='tot' data-fmt='pct' data-color='est' data-source='tsh' data-field='est_pct' data-where='tsh=Total'>—</b> dari target · MoM <b data-draw='tot' data-fmt='spct' data-color='sign' data-source='tsh' data-field='mom' data-where='tsh=Total'>—</b></div>
+        <div class='bv-spark' data-draw='spark' data-kind='cum' data-color='--k2' data-source='cum'></div>
+      </div>
+      <div class='bv-card bv-kpi' id='kpi-need'>
+        <div class='bv-ico' style='background:var(--k3)'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/></svg></div>
+        <h3>Kebutuhan per hari s/d akhir bulan</h3>
+        <div class='bv-big' data-draw='tot' data-fmt='rp' data-source='tsh' data-field='need_daily' data-where='tsh=Total'>—</div>
+        <div class='bv-sub'>rata-rata 7 hari terakhir <b data-draw='avg7' data-source='avg7'>—</b></div>
+        <div class='bv-spark' data-draw='spark' data-kind='last7' data-color='--k3' data-source='daily'></div>
+      </div>
+      <div class='bv-card bv-kpi' id='kpi-wow'>
+        <div class='bv-ico' style='background:var(--k4)'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='3' y='4' width='18' height='17' rx='2'/><path d='M3 9h18M8 2v4M16 2v4'/></svg></div>
+        <h3>Week on week</h3>
+        <div class='bv-big' data-draw='tot' data-fmt='spct' data-color='sign' data-source='tsh' data-field='wow' data-where='tsh=Total'>—</div>
+        <div class='bv-sub'><span data-draw='info' data-k='week_cur' data-source='info' data-field='week_cur' data-row='0'>—</span> <b data-draw='tot' data-fmt='rp' data-source='tsh' data-field='w_cur' data-where='tsh=Total'>—</b> (<span data-draw='info' data-k='week_days' data-source='info' data-field='week_days' data-row='0'>—</span> hari; WoW pro-rata 7 hari) vs <span data-draw='info' data-k='week_prev' data-source='info' data-field='week_prev' data-row='0'>—</span> <b data-draw='tot' data-fmt='rp' data-source='tsh' data-field='w_prev' data-where='tsh=Total'>—</b></div>
+        <div class='bv-spark' data-draw='spark' data-kind='weeks' data-color='--k4' data-source='daily'></div>
+      </div>
+      <div class='bv-card bv-kpi' id='kpi-ar'>
+        <div class='bv-ico' style='background:var(--k5)'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M19 5L5 19'/><circle cx='6.5' cy='6.5' r='2.5'/><circle cx='17.5' cy='17.5' r='2.5'/></svg></div>
+        <h3 title='AR = qty bolttech ÷ device (HP/iPhone, tablet/iPad, smart watch di atas Rp1 juta, televisi, laptop/MacBook)'>Attach rate</h3>
+        <div class='bv-big' data-draw='tot' data-fmt='pct1' data-source='tsh' data-field='ar' data-where='tsh=Total'>—</div>
+        <div class='bv-sub'><b data-draw='tot' data-fmt='int' data-source='tsh' data-field='tec' data-where='tsh=Total'>—</b> TecPro dari <b data-draw='tot' data-fmt='int' data-source='tsh' data-field='dev' data-where='tsh=Total'>—</b> device</div>
+        <div class='bv-sub'>AR mingguan: <span data-draw='arw' data-source='ar_wow'>—</span></div>
+        <div class='bv-spark' data-draw='spark' data-kind='ar' data-color='--k5' data-source='ar_week'></div>
+      </div>
+    </section>
+
+    <div class='bv-row bv-r1' id='analisis'>
+      <div class='bv-card' id='tren-harian'><h2>Tren penjualan harian<small>garis putus-putus = target rata-rata per hari</small></h2><div class='bv-chart' data-draw='trend' data-source='daily tsh'></div></div>
+      <div class='bv-card' id='kontribusi-tsh'><h2>Kontribusi MTD<small>Semua: per territory · territory: per TSH</small></h2><div class='bv-donut' data-draw='donut' data-kind='tsh' data-source='tsh'></div></div>
+      <div class='bv-card' id='top5'><h2>Top 10 store by MTD</h2><div class='bv-hbars' data-draw='top5' data-source='stores'></div></div>
+    </div>
+
+    <div class='bv-row bv-r2'>
+      <div class='bv-card' id='ach-tsh'><h2>Pencapaian per TSH<small>bar = % ach · garis = 100%</small></h2><div class='bv-hbars' data-draw='tshbars' data-source='tsh'></div></div>
+      <div class='bv-card' id='kumulatif'><h2>Kumulatif vs jalur target<small>titik-titik = proyeksi</small></h2><div class='bv-chart' data-draw='cumchart' data-source='cum tsh'></div></div>
+      <div class='bv-card' id='mix'><h2>Product mix TecPro</h2><div class='bv-donut' data-draw='donut' data-kind='mix' data-source='tsh'></div></div>
+    </div>
+
+    <div class='bv-row bv-r3'>
+      <div class='bv-card' id='top-ar'><h2>Top 10 attach rate</h2><div class='bv-hbars' data-draw='topar' data-source='stores'></div></div>
+      <div class='bv-card' id='gauge'><h2>Estimasi vs target</h2><div class='bv-gauge' data-draw='gauge' data-source='tsh'></div>
+        <div class='bv-gfoot'><div><b data-draw='tot' data-fmt='rp' data-source='tsh' data-field='est' data-where='tsh=Total'>—</b><span>Estimasi</span></div><div><b data-draw='tot' data-fmt='rp' data-source='tsh' data-field='target' data-where='tsh=Total'>—</b><span>Target</span></div></div></div>
+      <div class='bv-card' id='insight'><h2>Key insights</h2><ul class='bv-ins' data-draw='insights' data-source='tsh stores risk avg7 nosale7'></ul></div>
+    </div>
+
+    <div class='bv-row' id='ar-mingguan'>
+      <div class='bv-card'><h2>Attach rate per minggu<small>8 minggu terakhir · per TSH · garis putus-putus = total · minggu terakhir masih berjalan</small></h2>
+        <div class='bv-chart' data-draw='archart' data-source='ar_week'></div>
+        <div class='bv-armonth' data-draw='arwtw' data-source='ar_week tsh info'></div>
+        <div class='bv-armonth' data-draw='armonth' data-source='tsh'></div>
+      </div>
+    </div>
+
+    <div class='bv-sec' id='scorecard'><h2>Scorecard per TSH</h2><p>Bar % ach dengan garis posisi ideal hari ini. Estimasi: hijau ≥100%, kuning 85–99%, merah &lt;85%. Est. insentif TSH = proyeksi akhir bulan: unit 12/24/36 bln store Erafone & iBox × tarif TSH channel-nya, tier dari % estimasi revenue TSH + insentif AR (AR gabungan store Erafone, iBox & Xiaomi).</p></div>
+    <div class='bv-fswrap' id='fs-tsh'><div class='bv-fsbar bv-noprint'><button type='button' class='bv-fsbtn' data-fs='open' title='Lihat tabel ini layar penuh'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button><span class='bv-fsctl'><button type='button' data-fs='fitw'>Pas lebar</button><button type='button' data-fs='fit'>Semua 1 layar</button><button type='button' data-fs='out' aria-label='Perkecil'>−</button><button type='button' data-fs='in' aria-label='Perbesar'>+</button><button type='button' data-fs='close' class='x'>Tutup ✕</button></span></div>
+    <div class='bv-scroll'>
+      <table class='bv-tbl' data-source='tsh' data-row-key='tsh'>
+        <thead><tr><th data-field='tsh'>TSH</th><th data-field='stores' class='opt'>Store</th><th data-field='target'>Target</th><th data-field='mtd'>MTD</th><th data-field='ach'>% Ach</th><th data-field='est' class='opt'>Estimasi</th><th data-field='est_pct'>% Est</th><th data-field='need_daily' class='opt'>Butuh/hari</th><th data-field='wow'>WoW</th><th data-field='mom'>MoM</th><th data-field='ar'>AR MTD · mingguan</th><th class='opt'>Mix · % 24+36 bln</th><th title='Estimasi insentif TSH akhir bulan: per unit Erafone + iBox (tier revenue channel) + insentif attach rate TSH'>Est. insentif TSH</th></tr></thead>
+        <tbody data-draw='tshrows'></tbody>
+      </table>
+    </div></div>
+
+    <div class='bv-sec' id='harian'><h2>Review harian</h2><p>Penjualan TecPro pada <b data-draw='tglsales' data-source='info'>—</b> dibanding hari yang sama minggu lalu dan dibanding harapan hari itu (rata-rata 7 hari × bobot hari dalam seminggu). Estimasi tertimbang hari memakai pola penjualan Senin–Minggu, bukan rata-rata datar. MTD periode sama = penjualan bulan lalu dari tanggal 1 sampai tanggal yang sama.</p></div>
+    <div class='bv-scroll'>
+      <table class='bv-tbl'>
+        <thead><tr><th>TSH</th><th><span data-draw='tglsales' data-source='info'>—</span></th><th>vs hari sama minggu lalu</th><th class='opt'>Harapan hari ini</th><th>vs harapan</th><th>MTD</th><th class='opt'>MTD periode sama bln lalu</th><th>Selisih</th><th class='opt'>Estimasi linear</th><th class='opt'>Estimasi tertimbang hari</th><th>% tertimbang</th></tr></thead>
+        <tbody data-draw='hrrows' data-source='tsh info'></tbody>
+      </table>
+    </div>
+    <div class='bv-grid4' style='grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:var(--cds-gap-md)'>
+      <div class='bv-card'><h2>Bobot hari<small>rata-rata penjualan per hari = 1,00</small></h2><div class='bv-hbars' data-draw='dowchart' data-source='info'></div></div>
+      <div class='bv-card' style='grid-column:span 2'><h2>Turun tajam pada <span data-draw='tglsales' data-source='info'>—</span><small>di bawah 50% dari harapan hari itu</small></h2><div data-draw='hralert' data-source='stores ero info'></div></div>
+    </div>
+
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Peta harian per store: nilai TecPro (juta) dan AR%<small>warna = tinggi AR% · urut per TSH, MTD terbesar di atas · ikut filter Territory/LOB/TSH</small></h2><div data-draw='hrar' data-source='stores info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Daftar aksi hari ini per TSH<small>urut potensi Rupiah terbesar</small></h2><div data-draw='aksi' data-source='stores ero info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>AR per hari dalam seminggu<small>hari mana TecPro paling sering terlewat</small></h2><div data-draw='arwd' data-source='stores info'></div></div>
+
+    <div class='bv-sec' id='peluang'><h2>Peluang insentif</h2><p>Berapa lagi yang dibutuhkan untuk naik tier. Kelayakan membandingkan kebutuhan per hari dengan rata-rata 7 hari terakhir. Tambahan insentif TSH+Store Leader dihitung dari tarif per unit tier berikutnya (proyeksi akhir bulan). Kebutuhan unit AR memperhitungkan bahwa setiap bolttech baru ikut menambah 1 device: unit = (AR target × device − TecPro) ÷ (1 − AR target).</p></div>
+    <div class='bv-scroll'>
+      <table class='bv-tbl'>
+        <thead><tr><th>TSH</th><th>% Est</th><th>Tier sekarang</th><th class='opt'>Ambang tier berikut</th><th>Tambahan penjualan s/d akhir bulan</th><th class='opt'>Butuh/hari</th><th>Kelayakan</th><th>Tambahan insentif TSH+SL</th><th>AR gabungan → ambang</th><th>+Unit TecPro</th><th>+Insentif AR TSH</th></tr></thead>
+        <tbody data-draw='tgrows' data-source='tsh stores info'></tbody>
+      </table>
+    </div>
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Store dekat tier AR berikutnya<small>Erafone, iBox, Xiaomi · urut kebutuhan unit paling sedikit</small></h2>
+      <div class='bv-scroll bv-eronos-scroll'><table class='bv-tbl'>
+        <thead><tr><th>Store</th><th class='opt'>Device</th><th class='opt'>TecPro</th><th>AR</th><th>Tier AR berikut</th><th>+Unit TecPro</th><th>+Insentif SL</th></tr></thead>
+        <tbody data-draw='argrows' data-source='stores'></tbody>
+      </table></div></div>
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Potensi AR yang hilang per ERO<small>unit ke AR 25% (tiap bolttech ikut 1 device) × harga rata-rata store</small></h2><div data-draw='eropot' data-source='ero stores'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Proyeksi insentif akhir bulan<small>TSH dan Store Leader · syarat naik tier · untuk dicek manual</small></h2><div data-draw='insproj' data-source='stores tsh ero info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Simulator insentif: kalau AR naik<small>per TSH, store, atau ERO · termasuk tambahan insentif AR</small></h2><div data-draw='sim' data-source='tsh stores ero info'></div></div>
+
+    <div class='bv-sec' id='diagnosis'><h2>Diagnosis store di bawah 85%</h2><p>Penyebab utama dilihat dari tiga faktor dibanding bulan lalu: traffic device (diproyeksikan ke akhir bulan), AR, dan ASP TecPro. Peringkat dibanding store lain dengan channel dan territory yang sama. Menampilkan 30 store dengan selisih estimasi terbesar.</p></div>
+    <div class='bv-scroll'>
+      <table class='bv-tbl'>
+        <thead><tr><th>Store</th><th>% Est</th><th>Selisih estimasi vs target</th><th>Traffic device</th><th>AR</th><th>ASP</th><th>Penyebab utama</th><th class='opt'>Peringkat sesama</th></tr></thead>
+        <tbody data-draw='dgrows' data-source='stores info'></tbody>
+      </table>
+    </div>
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Target realistis?<small>store dengan target jauh di atas kemampuan</small></h2><div data-draw='tgreal' data-source='stores info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Ramp-up store baru<small>dibanding store sejenis</small></h2><div data-draw='rampup' data-source='stores info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Konsentrasi penjualan<small>seberapa bergantung pada sedikit store dan ERO</small></h2><div data-draw='pareto' data-source='stores ero tsh info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Konsistensi ERO<small>stabil, atau sekali meledak?</small></h2><div data-draw='eroconsist' data-source='ero info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>ERO baru, hilang, naik, dan turun<small>dibanding bulan lalu</small></h2><div data-draw='eroflow' data-source='ero tsh info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Mix durasi dan harga rata-rata TecPro<small>unit atau harga yang menggerakkan nilai?</small></h2><div data-draw='mixdur' data-source='tsh info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>AR per kategori device<small>iPhone, Android, iPad, Mac, Watch, TV</small></h2><div data-draw='catar' data-source='tsh info'></div></div>
+<div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Kuadran store: traffic vs AR<small>di mana pembinaan paling berdampak</small></h2><div data-draw='quad' data-source='stores'></div></div>
+<div class='bv-card' id='refund' style='margin-top:var(--cds-gap-md)'><h2>Refund TecPro<small>bulan berjalan · mengurangi MTD dan AR</small></h2><div data-draw='rfsec' data-source='tsh stores ero info'></div><div data-draw='rflist' data-source='tsh info'></div></div>
+
+    <div class='bv-sec' id='yoy'><h2>YoY &amp; tren bulanan</h2><p>Estimasi bulan berjalan dibanding bulan yang sama tahun lalu (penuh sebulan), plus tren 12 bulan. Riwayat bulanan per store dari file HISTORICAL SALES B2C REG 4; toko yang baru buka tidak punya pembanding. YoY bulan lalu dan 3 bulan terakhir memakai nilai aktual. AR% YoY dibandingkan dalam poin persen (pp); AR bulan berjalan = AR MTD.</p></div>
+    <div class='bv-card'><h2>Tren bulanan TecPro<small>tahun lalu vs tahun ini</small></h2><div data-draw='trendyoy' data-source='tsh info'></div></div>
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Tren bulanan AR%<small>tahun lalu vs tahun ini · AR = unit TecPro ÷ unit device</small></h2><div data-draw='trendar' data-source='tsh info'></div></div>
+    <div class='bv-scroll' style='margin-top:var(--cds-gap-md)'>
+      <table class='bv-tbl'>
+        <thead><tr><th>TSH</th><th>Bulan sama thn lalu</th><th class='opt'>MTD</th><th class='opt'>Estimasi</th><th>Selisih</th><th>YoY estimasi</th><th>YoY bulan lalu</th><th>YoY 3 bulan terakhir</th><th class='opt' title='Jan s/d bulan lalu (riwayat) + MTD bulan ini'>YTD 2026</th><th class='opt' title='Jan s/d bulan lalu tahun lalu + bulan sama tahun lalu dipro-rata sesuai hari berjalan'>YTD 2025</th><th>YTD YoY</th></tr></thead>
+        <tbody data-draw='yoyrows' data-source='tsh info'></tbody>
+      </table>
+    </div>
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>AR% YoY per TSH<small>AR tahun ini vs tahun lalu · bulan ini, bulan lalu, 3 bulan, YTD</small></h2><div data-draw='aryoy' data-source='tsh info'></div></div>
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>Store dengan penurunan YoY terbesar<small>urut dari YTD YoY paling turun · Rp estimasi vs bulan sama tahun lalu</small></h2><div data-draw='yoystores' data-source='stores'></div></div>
+    <div class='bv-sec' id='arl3m'><h2>AR% L3M &amp; YTD nilai</h2><p>AR L3M = total TecPro ÷ total device pada 3 bulan penuh terakhir (bukan rata-rata AR bulanan). YTD = nilai TecPro 1 Januari s/d tanggal data dibanding periode yang sama tahun lalu; riwayat hanya bulanan, jadi bulan tahun lalu yang sama dipro-rata sesuai hari berjalan. Device di riwayat = HP/iPhone, tablet/iPad, laptop/MacBook, TV dan Apple/Galaxy Watch (jam generik tidak ikut), sehingga bisa selisih tipis dari AR harian.</p></div>
+    <div class='bv-card'><h2>Attach rate L3M per TSH<small>AR tiap bulan, AR L3M, dan AR bulan berjalan</small></h2><div data-draw='arl3m' data-source='tsh info'></div></div>
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>AR L3M per store<small>urut MTD vs L3M paling minus · gap = tambahan unit TecPro per bulan agar AR mencapai 25%</small></h2><div data-draw='arstores' data-source='stores'></div></div>
+
+    <div class='bv-sec' id='komparasi'><h2>Komparasi TSH</h2><p>Bandingkan 2 TSH berdampingan, boleh beda territory. Bagian ini tidak ikut filter Territory/LOB/TSH di header.</p></div>
+    <div class='bv-cmp' data-draw='cmp' data-source='tsh stores daily weekly ero info'></div>
+
+    <div class='bv-sec' id='channel'><h2>Pencapaian per channel</h2><p>Erafone (termasuk Megastore), Samsung (SES/SEP/Samsung), iBox, Huawei dan XL. Bar = % ach, garis = posisi ideal hari ini.</p></div>
+    <div class='bv-grid4 bv-chgrid' data-draw='chcards' data-source='channel'></div>
+    <div class='bv-fswrap' id='fs-ch' style='margin-top:var(--cds-gap-md)'><div class='bv-fsbar bv-noprint'><button type='button' class='bv-fsbtn' data-fs='open' title='Lihat tabel ini layar penuh'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button><span class='bv-fsctl'><button type='button' data-fs='fitw'>Pas lebar</button><button type='button' data-fs='fit'>Semua 1 layar</button><button type='button' data-fs='out' aria-label='Perkecil'>−</button><button type='button' data-fs='in' aria-label='Perbesar'>+</button><button type='button' data-fs='close' class='x'>Tutup ✕</button></span></div>
+    <div class='bv-scroll'>
+      <table class='bv-tbl' data-source='channel' data-row-key='channel'>
+        <thead><tr><th data-field='channel'>Channel</th><th data-field='stores' class='opt'>Store</th><th data-field='target'>Target</th><th data-field='mtd'>MTD</th><th data-field='ach'>% Ach</th><th data-field='est' class='opt'>Estimasi</th><th data-field='est_pct'>% Est</th><th data-field='need_daily' class='opt'>Butuh/hari</th><th data-field='wow'>WoW</th><th data-field='mom'>MoM</th><th data-field='ar'>AR MTD · mingguan</th><th class='opt'>Mix · % 24+36 bln</th></tr></thead>
+        <tbody data-draw='chrows'></tbody>
+      </table>
+    </div></div>
+
+    <div class='bv-sec bv-noprint' id='store'><h2>Pencapaian per store</h2><p>Klik judul kolom untuk mengurutkan. No-sale = jumlah hari tidak jual TecPro, dihitung dari tanggal terakhir jual sampai tanggal data terakhir (contoh: data s/d 25, terakhir jual tgl 23 = 2 hari). Est. insentif SL = proyeksi akhir bulan (MTD × hari sebulan ÷ hari berjalan): unit 12/24/36 bln × tarif Store Leader channel-nya, tier dari % estimasi revenue TSH-nya + insentif attach rate store. Megastore ikut skema Erafone; Samsung, Huawei dan XL tidak termasuk skema.</p></div>
+    <div class='bv-toolbar'>
+      <label for='bv-f-tsh'>TSH</label>
+      <select class='dash-select' id='bv-f-tsh' data-draw='tshfilter' aria-label='Filter TSH' data-source='tsh'></select>
+      <label for='bv-f-st'>Status</label>
+      <select class='dash-select' id='bv-f-st' aria-label='Filter status'><option value=''>Semua status</option><option value='ok'>On track (≥100%)</option><option value='warn'>Waspada (85–99%)</option><option value='bad'>Kritis (&lt;85%)</option></select>
+      <span class='bv-count' data-draw='storecount'>—</span>
+    </div>
+    <div class='bv-fswrap bv-noprint' id='fs-store'><div class='bv-fsbar bv-noprint'><button type='button' class='bv-fsbtn' data-fs='open' title='Lihat tabel ini layar penuh'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button><span class='bv-fsctl'><button type='button' data-fs='fitw'>Pas lebar</button><button type='button' data-fs='fit'>Semua 1 layar</button><button type='button' data-fs='out' aria-label='Perkecil'>−</button><button type='button' data-fs='in' aria-label='Perbesar'>+</button><button type='button' data-fs='close' class='x'>Tutup ✕</button></span></div>
+    <div class='bv-scroll bv-noprint' style='max-height:620px'>
+      <table class='bv-tbl' data-source='stores' data-row-key='store' id='bv-stbl'>
+        <thead><tr>
+          <th data-field='store'><button data-sort='store'>Store</button></th>
+          <th data-field='target' class='opt'><button data-sort='target'>Target</button></th>
+          <th data-field='mtd'><button data-sort='mtd'>MTD</button></th>
+          <th data-field='ach'><button data-sort='ach'>% Ach</button></th>
+          <th data-field='est_pct' class='sorted'><button data-sort='est_pct'>% Est</button></th>
+          <th data-field='need_daily' class='opt'><button data-sort='need_daily'>Butuh/hari</button></th>
+          <th data-field='wow' class='opt'><button data-sort='wow'>WoW</button></th>
+          <th data-field='mom'><button data-sort='mom'>MoM</button></th>
+          <th data-field='tec' class='opt'><button data-sort='tec'>TEC</button></th>
+          <th data-field='ar'><button data-sort='ar'>AR MTD · mingguan</button></th>
+          <th class='opt'>Mix · % 24+36 bln</th>
+          <th data-field='nosale_days' class='opt'><button data-sort='nosale_days'>No-sale</button></th>
+          <th title='Estimasi insentif Store Leader akhir bulan: per unit (tier revenue channel di TSH) + insentif attach rate'><button data-sort='inc'>Est. insentif SL</button></th>
+        </tr></thead>
+        <tbody data-draw='storerows'></tbody>
+      </table>
+    </div></div>
+
+    <div class='bv-sec bv-noprint' id='ero'><h2>Produktivitas ERO</h2><p>Penjualan TecPro per ERO (Sales Name) bulan ini, per store. Ikut filter TSH di atas · <span class='bv-count' data-draw='erocount'>—</span>. Klik judul kolom untuk mengurutkan. Insentif ERO = pengali × nilai TecPro (proyeksi akhir bulan); pengali dari % estimasi store: ≥120% 8%, 100–120% 5%, 80–100% 3%, &lt;80% 1,5%.</p></div>
+    <div class='bv-kpis bv-erokpis bv-noprint'>
+      <div class='bv-card bv-ek'><h3>ERO bertransaksi</h3><div class='bv-big' data-draw='erokpi' data-k='ero' data-source='ero_sum' data-field='v' data-where='k=ero'>—</div><div class='bv-sub'>area terpilih</div></div>
+      <div class='bv-card bv-ek'><h3>Sudah jual TecPro</h3><div class='bv-big ok' data-draw='erokpi' data-k='sold' data-source='ero_sum' data-field='v' data-where='k=sold'>—</div><div class='bv-sub'>minimal 1 unit bulan ini</div></div>
+      <div class='bv-card bv-ek'><h3>Belum jual TecPro</h3><div class='bv-big bad' data-draw='erokpi' data-k='nosold' data-source='ero_sum' data-field='v' data-where='k=nosold'>—</div><div class='bv-sub'>ada transaksi device/lain, TecPro 0</div></div>
+      <div class='bv-card bv-ek'><h3>ASP area</h3><div class='bv-big' data-draw='erokpi' data-k='avg_tec' data-source='ero_sum' data-field='v' data-where='k=avg_tec'>—</div><div class='bv-sub'>total nilai TecPro ÷ total qty TecPro</div></div>
+      <div class='bv-card bv-ek'><h3>Sudah jual, tapi ≥7 hari diam</h3><div class='bv-big warn' data-draw='erokpi' data-k='idle7' data-source='ero_sum' data-field='v' data-where='k=idle7'>—</div><div class='bv-sub'>terakhir jual TecPro 7+ hari lalu</div></div>
+      <div class='bv-card bv-ek'><h3>Est. insentif ERO</h3><div class='bv-big' data-draw='erokpi' data-k='inc' data-source='ero_sum' data-field='v' data-where='k=inc'>—</div><div class='bv-sub'>total, proyeksi akhir bulan</div></div>
+    </div>
+    <div class='bv-esearch bv-noprint'>
+      <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4'/></svg>
+      <input type='search' id='bv-esearch' placeholder='Cari nama ERO atau store…' aria-label='Cari ERO berdasarkan nama atau store' autocomplete='off'>
+      <button type='button' id='bv-esearch-x' hidden aria-label='Hapus pencarian'>×</button>
+      <span class='bv-count'>Ketik nama, atau klik baris di tabel untuk melihat detail satu ERO.</span>
+    </div>
+    <div class='bv-card bv-edetail bv-noprint' id='bv-edetail' data-draw='erodetail' data-source='ero stores' hidden></div>
+    <div class='bv-fswrap bv-noprint' id='fs-ero'><div class='bv-fsbar bv-noprint'><button type='button' class='bv-fsbtn' data-fs='open' title='Lihat tabel ini layar penuh'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button><span class='bv-fsctl'><button type='button' data-fs='fitw'>Pas lebar</button><button type='button' data-fs='fit'>Semua 1 layar</button><button type='button' data-fs='out' aria-label='Perkecil'>−</button><button type='button' data-fs='in' aria-label='Perbesar'>+</button><button type='button' data-fs='close' class='x'>Tutup ✕</button></span></div>
+    <div class='bv-scroll bv-noprint' style='max-height:620px'>
+      <table class='bv-tbl' data-source='ero' data-row-key='store,ero' id='bv-etbl'>
+        <thead><tr>
+          <th data-field='ero'><button data-esort='ero'>ERO</button></th>
+          <th data-field='store' style='text-align:left'><button data-esort='store'>Store</button></th>
+          <th data-field='dev' class='opt'><button data-esort='dev'>Device</button></th>
+          <th data-field='tec'><button data-esort='tec'>TecPro</button></th>
+          <th data-field='ar'><button data-esort='ar'>AR</button></th>
+          <th data-field='tec_amt' class='sorted'><button data-esort='tec_amt'>Nilai TecPro</button></th>
+          <th class='opt'><button data-esort='share'>% dari store</button></th>
+          <th title='Porsi unit TecPro 12 / 24 / 36 bulan; angka besar = % 24+36 bulan'><button data-esort='mix2436'>Mix · % 24+36 bln</button></th>
+          <th data-field='days_sold' class='opt'><button data-esort='days_sold'>Hari jual</button></th>
+          <th data-field='last_sale'><button data-esort='days_since'>Tidak jual</button></th>
+          <th title='Pengali sesuai % estimasi store (≥120% 8%, 100–120% 5%, 80–100% 3%, &lt;80% 1,5%) × nilai TecPro ERO, diproyeksikan ke akhir bulan'><button data-esort='inc'>Est. insentif ERO</button></th>
+        </tr></thead>
+        <tbody data-draw='erorows'></tbody>
+      </table>
+    </div></div>
+    <div class='bv-card bv-eronos bv-fswrap bv-noprint' id='ero-nosale' data-fsfit='all'><div class='bv-fsbar bv-noprint'><button type='button' class='bv-fsbtn' data-fs='open' title='Lihat tabel ini layar penuh (untuk screenshot)' aria-label='Layar penuh'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button><span class='bv-fsctl'><button type='button' data-fs='fitw'>Pas lebar</button><button type='button' data-fs='fit'>Semua 1 layar</button><button type='button' data-fs='out' aria-label='Perkecil'>−</button><button type='button' data-fs='in' aria-label='Perbesar'>+</button><button type='button' data-fs='close' class='x'>Tutup ✕</button></span></div><h2>ERO belum jual TecPro ≥ 3 hari<small>urut dari yang paling lama · 1–2 hari masih wajar (off / libur) · ikut filter TSH</small></h2><div data-draw='eronosale' data-source='ero info'></div></div>
+
+    <div class='bv-sec' id='sorotan'><h2>Sorotan</h2><p>Ikut filter TSH di atas.</p></div>
+    <div class='bv-grid4'>
+      <div class='bv-card' id='s-top'><h2>Top 10 estimasi</h2><ol class='bv-list' data-draw='list' data-kind='top' data-source='stores'></ol></div>
+      <div class='bv-card' id='s-bottom'><h2>Perlu perhatian<small>MoM terendah · estimasi vs bulan lalu</small></h2><ol class='bv-list' data-draw='list' data-kind='bottom' data-source='stores'></ol></div>
+      <div class='bv-card bv-fswrap' id='s-nosale'><div class='bv-fsbar bv-noprint'><button type='button' class='bv-fsbtn' data-fs='open' title='Lihat daftar ini layar penuh' aria-label='Layar penuh'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button><span class='bv-fsctl'><button type='button' data-fs='fit'>Semua 1 layar</button><button type='button' data-fs='out' aria-label='Perkecil'>−</button><button type='button' data-fs='in' aria-label='Perbesar'>+</button><button type='button' data-fs='close' class='x'>Tutup ✕</button></span></div><h2>Belum jual TecPro<small>hari tidak jual s/d tanggal data terakhir, ≥1 hari</small></h2><ol class='bv-list' data-draw='list' data-kind='nosale' data-source='stores'></ol></div>
+      <div class='bv-card bv-fswrap' id='s-no2436'><div class='bv-fsbar bv-noprint'><button type='button' class='bv-fsbtn' data-fs='open' title='Lihat daftar ini layar penuh' aria-label='Layar penuh'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button><span class='bv-fsctl'><button type='button' data-fs='fit'>Semua 1 layar</button><button type='button' data-fs='out' aria-label='Perkecil'>−</button><button type='button' data-fs='in' aria-label='Perbesar'>+</button><button type='button' data-fs='close' class='x'>Tutup ✕</button></span></div><h2>Belum ada 24/36 bulan</h2><ol class='bv-list' data-draw='list' data-kind='no2436' data-source='stores'></ol></div>
+    </div>
+
+    <footer class='bv-footer' id='definisi' hidden>
+      <div class='bv-footer-brand'><img src='assets/e135ff9a8c7546201ad30b091d10fbfe.png' alt='bolttech'><span>× Erajaya Bali Nusra · TecPro Performance Review</span></div>
+      <h4>Definisi &amp; rumus</h4>
+      <p>MTD = penjualan TecPro (nett incl. tax) sejak tanggal 1. % Ach = MTD ÷ target. Estimasi = MTD ÷ hari berjalan × jumlah hari dalam bulan. Butuh/hari = (target − MTD) ÷ sisa hari; negatif berarti target sudah terlampaui. WoW = minggu berjalan dipro-rata ke 7 hari dibanding minggu lalu. AR (attach rate) = total qty bolttech ÷ device. Device = CAT Device (handphone/iPhone, tablet/iPad) + dari Item Group Desc: smart watch dengan harga di atas Rp1 juta per unit, televisi, dan laptop/MacBook. Mix = porsi unit TecPro 12, 24 dan 36 bulan. Jalur target = target ÷ jumlah hari dalam bulan × hari. Sumber: sheet Dashboard file Excel harian.</p>
+      <div class='bv-footer-meta'><span>Data s/d <b data-draw='cutoff' data-source='info' data-field='cutoff' data-row='0'>—</b></span><span>Status estimasi: <b class='ok'>≥100% on track</b> · <b class='warn'>85–99% waspada</b> · <b class='bad'>&lt;85% kritis</b></span></div>
+    </footer>
+  </main>
+</div>
+</div>
+
+<script src='bv-helpers.js'></script>
+<script src='bv-app.js'></script>
+<script src="ux.js"></script>

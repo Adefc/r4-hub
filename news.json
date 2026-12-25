@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-25",
+  "posted": "2026-12-25T06:38:00+08:00",
+  "source": "update-apple-daily-7am",
+  "headline": "Gurman bilang Apple sedang menyiapkan AirPods dengan kamera sebagai flagship AI device untuk 2027",
+  "items": [
+    {
+      "icon": "airpods",
+      "title": "AirPods berkamera",
+      "summary": "Kameranya resolusi rendah, bukan buat foto, tapi buat Siri mengenali benda dan arah di sekitar kita.",
+      "detail": "Fiturnya disebut bakal masuk ke AirPods Pro generasi berikutnya akhir 2027.",
+      "label": "Laporan kuat",
+      "url": "https://www.macrumors.com/2026/12/23/airpods-with-cameras-could-be-flagship-ai-device/",
+      "published": "2026-12-23"
+    },
+    {
+      "icon": "iphone",
+      "title": "iPhone Duo 2 kamera baru",
+      "summary": "Leaker Fixed Focus Digital bilang prototipenya pakai camera plateau mirip iPhone 18 Pro dan engselnya diubah.",
+      "detail": "Rilis diperkirakan fall 2027.",
+      "label": "Rumor",
+      "url": "https://www.macrumors.com/2026/12/23/iphone-duo-2-rumored-to-get-new-camera-plateau/",
+      "published": "2026-12-23"
+    },
+    {
+      "icon": "iphone",
+      "title": "iPhone 20 Pro redesign dikurangi",
+      "summary": "Desain full glass dibatalkan, jadi tetap ada strip metal tipis, tapi bezel super tipis dengan kaca yang melengkung ke semua sisi.",
+      "detail": "Diperkirakan rilis September 2027.",
+      "label": "Laporan kuat",
+      "url": "https://www.macrumors.com/2026/12/23/why-apple-scaled-back-its-iphone-20-pro-redesign/",
+      "published": "2026-12-23"
+    },
+    {
+      "icon": "apple",
+      "title": "2 produk Apple Home 2027",
+      "summary": "HomeView versi lebih besar (layar 9 inci, bisa berputar 360 derajat) plus kamera keamanan AI yang tidak merekam video.",
+      "label": "Laporan kuat",
+      "url": "https://9to5mac.com/2026/12/23/apple-home-has-two-new-products-launching-next-year-heres-whats-coming/",
+      "published": "2026-12-23"
+    },
+    {
+      "icon": "ios",
+      "title": "iOS 27.4 diperkirakan rilis akhir Januari/awal Februari",
+      "summary": "Beta-nya sudah membawa Image Search di Safari, Siri Recap, dan wallpaper Dynamic untuk iPhone Duo.",
+      "label": "Resmi (beta)",
+      "url": "https://9to5mac.com/2026/12/23/ios-27-4-release-date-heres-when-to-expect-new-iphone-features/",
+      "published": "2026-12-23"
+    },
+    {
+      "icon": "iphone",
+      "title": "Jangan pasang screen protector di layar dalam iPhone Duo",
+      "summary": "Apple resmi bilang itu bisa merusak layar lipat.",
+      "detail": "Info penting buat tim toko saat jual aksesoris dan edukasi customer Duo.",
+      "label": "Resmi",
+      "url": "https://www.macrumors.com/2026/12/23/screen-protectors-damage-iphone-duo-inner-display/",
+      "published": "2026-12-23"
+    }
+  ]
+}

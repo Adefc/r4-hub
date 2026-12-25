@@ -1,0 +1,140 @@
+/* Base tokens for the dashboard pages (dark theme). */
+:root{color-scheme:dark;
+  --font-anthropic-sans:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-anthropic-serif:"Instrument Serif",Georgia,serif;
+  --color-bg:#0d1117;--color-bg-subtle:#121722;--color-panel:#161a24;--color-fg:#f4f0ee;--color-fg-muted:#adb5c2;
+  --color-border:rgba(255,255,255,.12);--color-border-line:rgba(255,255,255,.12);
+  --color-ok:#5fe0b8;--color-warn:#f2c26b;--color-bad:#ff8a80;
+  --cds-gap-sm:6px;--cds-gap-md:12px;--cds-gap-lg:18px;--cds-gap-xl:28px;--cds-pad-md:12px;--cds-pad-lg:18px;
+  --cds-radius:12px;--cds-border:rgba(255,255,255,.12);--cds-font-weight-medium:600;
+  --cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:18px;
+  --cds-text-secondary:#adb5c2;--cds-chart-grid:rgba(255,255,255,.08);--cds-chart-axis:rgba(255,255,255,.35);
+  --cds-chart-reference:rgba(255,255,255,.55);--cds-surface-popover:#1d2230;--cds-shadow-popover:0 10px 30px rgba(0,0,0,.45);
+  --cds-ease-out:cubic-bezier(.2,.8,.2,1)}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:14px}
+#dash-root{--dash-gutter:16px;padding:var(--dash-gutter);min-height:100vh;box-sizing:border-box}
+#dash-loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;text-align:center;
+  background:radial-gradient(60% 40% at 50% 42%,rgba(255,140,66,.14),transparent 70%),var(--color-bg);color:var(--color-fg-muted);
+  font:600 16px/1.4 var(--font-anthropic-sans);transition:opacity .4s ease;--p:0}
+#dash-loading .dl-logo{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;font:800 26px/1 var(--font-anthropic-sans);color:#fff;
+  background:linear-gradient(135deg,#ff8c42,#ffa264);box-shadow:0 14px 36px rgba(255,140,66,.4);margin-bottom:6px;animation:dlBreath 2s ease-in-out infinite}
+#dash-loading .dl-name{font:800 22px/1.25 var(--font-anthropic-sans);color:var(--color-fg);max-width:22ch}
+#dash-loading .dl-bar{position:relative;width:min(320px,70vw);height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+#dash-loading .dl-bar::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--p)*100%);border-radius:inherit;background:linear-gradient(90deg,#ff8c42,#ffb27a);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+#dash-loading .dl-bar i{position:absolute;top:0;bottom:0;width:35%;border-radius:inherit;background:linear-gradient(90deg,rgba(255,200,160,0),rgba(255,200,160,.85),rgba(255,200,160,0));animation:dlSweep 1.1s cubic-bezier(.65,0,.35,1) infinite}
+#dash-loading .dl-st{font-size:15px;font-weight:600;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+@keyframes dlSweep{from{left:-35%}to{left:100%}}
+@keyframes dlBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes dlPulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  #dash-loading .dl-logo{animation:none!important}
+  #dash-loading .dl-bar i{left:0;width:100%;animation:dlPulse 1.2s ease-in-out infinite!important;animation-duration:1.2s!important}}
+#dash-loading.is-done{opacity:0;pointer-events:none}
+.dash-back{position:fixed;left:12px;bottom:12px;z-index:50;background:rgba(22,26,36,.88);color:#f4f0ee;border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;padding:8px 14px;font:600 13px var(--font-anthropic-sans);text-decoration:none;backdrop-filter:blur(8px)}
+.dash-back:hover{background:rgba(40,46,62,.95)}
+.dash-select{appearance:auto;font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);max-width:100%}
+.dash-skeleton{position:relative}
+@media print{.dash-back{display:none}}
+.dash-warn{margin:12px 16px 0;padding:10px 14px;border-radius:10px;background:rgba(255,151,140,.14);border:1px solid rgba(255,151,140,.5);color:#ffd3ce;font:14px/1.4 system-ui,sans-serif}
+
+/* Bottom section bar (replaces the side menu) */
+.dl-on body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.dl-on .dash-back:not(.dash-bnav-back){display:none}
+.dash-bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(13,17,23,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.dash-bnav-track{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center;max-width:1400px;margin:0 auto}
+.dash-bnav-track::-webkit-scrollbar{display:none}
+.dash-bnav-i,.dash-bnav-back{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#e6e9ef;font:600 13.5px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.dash-bnav-i svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dash-bnav-i i{font-style:normal}
+.dash-bnav-i.on{background:linear-gradient(135deg,#ff8c42,#ffa264);color:#1b120c;border-color:transparent;box-shadow:0 6px 18px rgba(255,140,66,.35)}
+.dash-bnav-back{position:sticky;left:0;z-index:1;background:#1b2130;color:#adb5c2;margin-right:2px;box-shadow:6px 0 10px rgba(13,17,23,.9)}
+.dash-bnav-back.dash-back{bottom:auto}
+@media print{.dash-bnav{display:none!important}.dl-on body{padding-bottom:0}}
+
+/* Pages: one column, side menu becomes a header with the logo */
+.dl-ra .ra-shell,.dl-fx .fx-shell,.dl-bv .bv-shell{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+.dl-ra .ra-side,.dl-fx .fx-side,.dl-bv .bv-side{position:relative!important;top:auto!important;width:auto!important;min-height:0!important;max-height:none!important;height:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 16px!important;margin-bottom:var(--cds-gap-lg,16px);overflow:visible!important}
+.dl-ra .ra-nav,.dl-fx .fx-nav,.dl-bv .bv-nav{display:none!important}
+.dl-gx .gx{grid-template-columns:minmax(0,1fr)!important}
+.dl-gx .gx>*{grid-column:1!important}
+.dl-gx .gx>.sb{grid-row:auto!important;position:relative!important;top:auto!important;max-height:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 16px!important;padding:12px 16px!important}
+.dl-gx .gx>.sb .sb-i,.dl-gx .gx>.sb .sb-line{display:none!important}
+.dl-gx .gx>.sb .sb-logo{width:180px;flex:none}
+.dl-fx .fx-brand,.dl-bv .bv-brand{display:flex!important}
+.dl-fx .fx-sidefoot,.dl-bv .bv-sidefoot{display:block!important}
+.dl-gx .gx>.sb .sb-logo{display:flex!important}
+.dl-gx .gx>.sb .sb-title,.dl-gx .gx>.sb .sb-sub{display:block!important;margin-top:0;text-align:left}
+.dl-gx .gx>.sb{position:relative!important}
+.dl-fx .fx-brand,.dl-bv .bv-brand{flex-direction:row!important;align-items:center;gap:14px;text-align:left;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}
+.dl-fx .fx-logoimg,.dl-bv .bv-logoimg{width:170px!important;max-width:45vw;flex:none;margin:0!important}
+.dl-fx .fx-logoimg img,.dl-bv .bv-logoimg svg,.dl-bv .bv-logoimg img{width:100%!important;height:auto!important}
+.dl-bv .bv-brand-bali{width:auto!important;max-width:100%}
+.dl-bv .bv-brand-bali>svg.bv-bali{width:120px!important;height:120px!important;flex:none}
+.dl-fx .fx-sidefoot:empty,.dl-bv .bv-sidefoot:empty{display:none!important}
+
+/* Frozen table columns: keep them opaque so scrolled cells never show through */
+.ra #leaderboard tbody td:nth-child(-n+3),.ra #stores tbody td:nth-child(-n+2){background:#141720!important}
+.ra #leaderboard tbody tr.r4 td:nth-child(-n+3),.ra #stores tbody tr.r4 td:nth-child(-n+2){background:linear-gradient(rgba(140,199,255,.2),rgba(140,199,255,.2)),#141720!important}
+.ra #leaderboard tbody tr:hover td:nth-child(-n+3),.ra #stores tbody tr:hover td:nth-child(-n+2){background:linear-gradient(rgba(255,255,255,.035),rgba(255,255,255,.035)),#141720!important}
+.ra #leaderboard tbody tr.r4:hover td:nth-child(-n+3),.ra #stores tbody tr.r4:hover td:nth-child(-n+2){background:linear-gradient(rgba(140,199,255,.24),rgba(140,199,255,.24)),#141720!important}
+.ra #leaderboard thead th,.ra #stores thead th{z-index:3!important}
+.ra #leaderboard thead th:nth-child(-n+3),.ra #stores thead th:nth-child(-n+2){z-index:4!important;background:#1b1e2a!important}
+.ra #leaderboard tbody td:nth-child(-n+3),.ra #stores tbody td:nth-child(-n+2){z-index:2!important}
+
+/* ===== Header beku di atas (Racing Apple, Financing, Google Review) ===== */
+.dash-hdr-ph{display:none;flex:0 0 auto;max-width:100%}
+.dash-hdr.dash-hdr-fix{position:fixed!important;top:6px!important;z-index:45!important;margin:0!important;transform:none!important;opacity:1!important;animation:none!important;
+  background-color:#141824!important;box-shadow:0 12px 28px rgba(0,0,0,.5)!important;max-height:calc(100vh - 80px);overflow:auto;scrollbar-width:none}
+.dash-hdr.dash-hdr-fix::-webkit-scrollbar{display:none}
+.dash-hdr.dash-hdr-fix::before,.dash-hdr.dash-hdr-fix::after{pointer-events:none}
+.ra-top.dash-hdr-fix{background-color:#161925!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gx > header#head.dash-hdr-fix #takeaway{display:none!important}
+html.dl-hdr [id]{scroll-margin-top:calc(var(--dash-hhf,0px) + 14px)!important}
+html.dl-hdr table.dash-vs thead th{top:var(--dash-hh,0px)!important}
+html.dl-hdr table.dash-vs thead tr.g + tr th{top:calc(var(--dash-hh,0px) + 31px)!important}
+/* ringkas di HP: satu baris kontrol yang bisa digeser */
+.dash-hdr-cmp{padding:8px 10px!important;min-height:0!important;gap:6px!important;border-radius:14px!important}
+.ra-top.dash-hdr-cmp .ra-crumb{display:none!important}
+.ra-top.dash-hdr-cmp .ra-topr{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;width:100%;gap:6px!important}
+.ra-top.dash-hdr-cmp .ra-topr>*{flex:0 0 auto!important;width:auto!important}
+.fx-top.dash-hdr-cmp p{display:none!important}
+.fx-top.dash-hdr-cmp h1{font-size:13px!important;line-height:1.2!important;margin:0!important}
+.fx-top.dash-hdr-cmp .fx-pills{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important}
+.fx-top.dash-hdr-cmp .fx-pills>*{flex:0 0 auto!important;width:auto!important}
+.gx > header#head.dash-hdr-cmp p.sub{display:none!important}
+.gx > header#head.dash-hdr-cmp h1{font-size:13px!important;line-height:1.2!important;margin:0!important}
+.gx > header#head.dash-hdr-cmp .top{gap:6px!important;flex-direction:column;align-items:stretch}
+.gx > header#head.dash-hdr-cmp .ctl{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important;width:100%}
+.gx > header#head.dash-hdr-cmp .ctl>*{flex:0 0 auto!important;width:auto!important}
+.gx > header#head.dash-hdr-cmp .ctl label{display:none!important}
+.ra-topr::-webkit-scrollbar,.fx-pills::-webkit-scrollbar,.gx .ctl::-webkit-scrollbar{display:none}
+@media print{.dash-hdr-ph{display:none!important}.dash-hdr.dash-hdr-fix{position:static!important;box-shadow:none!important}}
+
+/* tanpa kotak biru saat ketuk di HP; garis fokus hanya untuk keyboard */
+html{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+
+/* ===== Header merek ringkas (22 Des 2026) =====
+   Pola sama untuk semua dashboard: 1 kartu tipis, logo kecil (tinggi 44px) di kiri,
+   judul + keterangan bertumpuk di kanan, tidak ada ruang kosong besar. */
+html.dl-bv .bv-side,html.dl-fx .fx-side{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 14px!important;padding:10px 12px!important}
+html.dl-gx .gx>.sb{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px!important;padding:10px 12px!important}
+/* logo + judul + sub: logo memakan 2 baris, teks di kolom kanan */
+html.dl-bv .bv-brand,html.dl-fx .fx-brand{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;flex:1 1 220px;min-width:0;margin:0!important;padding:0!important;border:0!important;text-align:left!important}
+html.dl-bv .bv-brand .bv-logoimg,html.dl-fx .fx-brand .fx-logoimg,html.dl-gx .gx>.sb .sb-logo{grid-row:1 / 3;width:auto!important;max-width:none!important;height:44px;margin:0!important;padding:0!important;border-radius:10px;overflow:hidden;line-height:0;display:block!important}
+html.dl-bv .bv-brand .bv-logoimg svg,html.dl-bv .bv-brand .bv-logoimg img,html.dl-fx .fx-brand .fx-logoimg img,html.dl-gx .gx>.sb .sb-logo img{height:44px!important;width:auto!important;max-width:none!important;display:block}
+html.dl-bv .bv-brand>b,html.dl-fx .fx-brand>b,html.dl-gx .gx>.sb .sb-title{grid-column:2;align-self:end;display:block!important;margin:0!important;font-size:12.5px!important;line-height:1.2!important;letter-spacing:.1em!important;text-align:left!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dl-bv .bv-brand>span,html.dl-fx .fx-brand>span,html.dl-gx .gx>.sb .sb-sub{grid-column:2;align-self:start;display:block!important;margin:0!important;font-size:11.5px!important;line-height:1.35!important;opacity:.75;text-align:left!important}
+/* bolttech: ubin logo Bali kecil + daftar territory sebaris */
+html.dl-bv .bv-brand.bv-brand-bali{display:block!important;position:relative;flex:0 0 auto;width:104px!important;height:44px!important;border-radius:10px!important;overflow:hidden}
+html.dl-bv .bv-brand-bali>svg.bv-bali{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+html.dl-bv .bv-brand-bali .bv-brand-in{position:relative;height:100%;padding:0!important;display:flex;align-items:center;justify-content:center}
+html.dl-bv .bv-brand-bali .bv-brand-in img{width:80px!important;height:auto!important}
+html.dl-bv .bv-brand-bali .bv-brand-in span{display:none!important}
+html.dl-bv .bv-sidefoot{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:baseline;flex:1 1 180px;min-width:0;gap:2px 0;margin:0!important;padding:0!important;border:0!important;font-size:11.5px;line-height:1.35}
+html.dl-bv .bv-sidefoot b{flex-basis:100%;margin:0 0 1px!important;font-size:12.5px;letter-spacing:.1em}
+html.dl-bv .bv-sidefoot span{display:inline!important}
+html.dl-bv .bv-sidefoot span:before{content:none!important}
+html.dl-bv .bv-sidefoot span+span:before{content:'·'!important;display:inline!important;width:auto!important;height:auto!important;background:none!important;margin:0 6px;opacity:.55}
