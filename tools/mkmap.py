@@ -44,6 +44,5 @@ dot = lambda lon, lat: '<circle cx="%d" cy="%d" r="4"/>' % tuple(map(round, P(lo
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" aria-hidden="true">' % (w, h) +
   '<path class="c" d="%s"/>' % ctx +
   '<path class="k" d="%s"/>' % path(kal) + '<path class="j" d="%s"/>' % path(jat, 0.8, 4) + '<path class="b" d="%s"/>' % path(bal, 0.5, 2) +
-  '<g class="d">' + dot(114.59, -3.32) + dot(112.75, -7.25) + dot(115.22, -8.65) + '</g>' +
-  '<g class="l">' + lab(113.7, 2.9, 'KALIMANTAN') + lab(112.3, -8.95, 'JAWA TIMUR') + lab(115.9, -9.05, 'BALI', 'start') + '</g></svg>')
+  '<g class="d">' + dot(114.59, -3.32) + dot(112.75, -7.25) + dot(115.22, -8.65) + '</g></svg>')  # tanpa label (Adee, 25 Des)
 print(svg)
