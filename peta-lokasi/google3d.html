@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script src="../dash/lock.js?v=9"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Peta store Bali · Google 3D</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--or:#ff7a1a}
+html,body{margin:0;height:100%;background:#04070b;color:#e8edf2;font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+#v{position:fixed;inset:0}
+.cesium-viewer-bottom{bottom:64px!important}
+.ch{position:fixed;top:max(14px,env(safe-area-inset-top));color:#fff;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
+.ch.l{left:16px}.ch.r{right:16px;text-align:right}
+.ch b{display:block;font:800 15px/1.2 Inter,sans-serif}.ch.l b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-right:6px;vertical-align:2px}
+.ch span{font:600 10px/1.4 Inter,sans-serif;color:#d6dbe0;letter-spacing:.4px}
+#cSub{position:fixed;left:6%;right:6%;top:61%;text-align:center;color:#fff;font:800 clamp(22px,6.2vw,34px)/1.18 Inter,sans-serif;white-space:pre-line;-webkit-text-stroke:1.2px #000;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 12px #000;opacity:0;transition:opacity .4s;z-index:3;pointer-events:none}
+#cSub.on{opacity:1}
+#cToast{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 46px);width:min(330px,84vw);transform:translate(-50%,-160%);transition:transform .5s cubic-bezier(.2,.9,.3,1.2);background:rgba(16,18,22,.9);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;z-index:3}
+#cToast.on{transform:translate(-50%,0)}
+#cToast i{width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;font:800 16px/34px Inter,sans-serif;text-align:center;font-style:normal}
+#cToast b{font-size:13px;color:#fff}#cToast p{margin:0;font:600 13px/1.3 Inter,sans-serif}
+#cList{position:fixed;left:16px;top:24%;display:grid;gap:7px;font:800 12px/1.2 Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
+#cList div{opacity:0;transition:.35s}#cList div.on{opacity:1}
+#cList em{font-style:normal;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;margin-right:7px;font-size:9px;background:#e0353b}#cList em.ok{background:#22c55e}
+.bar{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;z-index:4;padding:0 10px}
+button,.btn{font:600 14px Inter,sans-serif;color:#e8edf2;background:rgba(16,18,22,.82);border:1px solid #ffffff40;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button[aria-pressed=true]{background:var(--or);color:#120800;border-color:var(--or)}
+#msg{position:fixed;inset:0;display:none;place-items:center;padding:24px;z-index:9;background:#04070b;text-align:center}
+#msg div{max-width:340px}#msg p{color:#c9d1d9}
+</style>
+</head>
+<body>
+<div id="v"></div>
+<div class="ch l"><b>BALI</b><span id="cClock">--.--.-- WITA</span></div>
+<div class="ch r"><b id="cAlt">-</b><span>KETINGGIAN</span></div>
+<div id="cToast"><i id="cTi">R</i><div><b id="cTw"></b><p id="cTm"></p></div></div>
+<div id="cList"></div><div id="cSub"></div>
+<div class="bar"><a class="btn" href="./">← Peta biasa</a><button id="bIbox" aria-pressed="true">iBox</button><button id="bEra" aria-pressed="false">Erafone</button><button id="bPlay">▶ Putar tur</button></div>
+<div id="msg"><div><h2 id="mT">Google 3D belum aktif</h2><p id="mP">API key Google belum diisi. Isi key di file peta-lokasi/google-key.js (baris 2), lalu buka halaman ini lagi.</p><a class="btn" href="./">← Kembali ke peta biasa</a></div></div>
+<script src="google-key.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+<script>
+const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('id-ID');
+function fail(t,p){$('mT').textContent=t;$('mP').textContent=p;$('msg').style.display='grid'}
+const KEY=(window.GOOGLE_3D_KEY||'').trim();
+if(!KEY)fail('Google 3D belum aktif','API key Google belum diisi. Isi key di file peta-lokasi/google-key.js (baris 2), lalu buka halaman ini lagi.');
+else if(!window.Cesium)fail('Google 3D tidak termuat','Pustaka peta 3D gagal dimuat. Cek koneksi lalu coba lagi.');
+else fetch('data/peta.json',{cache:'no-cache'}).then(r=>r.json()).then(start).catch(()=>fail('Data peta tidak terbuka','Masuk dulu ke dashboard, lalu buka halaman ini lagi.'));
+
+async function start(D){
+  const C=Cesium,v=new C.Viewer('v',{baseLayer:false,globe:false,skyAtmosphere:new C.SkyAtmosphere(),geocoder:false,baseLayerPicker:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,animation:false,timeline:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,requestRenderMode:false});
+  v.scene.skyAtmosphere.show=true;v.scene.backgroundColor=C.Color.fromCssColorString('#04070b');
+  try{v.scene.primitives.add(await C.createGooglePhotorealistic3DTileset({key:KEY,onlyUsingWithGoogleGeocoder:true},{showCreditsOnScreen:true}))}
+  catch(e){fail('Google menolak key','Cek di Google Cloud: Map Tiles API aktif, billing aktif, dan key boleh dipakai dari adefc.github.io.');return}
+  const short=n=>n.replace(/\s*\(.*?\)/g,'').replace(/^(Megastore Erafone|Megastore|Erafone|iBox)\s+/i,'').trim();
+  const badge=(t,bg,fg)=>{const c=document.createElement('canvas'),x=c.getContext('2d');x.font='800 26px Inter,sans-serif';const w=x.measureText(t).width+28;c.width=w;c.height=52;
+    x.fillStyle=bg;x.beginPath();x.roundRect(0,0,w,40,12);x.fill();x.beginPath();x.moveTo(w/2-9,40);x.lineTo(w/2+9,40);x.lineTo(w/2,52);x.fill();
+    x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,21);return c.toDataURL()};
+  const IMG={ibox:badge('iBox','#ffffff','#0b0b0b'),erafone:badge('erafone','#7dd3fc','#05202d')};
+  const G=C.HeightReference.CLAMP_TO_GROUND;
+  for(const p of D.points.filter(p=>p.kind==='ibox'||p.kind==='erafone'))v.entities.add({position:C.Cartesian3.fromDegrees(p.lng,p.lat),
+    billboard:{image:IMG[p.kind],heightReference:G,verticalOrigin:C.VerticalOrigin.BOTTOM,scale:.5,pixelOffset:new C.Cartesian2(0,-6),disableDepthTestDistance:Infinity,scaleByDistance:new C.NearFarScalar(800,1.2,60000,.6)},
+    label:{text:short(p.name),heightReference:G,font:'600 13px Inter,sans-serif',fillColor:C.Color.WHITE,outlineColor:C.Color.BLACK,outlineWidth:3,style:C.LabelStyle.FILL_AND_OUTLINE,verticalOrigin:C.VerticalOrigin.TOP,pixelOffset:new C.Cartesian2(0,2),disableDepthTestDistance:Infinity,distanceDisplayCondition:new C.DistanceDisplayCondition(0,12000)}});
+  const found=v.entities.add({show:false,position:C.Cartesian3.fromDegrees(0,0),label:{text:'LOKASI DITEMUKAN',heightReference:G,font:'800 14px Inter,sans-serif',fillColor:C.Color.fromCssColorString('#062b14'),showBackground:true,backgroundColor:C.Color.fromCssColorString('#22c55e'),verticalOrigin:C.VerticalOrigin.BOTTOM,pixelOffset:new C.Cartesian2(0,-30),disableDepthTestDistance:Infinity}});
+
+  let brand=new URLSearchParams(location.search).get('b')==='erafone'?'erafone':'ibox',run=null,orbit=null;
+  const km=(a,b,c,d)=>{const r=Math.PI/180;return 6371*Math.hypot((d-b)*r*Math.cos((a+c)/2*r),(c-a)*r)};
+  const COMPS=D.points.filter(p=>p.kind==='competitor'||p.kind==='apple').map(p=>({n:p.name,lat:p.lat,lng:p.lng})).concat((D.tcomp||[]).map(c=>({n:c.n,lat:c.lat,lng:c.lng})));
+  const sub=t=>{const e=$('cSub');e.classList.remove('on');setTimeout(()=>{e.textContent=t;e.classList.add('on')},250)};
+  const toast=(i,w,m)=>{const e=$('cToast');e.classList.remove('on');setTimeout(()=>{$('cTi').textContent=i;$('cTw').textContent=w;$('cTm').textContent=m;e.classList.add('on')},350)};
+  const list=rows=>{const e=$('cList');e.innerHTML=rows.map(([ok,t])=>`<div><em class="${ok?'ok':''}">${ok?'✓':'✕'}</em></div>`).join('');[...e.children].forEach((d,i)=>{d.append(rows[i][1]);setTimeout(()=>d.classList.add('on'),500+i*450)})};
+  const OV={lng:115.19,lat:-8.42,h:0,range:150000,pitch:-50};
+  function scenes(){const B=brand==='ibox'?'iBox':'Erafone',own=D.points.filter(p=>p.kind===brand).sort((a,b)=>(b.sales||0)-(a.sales||0)||(b.reviews||0)-(a.reviews||0)),S=[];
+    const tot=own.reduce((a,p)=>a+(p.sales||0),0);
+    S.push({to:OV,sub:`Bali.\nCari lokasi ${B} berikutnya.`,toast:['R','Region 4',tot?`${own.length} store ${B}, sales 17–19 Des Rp${fmt(tot)} jt`:`${own.length} store ${B} di peta`]});
+    own.slice(0,8).forEach((p,i)=>{const near=COMPS.map(c=>({...c,d:km(p.lat,p.lng,c.lat,c.lng)})).sort((a,b)=>a.d-b.d),n2=near.filter(c=>c.d<=2).length,nm=short(p.name);
+      S.push({to:{lng:p.lng,lat:p.lat,h:i*55,range:380,pitch:-28},sub:i?`${nm}.\n${p.sales?`Rp${fmt(p.sales)} jt dalam 3 hari.`:`${p.rating||'-'}★ dari ${fmt(p.reviews||0)} ulasan.`}`:`${nm}.\nCek tiap store.`,
+        list:[[!!p.sales,p.sales?`Sales #${i+1} · Rp${fmt(p.sales)} jt`:'Sales belum ada'],[(p.rating||0)>=4.5,`Rating ${p.rating||'-'}★`],[(p.reviews||0)>=200,`${fmt(p.reviews||0)} ulasan Google`],[n2<=2,`${n2} kompetitor ≤ 2 km`]],
+        toast:near[0]?['K','Kompetitor terdekat',`${near[0].n}, ${near[0].d.toFixed(1).replace('.',',')} km`]:null})});
+    const t=D.cands.slice().sort((a,b)=>b[brand].score-a[brand].score)[0];
+    S.push({to:{lng:t.lng,lat:t.lat,h:-20,range:900,pitch:-32},found:t,sub:`${t.name.split(',')[0]}.\nPaling layak, skor ${t[brand].score}.`,toast:['A','Analis R4',`${fmt(t.phone)} ulasan toko HP sekitar, ${B} terdekat ${t[brand].dist} km`]});
+    S.push({to:OV,sub:'Selesai.'});return S}
+  const ctr=to=>C.Cartesian3.fromDegrees(to.lng,to.lat,40);// shortcut: tinggi tanah dianggap 40 m di atas elipsoid, cukup untuk membidik kamera
+  const hpr=to=>new C.HeadingPitchRange(C.Math.toRadians(to.h),C.Math.toRadians(to.pitch),to.range);
+  function go(to,done){v.camera.lookAtTransform(C.Matrix4.IDENTITY);orbit=null;
+    v.camera.flyToBoundingSphere(new C.BoundingSphere(ctr(to),20),{offset:hpr(to),duration:to.range>50000?3:4,complete:()=>{orbit={to,h:to.h};done&&done()}})}
+  v.clock.onTick.addEventListener(()=>{if(orbit){orbit.h+=0.06;v.camera.lookAt(ctr(orbit.to),hpr({...orbit.to,h:orbit.h}))}// putar pelan
+    $('cAlt').textContent=(h=>h>=1000?(h/1000).toFixed(1).replace('.',',')+' km':Math.round(h)+' m')(v.camera.positionCartographic.height);
+    $('cClock').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())+' WITA'});
+  function stop(){if(run){clearTimeout(run.t);run=null}$('bPlay').textContent='▶ Putar tur';found.show=false;$('cList').innerHTML='';['cSub','cToast'].forEach(i=>$(i).classList.remove('on'))}
+  function play(){if(run){stop();return}const S=scenes();run={i:0,t:null};$('bPlay').textContent='■ Stop';
+    const next=()=>{if(!run)return;const sc=S[run.i++];if(!sc){stop();return}found.show=false;$('cList').innerHTML='';
+      go(sc.to,()=>{if(!run)return;sub(sc.sub);if(sc.toast)toast(...sc.toast);if(sc.list)list(sc.list);if(sc.found){found.position=C.Cartesian3.fromDegrees(sc.found.lng,sc.found.lat);found.show=true}
+        run.t=setTimeout(next,sc.found?5500:4000)})};
+    next()}
+  const setB=b=>{brand=b;$('bIbox').setAttribute('aria-pressed',b==='ibox');$('bEra').setAttribute('aria-pressed',b==='erafone');stop()};
+  $('bIbox').onclick=()=>setB('ibox');$('bEra').onclick=()=>setB('erafone');$('bPlay').onclick=play;setB(brand);
+  v.screenSpaceEventHandler.setInputAction(()=>{orbit=null;v.camera.lookAtTransform(C.Matrix4.IDENTITY)},C.ScreenSpaceEventType.LEFT_DOWN);
+  go(OV);
+}
+</script>
+</body>
+</html>
