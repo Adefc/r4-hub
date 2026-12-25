@@ -59,7 +59,7 @@
     ctx.save(); ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = 14; ctx.strokeStyle = 'rgba(255,122,26,.55)'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
     ctx.strokeStyle = 'rgba(210,220,230,.65)'; ctx.lineWidth = 0.8; ctx.stroke();
     const p = cam.pitch * Math.PI / 180;
-    for (const it of items) if (it.ring && show[it.k] !== false) { const c = proj(cam, W, H, it.lng, it.lat), r = Math.max(9, 2 * cam.scale); ctx.beginPath(); ctx.ellipse(c.x, c.y, r, r * Math.cos(p), 0, 0, 7); ctx.strokeStyle = 'rgba(255,122,26,.8)'; ctx.lineWidth = 1.2; ctx.stroke(); }
+    for (const it of items) if (it.ring && show[it.k] !== false) { const c = proj(cam, W, H, it.lng, it.lat), r = Math.min(70, Math.max(9, 2 * cam.scale)); ctx.beginPath(); ctx.ellipse(c.x, c.y, r, r * Math.cos(p), 0, 0, 7); ctx.strokeStyle = 'rgba(255,122,26,.8)'; ctx.lineWidth = 1.2; ctx.stroke(); }
     const vis = items.filter(it => show[it.k] !== false).map(it => ({ it, c: proj(cam, W, H, it.lng, it.lat) }))
       .filter(o => o.c.x > -80 && o.c.x < W + 80 && o.c.y > -40 && o.c.y < H + 400).sort((a, b) => b.c.d - a.c.d);
     const hits = [], pins = [];
