@@ -85,26 +85,38 @@
     });
   };
 
-  var CSS = '#r4lk{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;' +
-    'background:#0d1117;color:#e6edf3;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
-    '#r4lk form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}' +
-    '#r4lk .t{font-size:22px;font-weight:700}#r4lk .s{color:#8b949e;font-size:14px;margin:-6px 0 6px}' +
-    '#r4lk label{font-size:14px;color:#8b949e;display:flex;flex-direction:column;gap:6px}' +
-    '#r4lk input[type=text],#r4lk input[type=password]{font:inherit;color:inherit;background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;min-height:48px;box-sizing:border-box}' +
-    '#r4lk input:focus{outline:2px solid #f97316;outline-offset:1px}' +
-    '#r4lk .r{flex-direction:row;align-items:center;gap:10px;color:#e6edf3;min-height:44px}#r4lk .r input{width:20px;height:20px;accent-color:#f97316}' +
-    '#r4lk button{font:inherit;font-weight:700;color:#fff;background:#f97316;border:0;border-radius:12px;min-height:50px;cursor:pointer}' +
-    '#r4lk button[disabled]{opacity:.6}#r4lk .e{color:#ff7b72;font-size:14px;min-height:20px}';
+  var CSS = '#r4lk{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px 20px;overflow:auto;' +
+    'color:#e6edf3;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0a0d14}' +
+    // latar: cahaya oranye & biru lembut + grid tipis yang memudar ke tepi (CSS saja, tanpa gambar)
+    '#r4lk:before,#r4lk:after{content:"";position:fixed;inset:0;pointer-events:none}' +
+    '#r4lk:before{background:radial-gradient(60vmax 60vmax at 0% 0%,rgba(249,115,22,.38),transparent 60%),' +
+    'radial-gradient(55vmax 55vmax at 100% 100%,rgba(56,99,235,.32),transparent 60%),radial-gradient(40vmax 40vmax at 90% 10%,rgba(168,85,247,.16),transparent 60%)}' +
+    '#r4lk:after{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);' +
+    'background-size:32px 32px;-webkit-mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 75%);mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 75%)}' +
+    '#r4lk form{position:relative;z-index:1;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;padding:28px 22px 24px;border-radius:24px;' +
+    'background:rgba(22,27,34,.62);border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);' +
+    '-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}' +
+    '#r4lk .lg{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;' +
+    'background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 10px 30px rgba(249,115,22,.45);margin-bottom:4px}' +
+    '#r4lk .t{font-size:24px;font-weight:700}#r4lk .s{color:#a3adb8;font-size:14px;margin:-8px 0 6px}' +
+    '#r4lk label{font-size:14px;color:#a3adb8;display:flex;flex-direction:column;gap:6px}' +
+    '#r4lk input{font:inherit;color:inherit;background:rgba(13,17,23,.72);border:1px solid #30363d;border-radius:14px;padding:14px;min-height:50px;box-sizing:border-box}' +
+    '#r4lk input:focus{outline:2px solid #f97316;outline-offset:1px;border-color:transparent}' +
+    '#r4lk button{font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#fb923c,#ea580c);border:0;border-radius:14px;min-height:52px;cursor:pointer;' +
+    'box-shadow:0 10px 24px rgba(234,88,12,.35);margin-top:4px}' +
+    '#r4lk button:active{transform:scale(.98)}#r4lk button[disabled]{opacity:.6}#r4lk .e{color:#ff7b72;font-size:14px;min-height:20px;margin:-4px 0}' +
+    '#r4lk .f{color:#6e7681;font-size:12px;text-align:center}' +
+    '@media (prefers-reduced-transparency:reduce){#r4lk form{background:#161b22;-webkit-backdrop-filter:none;backdrop-filter:none}}';
 
   function gate(msg) {
     var show = function () {
       if (document.getElementById('r4lk')) return;
       var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
       var el = document.createElement('div'); el.id = 'r4lk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'r4lkT');
-      el.innerHTML = '<form autocomplete="on"><div class="t" id="r4lkT">Sales Review R4</div><div class="s">Masuk untuk membuka dashboard</div>' +
+      el.innerHTML = '<form autocomplete="on"><div class="lg" aria-hidden="true">R4</div><div class="t" id="r4lkT">Sales Review R4</div><div class="s">Masuk untuk membuka dashboard</div>' +
         '<label>Username<input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>' +
         '<label>Password<input type="password" name="password" autocomplete="current-password" required></label>' +
-        '<div class="e" role="alert" aria-live="polite"></div><button type="submit">Masuk</button></form>';
+        '<div class="e" role="alert" aria-live="polite"></div><button type="submit">Masuk</button><div class="f">Data terkunci · Region 4</div></form>';
       document.body.appendChild(el);
       var f = el.querySelector('form'), err = el.querySelector('.e'), btn = el.querySelector('button');
       if (msg) err.textContent = msg;
