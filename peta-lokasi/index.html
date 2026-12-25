@@ -72,6 +72,36 @@ main{padding-bottom:80px}
 #info button{position:absolute;top:2px;right:2px;min-height:36px;padding:0 10px;background:none;border:0;font-size:18px}
 .bar{align-items:center}.bar .lbl{color:var(--dim);font-size:13px;width:100%;margin-bottom:-2px}
 .chip{background:none;border-style:dashed;font-weight:400}.chip[aria-pressed=true]::before{content:"✓ ";color:var(--or)}
+/* Mode sinema: layar penuh vertikal ala video tur kota malam */
+#wrap.cine{position:fixed;inset:0;height:100vh;height:100dvh;max-height:none;min-height:0;z-index:20}
+#wrap.cine .hud,#wrap.cine .corner,#wrap.cine #info{display:none!important}
+#cine{position:absolute;inset:0;display:none;z-index:5;overflow:hidden;font-family:Inter,sans-serif;touch-action:none}
+#wrap.cine #cine{display:block}
+#cine .vig{position:absolute;inset:0;background:linear-gradient(#000a,transparent 18%,transparent 72%,#000b);pointer-events:none}
+.ch{position:absolute;top:max(14px,env(safe-area-inset-top));color:#fff;text-shadow:0 1px 3px #000}
+.ch.l{left:16px}.ch.r{right:16px;text-align:right}
+.ch b{display:block;font:800 15px/1.2 Inter,sans-serif;letter-spacing:.3px}.ch.l b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-right:6px;vertical-align:2px}
+.ch span{font:600 10px/1.4 Inter,sans-serif;color:#d6dbe0;letter-spacing:.4px}
+#cSub{position:absolute;left:6%;right:6%;top:61%;text-align:center;color:#fff;font:800 clamp(22px,6.2vw,34px)/1.18 Inter,sans-serif;white-space:pre-line;-webkit-text-stroke:1.2px #000;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 12px #000;opacity:0;transition:opacity .4s}
+#cSub.on{opacity:1}
+#cToast{position:absolute;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 46px);width:min(330px,84vw);transform:translate(-50%,-140%);transition:transform .5s cubic-bezier(.2,.9,.3,1.2);background:rgba(16,18,22,.9);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;box-shadow:0 6px 20px #000a}
+#cToast.on{transform:translate(-50%,0)}
+#cToast i{width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;font:800 16px/34px Inter,sans-serif;text-align:center;font-style:normal}
+#cToast b{font-size:13px;color:#fff;display:flex;justify-content:space-between;gap:8px}#cToast b small{font-weight:400;color:#9aa3ad;font-size:10px}
+#cToast p{margin:0;color:#e8edf2;font:600 13px/1.3 Inter,sans-serif}
+#cList{position:absolute;left:16px;top:24%;display:grid;gap:7px;font:800 12px/1.2 Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+#cList div{opacity:0;transform:translateX(-10px);transition:.35s}#cList div.on{opacity:1;transform:none}
+#cList em{font-style:normal;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;margin-right:7px;font-size:9px;color:#fff;background:#e0353b;vertical-align:-2px}#cList em.ok{background:#22c55e}
+#cTag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;display:none;text-align:center}
+#cTag .t{display:inline-block;font:800 12px/1 Inter,sans-serif;letter-spacing:.4px;padding:6px 10px;border-radius:5px;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000}
+#cTag.red .t{background:#e0353b;text-shadow:none}#cTag.grn .t{background:#22c55e;color:#062b14;text-shadow:none}
+#cTag .bx{display:none;width:88px;height:88px;margin:6px auto 0;position:relative}
+#cTag.grn .bx{display:block}#cTag .bx::before,#cTag .bx::after{content:"";position:absolute;inset:0;border:2px solid #22c55e;clip-path:polygon(0 0,28% 0,28% 3px,3px 3px,3px 28%,0 28%,0 0,100% 0,100% 28%,calc(100% - 3px) 28%,calc(100% - 3px) 3px,72% 3px,72% 0,100% 0)}
+#cTag .bx::after{transform:rotate(180deg)}
+#cTag.grn{transform:translate(-50%,calc(-100% + 50px))}
+#cStop{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(16,18,22,.75);border-color:#ffffff40;border-radius:999px;z-index:2}
+.pin.on .lg{animation:pp 1s ease-in-out infinite;box-shadow:0 0 0 4px #ff7a1a88,0 2px 8px #000}
+@keyframes pp{50%{transform:scale(1.25)}}
 @media(max-width:600px){h1{font-size:25px}.hud{font-size:10px}.route div{grid-template-columns:8em auto}.tr .clk{font-size:13px}table{font-size:13px}th,td{padding:8px 6px}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -87,12 +117,21 @@ main{padding-bottom:80px}
   <div class="hud bl route" id="hRoute"></div>
   <div id="info"><button id="iClose" aria-label="Tutup">×</button><div id="iBody"></div></div>
   <div class="hud bc"><div class="cap" id="hCap">Tekan Mulai tur untuk memindai calon lokasi.</div></div>
+  <div id="cine" aria-live="polite"><div class="vig"></div>
+    <div class="ch l"><b>BALI</b><span id="cClock">--.--.-- WITA</span></div>
+    <div class="ch r"><b id="cAlt">- m</b><span>KETINGGIAN</span></div>
+    <div id="cToast"><i id="cTi">R</i><div><b><span id="cTw"></span><small>baru saja</small></b><p id="cTm"></p></div></div>
+    <div id="cList"></div><div id="cTag"><span class="t"></span><div class="bx"></div></div>
+    <div id="cSub"></div>
+    <button id="cStop">■ Stop</button>
+  </div>
 </div>
 <div class="bar">
   <span class="lbl">Hitung skor untuk store baru</span>
   <button id="bIbox" aria-pressed="true">iBox</button>
   <button id="bEra" aria-pressed="false">Erafone</button>
-  <button class="go" id="bTour">Mulai tur</button>
+  <button class="go" id="bCine">▶ Mode sinema</button>
+  <button id="bTour">Mulai tur</button>
   <button id="bAll">Lihat Bali</button>
   <span class="lbl">Tampilkan di peta</span>
   <button class="chip" data-l="ibox" aria-pressed="true">Titik iBox</button>
@@ -172,10 +211,10 @@ const cv=$('map'),ctx=cv.getContext('2d'),show={ibox:true,erafone:true,comp:true
 let fT='ALL',fC='ALL';const CAT={T:'Traditional',M:'Modern'};
 const tcOn=c=>show.tcomp&&(fT==='ALL'||c.t===fT)&&(fC==='ALL'||c.c===fC);
 const HOME=()=>({lng:115.19,lat:-8.42,scale:Math.max(2.4,cv.clientWidth/150),bearing:-12,pitch:55});
-let cam=HOME(),anim=null,hits=[];
+let cam=HOME(),anim=null,hits=[],cineFocus=null;
 const short=n=>n.replace(/\s*\(.*?\)/g,'').replace(/^(Megastore Erafone|Megastore|Erafone|iBox)\s+/i,'').trim();
 function items(){return D.points.map(p=>{const k=p.kind==='apple'||p.kind==='competitor'?'comp':p.kind==='traffic_mall'?'mall':p.kind;
-  return{lng:p.lng,lat:p.lat,k,logo:k==='ibox'||k==='erafone',nm:short(p.name),half:k==='mall'?.42:.17,m:k==='mall'?250+260*Math.log10(1+p.reviews):300+520*Math.log10(2+p.reviews),ref:p}})
+  return{lng:p.lng,lat:p.lat,k,logo:k==='ibox'||k==='erafone',ring:p===cineFocus,nm:short(p.name),half:k==='mall'?.42:.17,m:k==='mall'?250+260*Math.log10(1+p.reviews):300+520*Math.log10(2+p.reviews),ref:p}})
   .concat(D.cands.map(c=>({lng:c.lng,lat:c.lat,k:'cand',half:.32,m:c[brand].score*55,ring:true,label:c.name.split(',')[0]+' '+c[brand].score,ref:c,cand:true})))
   .concat(D.tcomp.filter(tcOn).map(c=>({lng:c.lng,lat:c.lat,k:'tcomp',dot:c.c,nm:c.n,ref:{...c,tc:true}})))}
 function draw(){if(gl){gl.getSource('t').setData(glPts());for(const k of['comp','mall'])gl.setLayoutProperty('t-'+k,'visibility',show[k]?'visible':'none');gl.pins.forEach(({el,k})=>el.style.display=show[k]?'':'none');gl.tc.forEach(({el,c})=>el.style.display=tcOn(c)?'':'none');D.cands.forEach((c,i)=>gl.labels[i].getElement().textContent=c.name.split(',')[0]+' '+c[brand].score);return}
@@ -221,7 +260,7 @@ function startGL(){
   const fail=setTimeout(()=>{if(!gl){m.remove();box.style.display='none'}},15000);
   m.on('load',()=>{clearTimeout(fail);gl=m;cv.style.display='none';st('');
     const src=Object.keys(m.getStyle().sources).find(k=>m.getStyle().sources[k].type==='vector');
-    if(src)m.addLayer({id:'bld3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':'#1b2633','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9}});
+    if(src)m.addLayer({id:'bld3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#18222e',30,'#2a3a4c',80,'#41566c'],'fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9}});
     m.addSource('t',{type:'geojson',data:glPts()});
     const col={mall:'#4a535f',comp:'#8a949f',erafone:'#7dd3fc',ibox:'#ffffff',cand:'#ff7a1a'};
     for(const k of['mall','comp','cand'])m.addLayer({id:'t-'+k,type:'fill-extrusion',source:'t',filter:['==',['get','k'],k],paint:{'fill-extrusion-color':col[k],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.9}});
@@ -231,7 +270,7 @@ function startGL(){
     gl.pins=items().filter(it=>it.logo).map(it=>{const el=document.createElement('div');el.className='pin '+it.k;
       el.innerHTML=`<div class="lg">${it.k==='ibox'?'iBox':'erafone'}</div><div class="nm">${esc(it.nm)}</div>`;el.title=it.ref.name;
       el.addEventListener('click',e=>{e.stopPropagation();tapRef(it)});
-      new maplibregl.Marker({element:el,anchor:'bottom',offset:[0,-5]}).setLngLat([it.lng,it.lat]).addTo(m);return{el,k:it.k}});
+      new maplibregl.Marker({element:el,anchor:'bottom',offset:[0,-5]}).setLngLat([it.lng,it.lat]).addTo(m);return{el,k:it.k,p:it.ref}});
     gl.tc=D.tcomp.map(c=>{const el=document.createElement('div');el.className='pin tc '+c.c;
       el.innerHTML=`<div class="lg"></div><div class="nm">${esc(c.n)}</div>`;el.title=c.n;
       el.addEventListener('click',e=>{e.stopPropagation();tapRef({ref:{...c,tc:true}})});
@@ -285,6 +324,62 @@ document.querySelectorAll('[data-cap]').forEach(b=>b.onclick=async()=>{
     if(!saved){const u=URL.createObjectURL(blob);if(window.top===window){const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove()}else{$('mImg').src=u;$('modal').style.display='grid'}}}
   finally{box.remove();b.textContent=old}});
 $('mClose').onclick=()=>$('modal').style.display='none';
+
+// ===== Mode sinema: tur kamera otomatis store ke store, ala video tur kota malam =====
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
+const COMPS=()=>D.points.filter(p=>p.kind==='competitor'||p.kind==='apple').map(p=>({n:p.name,lat:p.lat,lng:p.lng})).concat(D.tcomp.map(c=>({n:c.n,lat:c.lat,lng:c.lng})));
+let cine=null,lightsSaved=null;
+function lights(on){ // lampu kota: jalan menyala oranye dan sebagian gedung berjendela terang
+  if(!gl)return;const L=gl.getStyle().layers.filter(l=>l.type==='line'&&/transport|road|highway/i.test(l['source-layer']||l.id));
+  if(on){lightsSaved=L.map(l=>[l.id,gl.getPaintProperty(l.id,'line-color')]);L.forEach(l=>{gl.setPaintProperty(l.id,'line-color','#f5a54a')});
+    if(gl.getLayer('bld3d'))gl.setPaintProperty('bld3d','fill-extrusion-color',['match',['%',['to-number',['id'],0],5],0,'#c98a3d',1,'#6b4a2a',['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#1c2430',60,'#33465c']])}
+  else{(lightsSaved||[]).forEach(([id,c])=>gl.getLayer(id)&&gl.setPaintProperty(id,'line-color',c));lightsSaved=null;
+    if(gl.getLayer('bld3d'))gl.setPaintProperty('bld3d','fill-extrusion-color',['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#18222e',30,'#2a3a4c',80,'#41566c'])}}
+function scr(lng,lat){if(gl)return gl.project([lng,lat]);return Peta3D.proj(cam,cv.clientWidth,cv.clientHeight,lng,lat)}
+function sub(t){const e=$('cSub');e.classList.remove('on');setTimeout(()=>{e.textContent=t;e.classList.add('on')},250)}
+function toast(i,w,m){const e=$('cToast');e.classList.remove('on');setTimeout(()=>{$('cTi').textContent=i;$('cTw').textContent=w;$('cTm').textContent=m;e.classList.add('on')},350)}
+function list(rows){const e=$('cList');e.innerHTML=rows.map(([ok,t])=>`<div><em class="${ok?'ok':''}">${ok?'✓':'✕'}</em>${esc(t)}</div>`).join('');[...e.children].forEach((d,i)=>setTimeout(()=>d.classList.add('on'),500+i*450))}
+function tag(pos,txt,cls){const e=$('cTag');if(!pos){e.style.display='none';cine&&(cine.tag=null);return}e.className=cls||'';e.querySelector('.t').textContent=txt;e.style.display='block';cine.tag=pos}
+function focus(p){cineFocus=p;if(gl)gl.pins.forEach(o=>o.el.classList.toggle('on',o.p===p));draw()}
+function cineScenes(){
+  const B=brand==='ibox'?'iBox':'Erafone',C=COMPS();
+  const own=D.points.filter(p=>p.kind===brand).sort((a,b)=>(b.sales||0)-(a.sales||0)||(b.reviews||0)-(a.reviews||0));
+  const sel=own.slice(0,8),tot=own.reduce((a,p)=>a+(p.sales||0),0),R=ranked(),S=[];
+  S.push({to:{...HOME(),pitch:45},ms:2500,hold:3500,sub:`Bali.\nCari lokasi ${B} berikutnya.`,toast:['R','Region 4',tot?`${own.length} store ${B}, sales 17–19 Des Rp${fmt(Math.round(tot))} jt`:`${own.length} store ${B} di peta, cek satu-satu`]});
+  sel.forEach((p,i)=>{const near=C.map(c=>({...c,d:km(p.lat,p.lng,c.lat,c.lng)})).sort((a,b)=>a.d-b.d),n2=near.filter(c=>c.d<=2).length;
+    const nm=short(p.name),rank=own.indexOf(p)+1;
+    S.push({to:{lng:p.lng,lat:p.lat,scale:90,pitch:66,bearing:-40+i*55},ms:2600,hold:3600,p,
+      sub:i?`${nm}.\n${p.sales?`Rp${fmt(Math.round(p.sales))} jt dalam 3 hari.`:`${p.rating||'-'}★ dari ${fmt(p.reviews||0)} ulasan.`}`:`${nm}.\nCek tiap store.`,
+      tag:[p,nm.toUpperCase()],
+      list:[[!!p.sales,p.sales?`Sales #${rank} · Rp${fmt(Math.round(p.sales))} jt`:'Sales belum ada'],[(p.rating||0)>=4.5,`Rating ${p.rating||'-'}★`],[(p.reviews||0)>=200,`${fmt(p.reviews||0)} ulasan Google`],[n2<=2,`${n2} kompetitor ≤ 2 km`]],
+      toast:near[0]?['K','Kompetitor terdekat',`${near[0].n}, ${near[0].d.toFixed(1).replace('.',',')} km`]:null})});
+  S.push({to:{...HOME(),pitch:50,bearing:10},ms:3000,hold:2600,sub:`Wilayah mana\nyang belum ada ${B}?`});
+  R.slice(1,3).reverse().forEach((c,i)=>S.push({to:{lng:c.lng,lat:c.lat,scale:14,pitch:55,bearing:20-i*30},ms:2600,hold:3200,tag:[c,'BELUM ADA '+B.toUpperCase(),'red'],
+    sub:`${c.name.split(',')[0]}.\nStore terdekat ${c[brand].dist} km.`,list:[[false,`Store ${B} terdekat ${c[brand].dist} km`],[c.phone>500,`${fmt(c.phone)} ulasan toko HP`],[true,`Skor ${c[brand].score}`]]}));
+  const t=R[0];
+  S.push({to:{lng:t.lng,lat:t.lat,scale:70,pitch:64,bearing:-20},ms:3000,hold:5000,tag:[t,'LOKASI DITEMUKAN','grn'],sub:`${t.name.split(',')[0]}.\nPaling layak, skor ${t[brand].score}.`,
+    toast:['A','Analis R4',`${fmt(t.phone)} ulasan toko HP sekitar, ${B} terdekat ${t[brand].dist} km (${t[brand].near})`],list:PARTS.map(p=>[t[brand].parts[p[0]]>=p[2]/2,`${p[1]} ${t[brand].parts[p[0]]}/${p[2]}`])});
+  S.push({to:HOME(),ms:2600,hold:2400,sub:'Selesai.',end:true});
+  return S}
+function cineStart(){
+  stopTour();$('info').style.display='none';const w=$('wrap');w.classList.add('cine');if(gl)gl.resize();lights(true);
+  cine={S:cineScenes(),i:0,t:null,raf:0,tag:null};
+  const loop=()=>{if(!cine)return;
+    $('cClock').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())+' WITA';
+    const mpp=156543*Math.cos(cam.lat*Math.PI/180)/(2**Z(cam.scale)),alt=Math.round(mpp*w.clientHeight*.75*Math.cos(cam.pitch*Math.PI/180));
+    $('cAlt').textContent=(alt>=1000?(alt/1000).toFixed(1).replace('.',',')+' km':alt+' m');
+    if(cine.tag){const q=scr(cine.tag.lng,cine.tag.lat),e=$('cTag');e.style.left=q.x+'px';e.style.top=(q.y-(e.classList.contains('grn')?0:30))+'px'}
+    cine.raf=requestAnimationFrame(loop)};loop();
+  const next=()=>{if(!cine)return;const sc=cine.S[cine.i++];if(!sc){cineStop();return}
+    tag(null);$('cList').innerHTML='';focus(sc.p||null);fly(sc.to,sc.ms);
+    cine.t=setTimeout(()=>{if(!cine)return;sub(sc.sub);if(sc.toast)toast(...sc.toast);if(sc.list)list(sc.list);if(sc.tag)tag(sc.tag[0],sc.tag[1],sc.tag[2]);
+      if(!sc.end)fly({...sc.to,bearing:sc.to.bearing+22},sc.hold); // putar pelan selama berhenti
+      cine.t=setTimeout(next,sc.hold)},sc.ms)};
+  next()}
+function cineStop(){if(!cine)return;clearTimeout(cine.t);cancelAnimationFrame(cine.raf);cine=null;tag(null);focus(null);
+  ['cSub','cToast'].forEach(i=>$(i).classList.remove('on'));$('cList').innerHTML='';lights(false);$('wrap').classList.remove('cine');if(gl)gl.resize();draw()}
+$('bCine').onclick=cineStart;$('cStop').onclick=cineStop;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cineStop()});
 
 render();draw();startGL();
 });
