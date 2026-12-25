@@ -11,13 +11,13 @@
    "file": "daily.csv",
    "format": "csv",
    "title": "Sales harian per kategori",
-   "updated": "2026-12-25T10:41:00+08:00"
+   "updated": "2026-12-26T08:00:00+08:00"
   },
   "stores": {
    "file": "stores.csv",
    "format": "csv",
    "title": "Target vs sales per store",
-   "updated": "2026-12-25T10:41:00+08:00"
+   "updated": "2026-12-26T08:00:00+08:00"
   }
  }
 }
