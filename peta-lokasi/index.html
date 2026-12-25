@@ -99,7 +99,7 @@ main{padding-bottom:80px}
 #cTag.grn .bx{display:block}#cTag .bx::before,#cTag .bx::after{content:"";position:absolute;inset:0;border:2px solid #22c55e;clip-path:polygon(0 0,28% 0,28% 3px,3px 3px,3px 28%,0 28%,0 0,100% 0,100% 28%,calc(100% - 3px) 28%,calc(100% - 3px) 3px,72% 3px,72% 0,100% 0)}
 #cTag .bx::after{transform:rotate(180deg)}
 #cTag.grn{transform:translate(-50%,calc(-100% + 50px))}
-#cStop{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(16,18,22,.75);border-color:#ffffff40;border-radius:999px;z-index:2}
+#cBtns{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;z-index:2}#cBtns button{background:rgba(16,18,22,.75);border-color:#ffffff40;border-radius:999px}
 .pin.on .lg{animation:pp 1s ease-in-out infinite;box-shadow:0 0 0 4px #ff7a1a88,0 2px 8px #000}
 @keyframes pp{50%{transform:scale(1.25)}}
 @media(max-width:600px){h1{font-size:25px}.hud{font-size:10px}.route div{grid-template-columns:8em auto}.tr .clk{font-size:13px}table{font-size:13px}th,td{padding:8px 6px}.hide-s{display:none}}
@@ -123,7 +123,7 @@ main{padding-bottom:80px}
     <div id="cToast"><i id="cTi">R</i><div><b><span id="cTw"></span><small>baru saja</small></b><p id="cTm"></p></div></div>
     <div id="cList"></div><div id="cTag"><span class="t"></span><div class="bx"></div></div>
     <div id="cSub"></div>
-    <button id="cStop">■ Stop</button>
+    <div id="cBtns"><button id="cStop">■ Stop</button><button id="cAna">Lihat analisis ↓</button></div>
   </div>
 </div>
 <div class="bar">
@@ -261,12 +261,12 @@ function glFeat(it,i){const F=(g,b,h,c)=>({type:'Feature',properties:{i,k:it.k,b
   return[F(rect(lng,lat,-w/2,-d/2,w/2,d/2),0,8,body),F(rect(lng,lat,-w/2+1,-d/2-.6,w/2-1,-d/2+.3),0,5.5,'#ffd59a'),F(rect(lng,lat,-w/2,-d/2-1,w/2,-d/2+1.8),8,SHOP_H,sign)]}
 const glPts=()=>({type:'FeatureCollection',features:items().flatMap((it,i)=>it.dot?[]:glFeat(it,i))});
 function startGL(){
-  if(!window.maplibregl){$('glst').textContent='Peta OSM tidak termuat, tampil peta sederhana';return}
+  if(!window.maplibregl){$('glst').textContent='Peta OSM tidak termuat, tampil peta sederhana';autoCine();return}
   try{
   const box=$('gl');box.style.display='block';const st=t=>$('glst').textContent=t;st('Memuat peta OpenStreetMap…');
   const m=new maplibregl.Map({container:'gl',style:'https://tiles.openfreemap.org/styles/dark',center:[cam.lng,cam.lat],zoom:Z(cam.scale),pitch:cam.pitch,bearing:cam.bearing,maxPitch:75,attributionControl:{compact:true}});
   m.on('error',e=>{if(!gl)st(/webgl|context/i.test(String(e.error&&e.error.message))?'Browser ini tidak mendukung peta OSM 3D, tampil peta sederhana':'Peta OSM sedang dimuat ulang…')});
-  const fail=setTimeout(()=>{if(!gl){m.remove();box.style.display='none'}},15000);
+  const fail=setTimeout(()=>{if(!gl){m.remove();box.style.display='none';autoCine()}},15000);
   m.on('load',()=>{clearTimeout(fail);gl=m;cv.style.display='none';st('');
     const src=Object.keys(m.getStyle().sources).find(k=>m.getStyle().sources[k].type==='vector');
     if(src)m.addLayer({id:'bld3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#18222e',30,'#2a3a4c',80,'#41566c'],'fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9}});
@@ -291,9 +291,9 @@ function startGL(){
     m.addLayer({id:'lite',type:'circle',source:'lite',minzoom:15,paint:{'circle-color':['get','c'],'circle-pitch-alignment':'map','circle-blur':['get','bl'],'circle-radius':['interpolate',['exponential',2],['zoom'],15,['*',['get','r'],.25],20,['*',['get','r'],8]]}});
     m.on('move',()=>{const c=m.getCenter();cam.lng=c.lng;cam.lat=c.lat;cam.scale=2**m.getZoom()/154.8;cam.pitch=m.getPitch();cam.bearing=m.getBearing();hud()});
     m.on('dragstart',()=>stopTour(true));
-    draw();
+    draw();autoCine();
   });
-  }catch(e){$('glst').textContent='Browser ini tidak mendukung peta OSM 3D, tampil peta sederhana';$('gl').style.display='none'}
+  }catch(e){$('glst').textContent='Browser ini tidak mendukung peta OSM 3D, tampil peta sederhana';$('gl').style.display='none';autoCine()}
 }
 
 
@@ -342,11 +342,12 @@ $('mClose').onclick=()=>$('modal').style.display='none';
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
 const COMPS=()=>D.points.filter(p=>p.kind==='competitor'||p.kind==='apple').map(p=>({n:p.name,lat:p.lat,lng:p.lng})).concat(D.tcomp.map(c=>({n:c.n,lat:c.lat,lng:c.lng})));
 let cine=null,lightsSaved=null;
-function lights(on){ // lampu kota: jalan menyala oranye dan sebagian gedung berjendela terang
+function lights(on){if(gl&&gl.setSky)try{gl.setSky(on?{'sky-color':'#0a0f1c','horizon-color':'#3a2412','fog-color':'#07090f','sky-horizon-blend':.6,'horizon-fog-blend':.7,'fog-ground-blend':.25}:{})}catch(e){}
+   // lampu kota: jalan menyala oranye dan sebagian gedung berjendela terang
   if(!gl)return;const L=gl.getStyle().layers.filter(l=>l.type==='line'&&/transport|road|highway/i.test(l['source-layer']||l.id));
-  if(on){lightsSaved=L.map(l=>[l.id,gl.getPaintProperty(l.id,'line-color')]);L.forEach(l=>{gl.setPaintProperty(l.id,'line-color','#f5a54a')});
+  if(on){lightsSaved=L.map(l=>[l.id,gl.getPaintProperty(l.id,'line-color'),gl.getPaintProperty(l.id,'line-blur')]);L.forEach(l=>{gl.setPaintProperty(l.id,'line-color','#f5a54a');try{gl.setPaintProperty(l.id,'line-blur',1.2)}catch(e){}});
     if(gl.getLayer('bld3d'))gl.setPaintProperty('bld3d','fill-extrusion-color',['match',['%',['round',['*',['coalesce',['get','render_height'],8],3.7]],6],0,'#d89a48',1,'#7a5530',['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#1c2430',60,'#33465c']])}
-  else{(lightsSaved||[]).forEach(([id,c])=>gl.getLayer(id)&&gl.setPaintProperty(id,'line-color',c));lightsSaved=null;
+  else{(lightsSaved||[]).forEach(([id,c,b])=>{if(gl.getLayer(id)){gl.setPaintProperty(id,'line-color',c);gl.setPaintProperty(id,'line-blur',b)}});lightsSaved=null;
     if(gl.getLayer('bld3d'))gl.setPaintProperty('bld3d','fill-extrusion-color',['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#18222e',30,'#2a3a4c',80,'#41566c'])}}
 function scr(lng,lat){if(gl)return gl.project([lng,lat]);return Peta3D.proj(cam,cv.clientWidth,cv.clientHeight,lng,lat)}
 function sub(t){const e=$('cSub');e.classList.remove('on');setTimeout(()=>{e.textContent=t;e.classList.add('on')},250)}
@@ -358,7 +359,7 @@ function cineScenes(){
   const B=brand==='ibox'?'iBox':'Erafone',C=COMPS();
   const own=D.points.filter(p=>p.kind===brand).sort((a,b)=>(b.sales||0)-(a.sales||0)||(b.reviews||0)-(a.reviews||0));
   const sel=own.slice(0,8),tot=own.reduce((a,p)=>a+(p.sales||0),0),R=ranked(),S=[];
-  S.push({to:{...HOME(),pitch:45},ms:2500,hold:3500,sub:`Bali.\nCari lokasi ${B} berikutnya.`,toast:['R','Region 4',tot?`${own.length} store ${B}, sales 17–19 Des Rp${fmt(Math.round(tot))} jt`:`${own.length} store ${B} di peta, cek satu-satu`]});
+  S.push({to:{lng:own[0]?own[0].lng+.004:115.2167,lat:own[0]?own[0].lat+.006:-8.65,scale:160,pitch:64,bearing:-25},ms:3200,hold:3800,sub:`Bali.\nCari lokasi ${B} berikutnya.`,toast:['R','Region 4',tot?`${own.length} store ${B}, sales 17–19 Des Rp${fmt(Math.round(tot))} jt`:`${own.length} store ${B} di peta, cek satu-satu`]});
   sel.forEach((p,i)=>{const near=C.map(c=>({...c,d:km(p.lat,p.lng,c.lat,c.lng)})).sort((a,b)=>a.d-b.d),n2=near.filter(c=>c.d<=2).length;
     const nm=short(p.name),rank=own.indexOf(p)+1;
     S.push({to:{lng:p.lng,lat:p.lat,scale:300,pitch:68,bearing:-40+i*55},ms:2600,hold:3600,p,
@@ -399,7 +400,7 @@ function trafficTick(){if(!trf||!gl||trf.f++%2)return;const now=performance.now(
   for(const a of trf.ped){const[x,y]=mv(a);lite.push({type:'Feature',properties:{c:a.c,r:.9,bl:.1},geometry:{type:'Point',coordinates:LL(x,y)}})}
   gl.getSource('cars').setData({type:'FeatureCollection',features:cars});gl.getSource('lite').setData({type:'FeatureCollection',features:lite})}
 function trafficStop(){trf=null;if(gl&&gl.getSource('cars')){gl.getSource('cars').setData(EMPTY);gl.getSource('lite').setData(EMPTY)}}
-function cineStart(){
+function cineStart(){if(cine)return;
   stopTour();$('info').style.display='none';const w=$('wrap');w.classList.add('cine');if(gl)gl.resize();lights(true);
   cine={S:cineScenes(),i:0,t:null,raf:0,tag:null};
   const loop=()=>{if(!cine)return;
@@ -416,7 +417,8 @@ function cineStart(){
   next()}
 function cineStop(){if(!cine)return;clearTimeout(cine.t);trafficStop();cancelAnimationFrame(cine.raf);cine=null;tag(null);focus(null);
   ['cSub','cToast'].forEach(i=>$(i).classList.remove('on'));$('cList').innerHTML='';lights(false);$('wrap').classList.remove('cine');if(gl)gl.resize();draw()}
-$('bCine').onclick=cineStart;$('cStop').onclick=cineStop;
+$('bCine').onclick=cineStart;$('cStop').onclick=cineStop;$('cAna').onclick=()=>{cineStop();document.querySelector('main').scrollIntoView({behavior:'smooth'})};
+let autoDone=0;function autoCine(){if(!autoDone){autoDone=1;cineStart()}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cineStop()});
 
 render();draw();startGL();
