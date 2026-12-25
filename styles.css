@@ -1269,11 +1269,19 @@ html.is-rail .col {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.16s ease;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  line-height: 1.2;
 }
 
 .filter-tab .tab-count {
   font-size: 11px;
-  padding: 1px 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
   border-radius: 999px;
   background: var(--glass-soft);
 }
@@ -1529,11 +1537,15 @@ html.is-rail .col {
   }
   .filter-tabs {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
     border-radius: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
+  .filter-tabs::-webkit-scrollbar { display: none; }
   .filter-tab {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     justify-content: center;
     padding: 6px 8px;
     font-size: 11.5px;
