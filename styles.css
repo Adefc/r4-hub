@@ -1868,10 +1868,11 @@ html { -webkit-tap-highlight-color: transparent; }
 .cap-actions [hidden] { display: none; }
 .cap-actions .btn-mini-pill { background: #1e2636; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.22); }
 
-/* 25 Des: latar penuh di belakang header lengket, supaya isi halaman tidak terlihat di celah atas saat scroll */
+/* 25 Des: latar di belakang header lengket, supaya isi halaman tidak terlihat di celah atas saat scroll.
+   Tanpa vw/elemen melebar: di HP mode "situs desktop" halaman di-zoom, dan 100vw membuat halaman melebar. box-shadow tidak menambah lebar halaman. */
 .top::before {
-  content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; transform: translateX(-50%);
-  height: calc(100% - 18px);
-  background: linear-gradient(var(--bg) 0, var(--bg) 62%, transparent);
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0;
+  height: calc(100% - 40px);
+  background: var(--bg); box-shadow: 0 0 0 32px var(--bg);
   pointer-events: none;
 }
