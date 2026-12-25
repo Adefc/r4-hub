@@ -1,8 +1,8 @@
 # Bangun SVG peta 3 teritori R4 (Natural Earth 50m, domain publik) untuk latar login.
 import json, math, sys
 NE = sys.argv[1]
-W0, E0, S0, N0 = 108.4, 120.2, -9.3, 4.6   # bbox
-SC = 60.0                                   # px per derajat
+W0, E0, S0, N0 = 104.5, 124.0, -10.8, 7.5   # bbox (diperkecil/zoom out, 25 Des)
+SC = 40.0                                   # px per derajat
 def P(lon, lat): return ((lon - W0) * SC, (N0 - lat) * SC)
 def dp(pts, eps):
     if len(pts) < 3: return pts
