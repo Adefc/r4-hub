@@ -1,0 +1,8 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasang kunci uji</title></head>
+<body style="font:16px system-ui;padding:16px"><p id="o">memasang kunci uji…</p><script>
+// Hanya untuk uji: kunci dummy untuk data dummy di folder _uji.
+(async()=>{const u=Uint8Array.from(atob('MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgLYfBT/dinsn+NuwNlHiq5wFnCOAxXEpqyNHmxJKG1T2hRANCAATEYkMZiB4z3WF2/zM8WdEdD1SoGZxP57pJvP0GL0LwdvfVILCVtBDQXO8mgtI9a39hd4OHcuMO3LYi9mc/DfT1'),c=>c.charCodeAt(0));
+const key=await crypto.subtle.importKey('pkcs8',u,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+const o=indexedDB.open('r4lock',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');
+o.onsuccess=()=>{const tx=o.result.transaction('k','readwrite');tx.objectStore('k').put({key,session:false},'priv');tx.oncomplete=()=>{document.getElementById('o').textContent='kunci uji terpasang';location.href='./';};};})().catch(e=>document.getElementById('o').textContent='GAGAL '+e);
+</script></body></html>
