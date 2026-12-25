@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Learning Balnus — Monthly Quiz ERO</title>
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../dash/base.css?v=20261222c">
+<link rel="stylesheet" href="lb.css?v=6">
+</head>
+<body>
+<div id="dash-loading"><div class="dl-logo">R4</div><div class="dl-name">Learning Balnus</div><div class="dl-bar"><i></i></div><div class="dl-st">Memuat data…</div></div>
+<main class="lb" id="lb">
+  <nav class="lb-navsrc" hidden data-main="lb,s-tsh=Per TSH,s-wfl=WFL"><a href="#lb">Ringkasan</a><a href="#s-tsh">Per TSH &amp; store</a><a href="#s-wfl">WFL</a><a href="#s-modul">Nilai per modul</a><a href="#s-follow">ERO perlu tindak lanjut</a><a href="#s-detail">Detail nilai ERO</a></nav>
+  <header class="lb-hdr">
+    <div class="lb-tt">
+      <div class="lb-eyebrow">LEARNING BALNUS · BALI NUSRA</div>
+      <h1>Monthly Quiz ERO</h1>
+      <div class="lb-sub" id="lbAsof">—</div>
+    </div>
+  </header>
+
+  <section class="lb-ctl" aria-label="Filter">
+    <div class="lb-row"><span class="lb-lbl">TSH</span><div class="lb-chips" id="fTsh" role="group" aria-label="Filter TSH"></div></div>
+    <div class="lb-row"><span class="lb-lbl">Bisnis unit</span><div class="lb-chips" id="fBu" role="group" aria-label="Filter bisnis unit"></div></div>
+  </section>
+
+  <section class="lb-kpis" id="kpis" aria-label="Ringkasan"></section>
+
+  <section class="lb-card" id="s-tsh">
+    <h2>Pencapaian per TSH &amp; store<button type="button" class="lb-cap" data-cap="tPerTsh">Capture HD</button></h2>
+    <p class="lb-note">Lulus = Completed - Passed (semua modul selesai, nilai tiap modul ≥ 80). Store di bawah TSH-nya. HC DB dan SL dari Database Region 4 (Ayu). Baris Ade ditandai.</p>
+    <div class="lb-tw" id="tPerTsh"></div>
+  </section>
+
+  <section class="lb-card" id="s-wfl">
+    <h2>WFL (Weekly For Leader)<button type="button" class="lb-cap" data-cap="tWfl">Capture HD</button></h2>
+    <p class="lb-note">Dari tab WFL (TSH dan store leader Bali Nusra). Merah = di bawah 80, nilai 0 = belum ada nilai dan tidak dihitung di rata². Ikut filter TSH, tidak ikut filter bisnis unit.</p>
+    <div class="lb-tw" id="tWfl"></div>
+  </section>
+
+  <section class="lb-card" id="s-modul">
+    <h2>Nilai per modul<button type="button" class="lb-cap" data-cap="tPerMod">Capture HD</button></h2>
+    <div class="lb-tw" id="tPerMod"></div>
+  </section>
+
+  <section class="lb-card" id="s-follow">
+    <h2>ERO perlu tindak lanjut<button type="button" class="lb-cap" data-cap="tFollow">Capture HD</button></h2>
+    <p class="lb-note">Belum lulus, masih progress, belum mulai, atau belum punya akses modul (Unique ID kosong).</p>
+    <div class="lb-tw" id="tFollow"></div>
+  </section>
+
+  <section class="lb-card" id="s-detail">
+    <h2>Detail nilai per ERO<button type="button" class="lb-cap" data-cap="tDetail">Capture HD</button></h2>
+    <div class="lb-row"><span class="lb-lbl">Modul</span><div class="lb-chips" id="fDetBu" role="group" aria-label="Bisnis unit untuk detail nilai"></div></div>
+    <input type="search" id="fSearch" class="lb-search" placeholder="Cari nama atau store…" aria-label="Cari nama atau store">
+    <div class="lb-tw" id="tDetail"></div>
+  </section>
+  <p class="lb-foot">Sumber: Monthly Quiz ERO Region 4 dan Database Region 4 (Ayu). Data dari sheet, disalin manual saat update.</p>
+</main>
+<div class="lb-pop" id="capPop" hidden role="dialog" aria-modal="true" aria-label="Capture HD">
+  <div class="lb-popin">
+    <div class="lb-pophd"><b>Capture HD</b><button type="button" data-capact="close" aria-label="Tutup">✕</button></div>
+    <div class="lb-popimg" id="capImgs"></div>
+    <div class="lb-popbt"><button type="button" data-capact="share">Bagikan</button><button type="button" data-capact="save">Simpan PNG</button><button type="button" data-capact="copy">Salin</button></div>
+    <div class="lb-popmsg" id="capMsg" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<a class="dash-back" href="../">← Menu</a>
+<script src="../dash/dash.js"></script>
+<script src="lb.js?v=9"></script>
+<script>(function () { // bar bawah dipasang setelah data tampil, supaya bagian aktif terbaca benar
+  var L = document.getElementById('dash-loading'), go = function () { DashBottomNav(document.getElementById('lb')); };
+  if (!L || L.classList.contains('is-done')) return go();
+  var mo = new MutationObserver(function () { if (L.classList.contains('is-done')) { mo.disconnect(); setTimeout(go, 50); } });
+  mo.observe(L, { attributes: true, attributeFilter: ['class'] });
+})();</script>
+</body>
+</html>
