@@ -133,7 +133,6 @@ main{padding-bottom:80px}
   <button class="go" id="bCine">▶ Mode sinema</button>
   <button id="bTour">Mulai tur</button>
   <button id="bAll">Lihat Bali</button>
-  <button id="bG3">Google 3D</button>
   <span class="lbl">Tampilkan di peta</span>
   <button class="chip" data-l="ibox" aria-pressed="true">Titik iBox</button>
   <button class="chip" data-l="erafone" aria-pressed="true">Titik Erafone</button>
@@ -417,7 +416,7 @@ function cineStart(){
   next()}
 function cineStop(){if(!cine)return;clearTimeout(cine.t);trafficStop();cancelAnimationFrame(cine.raf);cine=null;tag(null);focus(null);
   ['cSub','cToast'].forEach(i=>$(i).classList.remove('on'));$('cList').innerHTML='';lights(false);$('wrap').classList.remove('cine');if(gl)gl.resize();draw()}
-$('bCine').onclick=cineStart;$('bG3').onclick=()=>location.href='google3d.html?b='+brand;$('cStop').onclick=cineStop;
+$('bCine').onclick=cineStart;$('cStop').onclick=cineStop;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cineStop()});
 
 render();draw();startGL();
