@@ -64,6 +64,9 @@ main{padding-bottom:80px}
 .pin.ibox .lg{background:#fff;color:#0b0b0b;border-top-color:#fff}.pin.erafone .lg{background:#7dd3fc;color:#05202d;border-top-color:#7dd3fc;font-size:11px}
 .pin .nm{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font:600 11px/1.2 Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;white-space:nowrap}
 #gl.zn .pin .nm{display:block}
+.pin.ibox .lg{box-shadow:0 0 14px #fff,0 0 30px #ffffffaa}.pin.erafone .lg{box-shadow:0 0 14px #7dd3fc,0 0 28px #7dd3fcaa}
+.pin .led{display:none;margin-bottom:6px;padding:5px 9px;border-radius:4px;font:800 13px/1.1 Inter,sans-serif;color:#fff;text-align:center;white-space:nowrap;background:linear-gradient(120deg,#ff3d81,#ff9a3c,#ffd166,#c13cff,#ff3d81);background-size:300% 100%;animation:ledm 4s linear infinite;box-shadow:0 0 18px #ff5fa2cc;border:2px solid #1b1b1b;text-shadow:0 1px 2px #000}.pin .led small{display:block;font-weight:600;font-size:9px;opacity:.9}
+#gl.zl .pin .led{display:block}@keyframes ledm{to{background-position:300% 0}}
 .pin.tc .lg{width:14px;height:14px;padding:0;border-radius:50%;border:2px solid #fff}.pin.tc .lg::after{display:none}.pin.T .lg{background:#f59e0b}.pin.M .lg{background:#e879f9}
 #gl.zs .pin:not(.tc) .lg{font-size:9px;padding:3px 4px;border-radius:5px}.pin.ibox{z-index:2}
 .cl{font:600 11px "JetBrains Mono",monospace;color:#ff9a4d;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}
@@ -164,7 +167,7 @@ main{padding-bottom:80px}
   <div class="card scroll" id="t3"></div>
 
   <h2><span>Yang belum dicek</span></h2>
-  <p class="note" id="ver">Versi peta: 26 Des 2026, 00.00 WITA (mode sinema otomatis saat dibuka)</p>
+  <p class="note" id="ver">Versi peta: 26 Des 2026, 00.15 WITA (kota malam: jendela menyala, neon, layar LED sales, mobil berlampu)</p>
   <p class="note">Biaya sewa, jumlah pengunjung nyata dan ketersediaan ruko belum dicek. Ulasan Google dipakai sebagai perkiraan keramaian, bukan hitungan pengunjung. Google Maps tanpa login hanya menampilkan 6 sampai 9 hasil per pencarian, jadi titik kompetitor hasil pindai baru sebagian. Titik Erafone (30) dari pencarian Google Maps 25 Des 2026: semua listing bernama Erafone di Bali yang masih buka, ditambah Megastore Ruko Teuku Umar Barat; skor calon lokasi Erafone masih memakai daftar Erafone lama. Titik kompetitor TSH dari sheet SYAHRIR, hanya yang di Bali. Penduduk dari Sensus 2020. Penjualan 17 sampai 19 Des 2026, exc PPN, dari file SLS-007. Data dikumpulkan 25 Des 2026. Peta dasar dan gedung 3D dari OpenStreetMap lewat OpenFreeMap.</p>
 </main>
 <a class="pl-back" href="../">← Menu</a>
@@ -250,10 +253,16 @@ new ResizeObserver(draw).observe(cv);
 // OpenStreetMap 3D (MapLibre + OpenFreeMap). Falls back to the canvas map above when WebGL or the tiles are not available.
 let gl=null;
 const Z=sc=>Math.log2(sc*154.8);
+// tekstur jendela 64x64 (pixelRatio 2): w hangat, c dingin, d jarang menyala, n neon biru untuk gedung tinggi
+function winTex(k){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=k==='n'?'#070b16':'#0c1424';x.fillRect(0,0,64,64);
+  let seed=k.charCodeAt(0)*97;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let gy=0;gy<4;gy++)for(let gx=0;gx<4;gx++){const on=r()<(k==='d'?.25:k==='n'?.35:.55);x.fillStyle=on?(k==='c'||(k==='n'&&r()<.5)?'#bfe3ff':'#ffcf7a'):'#16223a';x.fillRect(gx*16+4,gy*16+4,8,9)}
+  if(k==='n'){x.fillStyle='#4da3ff';x.fillRect(1,0,2,64);x.fillRect(0,30,40,2)}
+  const d=x.getImageData(0,0,64,64);return{width:64,height:64,data:d.data}}
 function sq(lng,lat,r){const dy=r/111320,dx=r/(111320*Math.cos(lat*Math.PI/180));return[[[lng-dx,lat-dy],[lng+dx,lat-dy],[lng+dx,lat+dy],[lng-dx,lat+dy],[lng-dx,lat-dy]]]}
 // footprint in metres around a point (front of the shop faces south)
 function rect(lng,lat,x0,y0,x1,y1){const kx=111320*Math.cos(lat*Math.PI/180),ky=110574,P=(x,y)=>[lng+x/kx,lat+y/ky];return[[P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1),P(x0,y0)]]}
-const SHOP={ibox:['#e9edf1','#111111',24,16],erafone:['#1f5f80','#7dd3fc',24,16],comp:['#59616b','#8a949f',14,10]};
+const SHOP={ibox:['#f4f6f8','#ffffff',24,16],erafone:['#1f5f80','#7dd3fc',24,16],comp:['#59616b','#8a949f',14,10]};
 const SHOP_H=11;
 function glFeat(it,i){const F=(g,b,h,c)=>({type:'Feature',properties:{i,k:it.k,b,h,c},geometry:{type:'Polygon',coordinates:g}}),{lng,lat}=it;
   if(it.k==='cand')return[F(sq(lng,lat,14),0,it.ref[brand].score*3,'#ff7a1a')];// tiang suar, tinggi = skor
@@ -270,25 +279,31 @@ function startGL(){
   const fail=setTimeout(()=>{if(!gl){m.remove();box.style.display='none';autoCine()}},15000);
   m.on('load',()=>{clearTimeout(fail);gl=m;cv.style.display='none';st('');
     const src=Object.keys(m.getStyle().sources).find(k=>m.getStyle().sources[k].type==='vector');
-    if(src)m.addLayer({id:'bld3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#18222e',30,'#2a3a4c',80,'#41566c'],'fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9}});
+    // malam: gedung biru gelap bertekstur jendela menyala, gedung tinggi diberi garis neon biru, jalan berpendar
+    for(const[id,kind]of[['winW','w'],['winC','c'],['winD','d'],['winN','n']])m.addImage(id,winTex(kind),{pixelRatio:2});
+    if(src){const H=['coalesce',['get','render_height'],8];
+      m.addLayer({id:'roadglow',type:'line',source:src,'source-layer':'transportation',minzoom:12,filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor']]],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ff8a2a','line-opacity':.22,'line-blur':['interpolate',['linear'],['zoom'],13,4,18,22],'line-width':['interpolate',['exponential',1.6],['zoom'],13,6,18,46]}});
+      m.addLayer({id:'roadwet',type:'line',source:src,'source-layer':'transportation',minzoom:14,filter:['in',['get','class'],['literal',['primary','secondary','tertiary','minor','trunk']]],paint:{'line-color':'#ffd9a0','line-opacity':.55,'line-blur':1,'line-width':['interpolate',['exponential',1.6],['zoom'],14,1,18,5]}});
+      m.addLayer({id:'bld3d',type:'fill-extrusion',source:src,'source-layer':'building',minzoom:13,paint:{'fill-extrusion-pattern':['case',['>',H,35],'winN',['match',['%',['round',['*',H,3.7]],4],0,'winW',1,'winC','winD']],'fill-extrusion-height':H,'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':1}})}
     m.addSource('t',{type:'geojson',data:glPts()});
     const col={mall:'#4a535f',comp:'#8a949f',erafone:'#7dd3fc',ibox:'#ffffff',cand:'#ff7a1a'};
-    for(const k of['mall','comp','cand','ibox','erafone'])m.addLayer({id:'t-'+k,type:'fill-extrusion',source:'t',filter:['==',['get','k'],k],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':1}});
+    for(const k of['mall','comp','cand','ibox','erafone'])m.addLayer({id:'t-'+k,type:'fill-extrusion',source:'t',filter:['==',['get','k'],k],paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':k!=='ibox'&&k!=='erafone'}});
     for(const k of['mall','comp','cand','ibox','erafone']){m.on('click','t-'+k,e=>{const it=items()[e.features[0].properties.i];hits=[{x:0,y:0,ref:it.cand?it:it}];tapRef(it)});m.on('mouseenter','t-'+k,()=>m.getCanvas().style.cursor='pointer');m.on('mouseleave','t-'+k,()=>m.getCanvas().style.cursor='')}
     gl.labels=D.cands.map(c=>new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'cl'}),anchor:'bottom',offset:[0,-6]}).setLngLat([c.lng,c.lat]).addTo(m));
     // store logo pins (iBox, Erafone) with the store name, shown from zoom 11 so names don't pile up on the island view
     gl.pins=items().filter(it=>it.logo).map(it=>{const el=document.createElement('div');el.className='pin '+it.k;
-      el.innerHTML=`<div class="lg">${it.k==='ibox'?'iBox':'erafone'}</div><div class="nm">${esc(it.nm)}</div>`;el.title=it.ref.name;
+      el.innerHTML=`${it.ref.sales?`<div class="led">Rp${fmt(Math.round(it.ref.sales))} jt<small>SALES 17–19 DES</small></div>`:''}<div class="lg">${it.k==='ibox'?'iBox':'erafone'}</div><div class="nm">${esc(it.nm)}</div>`;el.title=it.ref.name;
       el.addEventListener('click',e=>{e.stopPropagation();tapRef(it)});
       const new0=new maplibregl.Marker({element:el,anchor:'bottom',offset:[0,-5]}).setLngLat([it.lng,it.lat]).addTo(m);return{el,k:it.k,p:it.ref,mk:new0}});
     gl.tc=D.tcomp.map(c=>{const el=document.createElement('div');el.className='pin tc '+c.c;
       el.innerHTML=`<div class="lg"></div><div class="nm">${esc(c.n)}</div>`;el.title=c.n;
       el.addEventListener('click',e=>{e.stopPropagation();tapRef({ref:{...c,tc:true}})});
       new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([c.lng,c.lat]).addTo(m);return{el,c}});
-    const zn=()=>{box.classList.toggle('zn',m.getZoom()>=11);box.classList.toggle('zs',m.getZoom()<10)};m.on('zoom',zn);zn();
+    const zn=()=>{box.classList.toggle('zl',m.getZoom()>=15.5);box.classList.toggle('zn',m.getZoom()>=11);box.classList.toggle('zs',m.getZoom()<10)};m.on('zoom',zn);zn();
     const lift=()=>{const mpp=156543*Math.cos(m.getCenter().lat*Math.PI/180)/2**m.getZoom(),h=SHOP_H/mpp*Math.sin(m.getPitch()*Math.PI/180);gl.pins.forEach(o=>o.mk.setOffset([0,-5-h]))};m.on('zoom',lift);m.on('pitch',lift);lift();
-    gl.vsrc=src;m.addSource('cars',{type:'geojson',data:EMPTY});m.addSource('lite',{type:'geojson',data:EMPTY});
-    m.addLayer({id:'cars3d',type:'fill-extrusion',source:'cars',minzoom:15,paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':1.5,'fill-extrusion-opacity':1}});
+    gl.vsrc=src;m.addSource('cars',{type:'geojson',data:EMPTY});m.addSource('lite',{type:'geojson',data:EMPTY});m.addSource('trail',{type:'geojson',data:EMPTY});
+    m.addLayer({id:'trail',type:'line',source:'trail',minzoom:15,layout:{'line-cap':'round'},paint:{'line-color':'#ff2a2a','line-opacity':.65,'line-blur':['interpolate',['linear'],['zoom'],15,1,19,5],'line-width':['interpolate',['exponential',2],['zoom'],15,.8,19,7]}});
+    m.addLayer({id:'cars3d',type:'fill-extrusion',source:'cars',minzoom:15,paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':1}});
     m.addLayer({id:'lite',type:'circle',source:'lite',minzoom:15,paint:{'circle-color':['get','c'],'circle-pitch-alignment':'map','circle-blur':['get','bl'],'circle-radius':['interpolate',['exponential',2],['zoom'],15,['*',['get','r'],.25],20,['*',['get','r'],8]]}});
     m.on('move',()=>{const c=m.getCenter();cam.lng=c.lng;cam.lat=c.lat;cam.scale=2**m.getZoom()/154.8;cam.pitch=m.getPitch();cam.bearing=m.getBearing();hud()});
     m.on('dragstart',()=>stopTour(true));
@@ -345,11 +360,9 @@ const COMPS=()=>D.points.filter(p=>p.kind==='competitor'||p.kind==='apple').map(
 let cine=null,lightsSaved=null;
 function lights(on){if(gl&&gl.setSky)try{gl.setSky(on?{'sky-color':'#0a0f1c','horizon-color':'#3a2412','fog-color':'#07090f','sky-horizon-blend':.6,'horizon-fog-blend':.7,'fog-ground-blend':.25}:{})}catch(e){}
    // lampu kota: jalan menyala oranye dan sebagian gedung berjendela terang
-  if(!gl)return;const L=gl.getStyle().layers.filter(l=>l.type==='line'&&/transport|road|highway/i.test(l['source-layer']||l.id));
-  if(on){lightsSaved=L.map(l=>[l.id,gl.getPaintProperty(l.id,'line-color'),gl.getPaintProperty(l.id,'line-blur')]);L.forEach(l=>{gl.setPaintProperty(l.id,'line-color','#f5a54a');try{gl.setPaintProperty(l.id,'line-blur',1.2)}catch(e){}});
-    if(gl.getLayer('bld3d'))gl.setPaintProperty('bld3d','fill-extrusion-color',['match',['%',['round',['*',['coalesce',['get','render_height'],8],3.7]],6],0,'#d89a48',1,'#7a5530',['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#1c2430',60,'#33465c']])}
-  else{(lightsSaved||[]).forEach(([id,c,b])=>{if(gl.getLayer(id)){gl.setPaintProperty(id,'line-color',c);gl.setPaintProperty(id,'line-blur',b)}});lightsSaved=null;
-    if(gl.getLayer('bld3d'))gl.setPaintProperty('bld3d','fill-extrusion-color',['interpolate',['linear'],['coalesce',['get','render_height'],8],5,'#18222e',30,'#2a3a4c',80,'#41566c'])}}
+  if(!gl)return;const L=gl.getStyle().layers.filter(l=>l.type==='line'&&!/^road(glow|wet)$/.test(l.id)&&/transport|road|highway/i.test(l['source-layer']||l.id));
+  if(on){lightsSaved=L.map(l=>[l.id,gl.getPaintProperty(l.id,'line-color'),gl.getPaintProperty(l.id,'line-blur')]);L.forEach(l=>{gl.setPaintProperty(l.id,'line-color','#f5a54a');try{gl.setPaintProperty(l.id,'line-blur',1.2)}catch(e){}});}
+  else{(lightsSaved||[]).forEach(([id,c,b])=>{if(gl.getLayer(id)){gl.setPaintProperty(id,'line-color',c);gl.setPaintProperty(id,'line-blur',b)}});lightsSaved=null;}}
 function scr(lng,lat){if(gl)return gl.project([lng,lat]);return Peta3D.proj(cam,cv.clientWidth,cv.clientHeight,lng,lat)}
 function sub(t){const e=$('cSub');e.classList.remove('on');setTimeout(()=>{e.textContent=t;e.classList.add('on')},250)}
 function toast(i,w,m){const e=$('cToast');e.classList.remove('on');setTimeout(()=>{$('cTi').textContent=i;$('cTw').textContent=w;$('cTm').textContent=m;e.classList.add('on')},350)}
@@ -392,15 +405,17 @@ function trafficStart(lng,lat){trafficStop();if(!gl||!gl.vsrc)return;
   trf={lng,lat,kx,ky,car:mk(car,70,7,14,2.2,CAR_COL),ped:mk(ped,150,1.2,2.2,6,PED_COL),t:performance.now(),f:0}}
 function at(L,s){let k=1;while(k<L.cum.length-1&&L.cum[k]<s)k++;const a=L.xy[k-1],b=L.xy[k],t=(s-L.cum[k-1])/((L.cum[k]-L.cum[k-1])||1);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]}
 function trafficTick(){if(!trf||!gl||trf.f++%2)return;const now=performance.now(),dt=Math.min(.1,(now-trf.t)/1000);trf.t=now;
-  const{lng,lat,kx,ky}=trf,LL=(x,y)=>[lng+x/kx,lat+y/ky],cars=[],lite=[];
+  const{lng,lat,kx,ky}=trf,LL=(x,y)=>[lng+x/kx,lat+y/ky],cars=[],lite=[],trail=[];
   const mv=a=>{a.s+=a.v*a.dir*dt;if(a.s<0||a.s>a.L.len){a.dir*=-1;a.s=Math.max(0,Math.min(a.L.len,a.s))}const[x,y,h]=at(a.L,a.s),hh=a.dir>0?h:h+Math.PI;
     return[x-Math.sin(hh)*a.off,y+Math.cos(hh)*a.off,hh]};// lajur kiri, seperti di Indonesia
   for(const a of trf.car){const[x,y,h]=mv(a),c=Math.cos(h),sn=Math.sin(h),P=(u,w)=>LL(x+u*c-w*sn,y+u*sn+w*c);
-    cars.push({type:'Feature',properties:{c:a.c},geometry:{type:'Polygon',coordinates:[[P(-2.3,-1),P(2.3,-1),P(2.3,1),P(-2.3,1),P(-2.3,-1)]]}});
-    lite.push({type:'Feature',properties:{c:'#fff4d6',r:1.6,bl:.8},geometry:{type:'Point',coordinates:P(3.2,0)}},{type:'Feature',properties:{c:'#ff2a2a',r:1.1,bl:.6},geometry:{type:'Point',coordinates:P(-2.6,0)}})}
+    const box=(u0,u1,w,b,h,c)=>({type:'Feature',properties:{b,h,c},geometry:{type:'Polygon',coordinates:[[P(u0,-w),P(u1,-w),P(u1,w),P(u0,w),P(u0,-w)]]}});
+    cars.push(box(-2.3,2.3,.95,.25,1.05,a.c),box(-1.3,1.1,.8,1.05,1.6,'#0d1420'));// badan + kabin kaca gelap
+    lite.push({type:'Feature',properties:{c:'#fff7e0',r:1.4,bl:.7},geometry:{type:'Point',coordinates:P(3,-.6)}},{type:'Feature',properties:{c:'#fff7e0',r:1.4,bl:.7},geometry:{type:'Point',coordinates:P(3,.6)}});
+    trail.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[P(-2.4,0),P(-14,0)]}})}
   for(const a of trf.ped){const[x,y]=mv(a);lite.push({type:'Feature',properties:{c:a.c,r:.9,bl:.1},geometry:{type:'Point',coordinates:LL(x,y)}})}
-  gl.getSource('cars').setData({type:'FeatureCollection',features:cars});gl.getSource('lite').setData({type:'FeatureCollection',features:lite})}
-function trafficStop(){trf=null;if(gl&&gl.getSource('cars')){gl.getSource('cars').setData(EMPTY);gl.getSource('lite').setData(EMPTY)}}
+  gl.getSource('cars').setData({type:'FeatureCollection',features:cars});gl.getSource('lite').setData({type:'FeatureCollection',features:lite});gl.getSource('trail').setData({type:'FeatureCollection',features:trail})}
+function trafficStop(){trf=null;if(gl&&gl.getSource('cars')){gl.getSource('cars').setData(EMPTY);gl.getSource('lite').setData(EMPTY);gl.getSource('trail').setData(EMPTY)}}
 function cineStart(){if(cine)return;
   stopTour();$('info').style.display='none';const w=$('wrap');w.classList.add('cine');if(gl)gl.resize();lights(true);
   cine={S:cineScenes(),i:0,t:null,raf:0,tag:null};
