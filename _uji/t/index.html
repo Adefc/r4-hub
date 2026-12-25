@@ -1,9 +1,0 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8">
-<script src="../dash/lock.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Uji kunci</title></head>
-<body style="font:16px system-ui;padding:16px"><p>Halaman uji (data dummy).</p><pre id="o">memuat…</pre>
-<button onclick="R4Lock.logout()">Keluar</button>
-<script>
-Promise.all([fetch('data/x.csv').then(r=>r.text()),fetch('data/y.json',{cache:'no-cache'}).then(r=>r.json()),fetch('plain.txt').then(r=>r.text())])
-.then(([a,b,c])=>{document.getElementById('o').textContent='CSV: '+a+'\nJSON: '+b.rows[0].a+'\nTerbuka: '+c},e=>{document.getElementById('o').textContent='GAGAL '+e})
-</script></body></html>
