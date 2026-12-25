@@ -6,37 +6,37 @@
    "file": "daily.json",
    "format": "json",
    "title": "Penjualan harian per TSH",
-   "updated": "2026-12-25T02:50:00Z"
+   "updated": "2026-12-26T00:05:00Z"
   },
   "ero": {
    "file": "ero.json",
    "format": "json",
    "title": "Produktivitas ERO per store",
-   "updated": "2026-12-25T02:50:00Z"
+   "updated": "2026-12-26T00:05:00Z"
   },
   "info": {
    "file": "info.json",
    "format": "json",
    "title": "Info periode laporan",
-   "updated": "2026-12-25T02:50:00Z"
+   "updated": "2026-12-26T00:05:00Z"
   },
   "stores": {
    "file": "stores.json",
    "format": "json",
    "title": "Pencapaian per store Region 4",
-   "updated": "2026-12-25T02:50:00Z"
+   "updated": "2026-12-26T00:05:00Z"
   },
   "tsh": {
    "file": "tsh.json",
    "format": "json",
    "title": "Pencapaian per TSH & territory",
-   "updated": "2026-12-25T02:50:00Z"
+   "updated": "2026-12-26T00:05:00Z"
   },
   "weekly": {
    "file": "weekly.json",
    "format": "json",
    "title": "Unit TecPro & device per minggu",
-   "updated": "2026-12-25T02:50:00Z"
+   "updated": "2026-12-26T00:05:00Z"
   }
  }
 }
