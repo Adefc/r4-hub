@@ -25,7 +25,8 @@ def path(geoms, eps=1.1, minA=30):
     for g in geoms:
         for ring in rings(g):
             if not any(W0 - 2 < x < E0 + 2 and S0 - 2 < y < N0 + 2 for x, y in ring): continue
-            pts = [P(x, y) for x, y in ring]
+            # jepit ke kotak sedikit di luar layar, supaya daratan besar (mis. Asia) tidak ikut seluruhnya
+            pts = [P(min(max(x, W0 - 1), E0 + 1), min(max(y, S0 - 1), N0 + 1)) for x, y in ring]
             if area(pts) < minA: continue
             m = len(pts) // 2   # cincin tertutup: sederhanakan dua paruh supaya ujungnya tidak sama
             pts = dp(pts[:m + 1], eps)[:-1] + dp(pts[m:], eps)
@@ -37,12 +38,12 @@ land = json.load(open(NE + '/land.geojson'))['features']
 G = lambda names: [f['geometry'] for f in adm if f['properties'].get('admin') == 'Indonesia' and f['properties'].get('name') in names]
 kal = G({'Kalimantan Barat', 'Kalimantan Tengah', 'Kalimantan Selatan', 'Kalimantan Timur', 'Kalimantan Utara'})
 jat = G({'Jawa Timur'}); bal = G({'Bali'})
-ctx = path([f['geometry'] for f in land], 1.4, 60)
+ctx = path([f['geometry'] for f in land], 1.5, 40)
 w, h = round((E0 - W0) * SC), round((N0 - S0) * SC)
 lab = lambda lon, lat, t, a='middle': '<text x="%d" y="%d" text-anchor="%s">%s</text>' % (*map(round, P(lon, lat)), a, t)
 dot = lambda lon, lat: '<circle cx="%d" cy="%d" r="4"/>' % tuple(map(round, P(lon, lat)))
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" aria-hidden="true">' % (w, h) +
   '<path class="c" d="%s"/>' % ctx +
-  '<path class="k" d="%s"/>' % path(kal) + '<path class="j" d="%s"/>' % path(jat, 0.8, 4) + '<path class="b" d="%s"/>' % path(bal, 0.5, 2) +
+  '<path class="k" d="%s"/>' % path(kal, 1.3, 20) + '<path class="j" d="%s"/>' % path(jat, 0.8, 4) + '<path class="b" d="%s"/>' % path(bal, 0.5, 2) +
   '<g class="d">' + dot(114.59, -3.32) + dot(112.75, -7.25) + dot(115.22, -8.65) + '</g></svg>')  # tanpa label (Adee, 25 Des)
 print(svg)
