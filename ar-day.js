@@ -108,29 +108,63 @@
     const mc = document.createElement('canvas').getContext('2d');
     mc.font = `800 12px ${font}`;
     const NW = Math.max(150, ...list.map((r) => mc.measureText(r.n).width)) + 20;
-    const S = 3, PAD = 16, CW = 92, RH = 40, W = PAD * 2 + NW + CW * cols.length;
-    const H = 96 + RH * (list.length + 1) + 30;
+    // kiri: kartu analisis area (harian + MTD), kanan: tabel per store
+    const pctN = (x, y) => (y ? x / y : null);
+    const bd = D.bolt[kb], bm = bd && mtd(D.bolt, kb, ['tec', 'dev']);
+    const ax = D.acc[kb], axm = ax && mtd(D.acc, kb, ['t12', 't24', 't36']);
+    const od = D.op[ko], om = od && mtd(D.op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x])));
+    const ad = D.acc[ka], am = ad && mtd(D.acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']);
+    const tiles = [];
+    if (bd) tiles.push({ k: `AR Bolttech${kb === ka ? '' : ' · ' + lab(kb)}`, v: pctN(bd.tec, bd.dev), mv: pctN(bm.tec, bm.dev), s: `${num(bd.tec)} TecPro / ${num(bd.dev)} device · ${rp(bd.val)}`, m: `(${num(bm.tec)}/${num(bm.dev)})`,
+      x: ax && (ax.t12 + ax.t24 + ax.t36) ? [`Mix 24 bln ${p1(ax.t24, ax.t12 + ax.t24 + ax.t36)} (${num(ax.t24)}/${num(ax.t12 + ax.t24 + ax.t36)}) · MTD ${p1(axm.t24, axm.t12 + axm.t24 + axm.t36)}`] : [] });
+    if (od) tiles.push({ k: `AR Operator${ko === ka ? '' : ' · ' + lab(ko)}`, v: pctN(od.qty, od.dev), mv: pctN(om.qty, om.dev), s: `${num(od.qty)} paket / ${num(od.dev)} device · ${rp(od.rev)}`, m: `(${num(om.qty)}/${num(om.dev)})`,
+      x: PROV.map(([n, k]) => `${n}  ${rp(od['r_' + k])} · ${num(od['q_' + k])} pkt · MTD ${rp(om['r_' + k])}`) });
+    if (ad) {
+      tiles.push({ k: 'AR Acc', v: pctN(ad.acc_q, ad.dev), mv: pctN(am.acc_q, am.dev), s: `${num(ad.acc_q)} acc / ${num(ad.dev)} device`, m: `(${num(am.acc_q)}/${num(am.dev)})`, x: [] });
+      tiles.push({ k: 'SOB% Acc', v: pctN(ad.acc_v, ad.omset), mv: pctN(am.acc_v, am.omset), s: `${rp(ad.acc_v)} / ${rp(ad.omset)} omset`, m: `(${rp(am.acc_v)})`, x: [] });
+    }
+    const th = (t) => 86 + t.x.length * 18 + (t.x.length ? 8 : 0);
+    const S = 3, PAD = 16, GX = 14, LW = 310, CW = 92, RH = 40;
+    const TX = PAD + LW + GX, TW = NW + CW * cols.length, W = TX + TW + PAD;
+    const leftH = tiles.reduce((h, t) => h + th(t) + 10, 0);
+    const H = 96 + Math.max(RH * (list.length + 1), leftH) + 30;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
+    const fmt = (v) => (v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + '%');
     c.fillStyle = '#111827'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#ff8c42'; c.font = `700 11px ${font}`; c.fillText('REVIEW HARIAN PER STORE · ADE FAJRI', PAD, 28);
+    c.fillStyle = '#ff8c42'; c.font = `700 11px ${font}`; c.fillText('REVIEW HARIAN · AR COVERAGE ADE FAJRI · 11 STORE', PAD, 28);
     c.fillStyle = '#f8fafc'; c.font = `700 19px ${font}`;
     const same = ka === ko && ko === kb;
     c.fillText(`Data ${lab(same ? ka : (ka || ko || kb))}`, PAD, 54);
     c.fillStyle = '#94a3b8'; c.font = `500 11px ${font}`;
     c.fillText(same ? 'AR & SOB% Acc · AR Operator · AR Bolttech' : `Acc ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, PAD, 74);
+    // kartu area
+    let ly = 90;
+    tiles.forEach((t) => {
+      const h = th(t);
+      c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, h, 12) : c.rect(PAD, ly, LW, h); c.fillStyle = '#1a2232'; c.fill();
+      c.textAlign = 'left';
+      c.fillStyle = '#94a3b8'; c.font = `700 12px ${font}`; c.fillText(t.k, PAD + 14, ly + 22);
+      c.fillStyle = t.v == null || t.mv == null ? '#f8fafc' : t.v >= t.mv ? '#4ade80' : '#f87171'; c.font = `800 24px ${font}`; c.fillText(fmt(t.v), PAD + 14, ly + 50);
+      c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; c.fillText(t.s, PAD + 14, ly + 67);
+      c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = `MTD ${fmt(t.mv)} `; c.fillText(mt, PAD + 14, ly + 82);
+      c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, PAD + 14 + mc.measureText(mt).width + 2, ly + 82);
+      t.x.forEach((line, i) => { c.fillStyle = '#cbd5e1'; c.font = `500 11px ${font}`; c.fillText(line, PAD + 14, ly + 104 + i * 18, LW - 28); });
+      ly += h + 10;
+    });
+    // tabel per store
     let y = 90;
-    c.fillStyle = '#1e2636'; c.fillRect(PAD, y, W - 2 * PAD, RH);
-    c.fillStyle = '#cbd5e1'; c.font = `700 11.5px ${font}`; c.textAlign = 'left'; c.fillText('Store', PAD + 8, y + 25);
-    c.textAlign = 'center'; cols.forEach(([h], i) => c.fillText(h, PAD + NW + CW * i + CW / 2, y + 25));
+    c.fillStyle = '#1e2636'; c.fillRect(TX, y, TW, RH);
+    c.fillStyle = '#cbd5e1'; c.font = `700 11.5px ${font}`; c.textAlign = 'left'; c.fillText('Store', TX + 8, y + 25);
+    c.textAlign = 'center'; cols.forEach(([h], i) => c.fillText(h, TX + NW + CW * i + CW / 2, y + 25));
     list.forEach((r, j) => {
       y += RH;
-      c.fillStyle = r.tot ? '#3a2a1c' : j % 2 ? '#161d2b' : '#111827'; c.fillRect(PAD, y, W - 2 * PAD, RH);
+      c.fillStyle = r.tot ? '#3a2a1c' : j % 2 ? '#161d2b' : '#111827'; c.fillRect(TX, y, TW, RH);
       c.textAlign = 'left'; c.fillStyle = r.tot ? '#ffb27a' : '#f1f5f9'; c.font = `${r.tot ? 800 : 600} 12px ${font}`;
-      c.fillText(r.n, PAD + 8, y + 24);
+      c.fillText(r.n, TX + 8, y + 24);
       c.textAlign = 'center';
       cols.forEach(([, f], i) => {
-        const [v, sub] = f(r), x = PAD + NW + CW * i + CW / 2;
+        const [v, sub] = f(r), x = TX + NW + CW * i + CW / 2;
         c.fillStyle = r.tot ? '#ffb27a' : '#f8fafc'; c.font = `700 13px ${font}`; c.fillText(v || '–', x, y + 19);
         c.fillStyle = '#94a3b8'; c.font = `500 9.5px ${font}`; c.fillText(sub || '', x, y + 32);
       });
