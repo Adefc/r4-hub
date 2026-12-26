@@ -118,6 +118,16 @@
   }
   if (sidebarProgressFill) sidebarProgressFill.style.width = `${monthPct}%`;
   if (todayShortLabel) todayShortLabel.textContent = `Hari Ini · ${shortDateFormatter.format(now)}`;
+  const monthProgPct = document.getElementById('monthProgPct'), monthProgFill = document.getElementById('monthProgFill');
+  if (monthProgPct) monthProgPct.textContent = `${Math.round(monthPct)}%`;
+  if (monthProgFill) monthProgFill.style.width = `${monthPct}%`;
+  // tombol refresh di header: cek versi baru (service worker) lalu muat ulang; login tetap selama tab masih sama
+  const refreshBtn = document.getElementById('refreshBtn');
+  if (refreshBtn) refreshBtn.addEventListener('click', () => {
+    refreshBtn.classList.add('is-spin');
+    const up = navigator.serviceWorker ? navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {}) : Promise.resolve();
+    Promise.race([up, new Promise((ok) => setTimeout(ok, 1500))]).then(() => location.reload());
+  });
   if (calendarMonthTitle) calendarMonthTitle.textContent = monthFormatter.format(now);
   if (daysRemainingVal) {
     daysRemainingVal.textContent = `${daysRemaining}`;
