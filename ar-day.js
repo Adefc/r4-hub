@@ -126,6 +126,13 @@
     const fFrom = `${fmo < 0 ? fy - 1 : fy}-${String(((fmo + 12) % 12) + 1).padStart(2, '0')}-01`;
     const fDays = Object.keys(D.fin).filter((x) => x >= fFrom && x <= kf && D.fin[x].sales > 0).sort();
     STD.fin = fDays.length ? fDays.reduce((t, x) => t + D.fin[x].fn / D.fin[x].sales, 0) / fDays.length : null;
+    // standar per store (koreksi Adee): rata-rata % harian store itu sendiri di rentang yang sama
+    const finStdS = {};
+    Object.keys(D.finS).forEach((x) => { if (x < fFrom || x > kf) return; Object.entries(D.finS[x]).forEach(([cd, o]) => {
+      if (!(o.sales > 0)) return; const a = (finStdS[cd] = finStdS[cd] || [0, 0]); a[0] += o.fn / o.sales; a[1]++; }); });
+    const fStd = (r) => (r.tot ? STD.fin : finStdS[r.c] ? finStdS[r.c][0] / finStdS[r.c][1] : null);
+    const fSt = (r) => { const sd = fStd(r); return r.f && r.f.sales && sd != null ? (r.f.fn / r.f.sales >= sd ? 1 : -1) : 0; };
+    const pc1 = (v) => (v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + '%');
     const finStd = STD.fin == null ? '' : `${(STD.fin * 100).toFixed(1).replace('.', ',')}%`;
     const st = (a, b, k) => (b && STD[k] != null ? (a / b >= STD[k] ? 1 : -1) : 0);
     const GOOD = '#8fcfa4', BAD = '#e8a0a0', GOOD_BG = 'rgba(110,180,135,0.13)', BAD_BG = 'rgba(210,120,120,0.15)';
@@ -136,7 +143,7 @@
       ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`, r.o && st(r.o.qty, r.o.dev, 'op')], ko],
       ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, r.f && !r.f.ti && !r.tot ? lastTi(r.c) : '', r.f && (r.f.ti ? 0 : -1)], kf],
       ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp), r.f && st(r.f.cnp, r.f.sales, 'cnp')], kf],
-      ['Financing', (r) => [r.f && p1(r.f.fn, r.f.sales), r.f && rp(r.f.fn), r.f && st(r.f.fn, r.f.sales, 'fin')], kf],
+      ['Financing', (r) => [r.f && p1(r.f.fn, r.f.sales), r.f && `std ${pc1(fStd(r))}`, r.f && fSt(r)], kf],
     ];
     // trade-in 0 hari itu: tanggal terakhir ada trade-in + jumlah hari, dihitung inklusif (14 s/d 20 = 7 hari, aturan Adee)
     const lastTi = (code) => {
@@ -147,7 +154,7 @@
     // urutan store: paling banyak capai standar di atas; seri = rata-rata (nilai ÷ standar)
     const RAT = [(r) => r.a && r.a.dev && r.a.acc_q / r.a.dev / STD.acc, (r) => r.a && r.a.omset && r.a.acc_v / r.a.omset / STD.sob,
       (r) => r.o && r.o.dev && r.o.qty / r.o.dev / STD.op, (r) => r.b && r.b.dev && r.b.tec / r.b.dev / STD.bt,
-      (r) => r.f && r.f.sales && r.f.cnp / r.f.sales / STD.cnp, (r) => r.f && r.f.sales && STD.fin && r.f.fn / r.f.sales / STD.fin];
+      (r) => r.f && r.f.sales && r.f.cnp / r.f.sales / STD.cnp, (r) => r.f && r.f.sales && fStd(r) && r.f.fn / r.f.sales / fStd(r)];
     const rank = (r) => {
       const met = cols.filter(([h, f]) => (h === 'Trade-in' ? r.f && r.f.ti > 0 : f(r)[2] === 1)).length;
       const rs = RAT.map((g) => g(r)).filter((x) => typeof x === 'number');
@@ -289,7 +296,7 @@
       nl.forEach((ls) => { ls.forEach((l, i) => { c.fillStyle = i ? '#cbd5e1' : '#e2e8f0'; c.font = `500 10.5px ${font}`; c.fillText((i ? '   ' : '• ') + l, TX + 14, ny); ny += 14; }); ny += 5; });
     }
     c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
-    c.fillText(`Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Financing ${finStd || '–'}${fDays.length ? ` (rata-rata harian ${lab(fDays[0])}–${lab(kf)})` : ''} · Trade-in 0 = merah`, PAD, H - 26);
+    c.fillText(`Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Financing = rata-rata harian tiap store${fDays.length ? ` (${lab(fDays[0])}–${lab(kf)})` : ''}, area ${finStd || '–'} · Trade-in 0 = merah`, PAD, H - 26);
     c.fillText('Urutan store: paling banyak capai standar di atas · Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
     if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
   }
