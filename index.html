@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=30" />
   <script>
     // HP dengan mode "Situs desktop" aktif: halaman dirender selebar ~980px lalu dikecilkan, jadi tulisan kekecilan.
     // Deteksi HP (layar sentuh saja, layar sempit) lalu perbesar halaman ke lebar layar asli dan pakai tata letak HP.
@@ -463,44 +463,9 @@
           <span class="news-legend"><i class="lg lg--resmi"></i>Resmi <i class="lg lg--kuat"></i>Laporan kuat <i class="lg lg--rumor"></i>Rumor</span>
         </div>
       </section>
-      <!-- 4-Column KPI Strip (Sorvo .kpis) -->
-      <section class="kpis" aria-label="Ringkasan Bulan Berjalan">
-        <div class="kpi glass tile-1" data-lift>
-          <div class="kpi__top">
-            <span class="kpi__label">Dashboard Aktif</span>
-            <span class="kpi__tag">Region 4</span>
-          </div>
-          <div class="kpi__val num" data-count="7">7</div>
-          <div class="kpi__foot">Utama, Finance Partner &amp; Learning</div>
-        </div>
 
-        <div class="kpi glass tile-2" data-lift>
-          <div class="kpi__top">
-            <span class="kpi__label">Sisa Hari Bulan Ini</span>
-            <span class="kpi__tag" id="kpiMonthShort">--</span>
-          </div>
-          <div class="kpi__val num" id="daysRemainingVal" data-count="0">--</div>
-          <div class="kpi__foot">Hari tersisa bulan berjalan</div>
-        </div>
-
-        <div class="kpi glass tile-3" data-lift>
-          <div class="kpi__top">
-            <span class="kpi__label">Progres Bulan</span>
-            <span class="kpi__tag" id="kpiDayTag">Hari --</span>
-          </div>
-          <div class="kpi__val num" id="monthPctVal">--%</div>
-          <div class="kpi__foot">Dari total hari bulan ini</div>
-        </div>
-
-        <div class="kpi glass tile-4" data-lift>
-          <div class="kpi__top">
-            <span class="kpi__label">Tugas Tanggal Terpilih</span>
-            <span class="kpi__tag">To-Do</span>
-          </div>
-          <div class="kpi__val num" id="kpiTodoVal">0/0</div>
-          <div class="kpi__foot">Sinkron Google Calendar &amp; Alarm</div>
-        </div>
-      </section>
+      <!-- Toko yang butuh perhatian (attn.js): 11 store Ade x instrumen, sel merah = tertinggal -->
+      <section class="card glass attn-card" id="attnCard" aria-label="Toko yang butuh perhatian" hidden></section>
 
       <!-- Top Asymmetric Hero Grid (Sorvo .home__hero: 1.4fr / 1fr) -->
       <section class="home__hero" id="kalender-aktif" aria-label="Kalender Aktif dan To-Do List">
@@ -668,6 +633,7 @@
   </div>
   <script src="app.js?v=21" defer></script>
   <script src="news.js?v=4" defer></script>
+  <script src="attn.js?v=1" defer></script>
   <script src="ar-day.js?v=11" defer></script>
   <script>
     (function () {
