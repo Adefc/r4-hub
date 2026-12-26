@@ -120,6 +120,7 @@
     // standar Adee (26 Des): hijau = di atas/sama standar, merah = di bawah; trade-in 0 unit = merah
     const STD = { acc: 1.8, sob: 0.08, op: 0.30, bt: 0.35, cnp: 0.03 };
     const st = (a, b, k) => (b ? (a / b >= STD[k] ? 1 : -1) : 0);
+    const GOOD = '#8fcfa4', BAD = '#e8a0a0', GOOD_BG = 'rgba(110,180,135,0.13)', BAD_BG = 'rgba(210,120,120,0.15)';
     const cols = [
       ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`, r.a && st(r.a.acc_q, r.a.dev, 'acc')], ka],
       ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v), r.a && st(r.a.acc_v, r.a.omset, 'sob')], ka],
@@ -129,7 +130,7 @@
       ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp), r.f && st(r.f.cnp, r.f.sales, 'cnp')], kf],
     ];
     const sum = (m, f) => Object.values(m).reduce((t, x) => { f.forEach((k) => { t[k] = (t[k] || 0) + (x[k] || 0); }); return t; }, {});
-    const list = codes.map((c) => ({ n: D.names[c], a: A[c], o: O[c], b: B[c], f: F[c] }))
+    const list = codes.map((c) => ({ c, n: D.names[c], a: A[c], o: O[c], b: B[c], f: F[c] }))
       .concat([{ n: 'Total Ade Fajri', tot: 1, a: D.acc[ka], o: sum(O, ['qty', 'dev']), b: sum(B, ['tec', 'dev']), f: D.fin[kf] }]);
     const font = getComputedStyle(document.body).fontFamily;
     // kolom nama selebar nama terpanjang, semua baris satu ukuran & gaya (tanpa dipadatkan)
@@ -156,11 +157,48 @@
       tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0 ? null : false, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
       tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [] });
     }
+    // catatan otomatis di bawah tabel: toko tanpa jualan, di bawah standar, terbaik
+    const has = (m) => Object.keys(m).length > 0;
+    // shortcut: nama pendek 11 store Ade di-hardcode, store baru pakai nama panjang
+    const SHORT = { X008: 'Lippo Kuta', X009: 'Teuku Umar', X061: 'TSM', X103: 'Gatsu', X109: 'Living World', X113: 'Kuta Square', X130: 'Seminyak Village', X136: 'Dewata Udayana', X140: 'Discovery', X162: 'Gianyar', X181: 'Imam Bonjol' };
+    const stores = list.filter((r) => !r.tot).map((r) => ({ ...r, n: SHORT[r.c] || r.n }));
+    const notes = [], zero = [];
+    stores.forEach((r) => {
+      const dev = (r.a && r.a.dev) || (r.o && r.o.dev) || (r.b && r.b.dev) || 0, z = [];
+      if (!dev && (has(A) || has(O))) { zero.push(`${r.n} (tidak ada penjualan device)`); return; }
+      if (has(O) && !(r.o && r.o.qty)) z.push('operator');
+      if (has(B) && !(r.b && r.b.tec)) z.push('Bolttech');
+      if (has(F) && !(r.f && r.f.ti)) z.push('trade-in');
+      if (has(A) && !(r.a && r.a.acc_q)) z.push('acc');
+      if (z.length) zero.push(`${r.n} (${z.join(', ')})`);
+    });
+    if (zero.length) notes.push('Tidak jualan: ' + zero.join(' · '));
+    const below = [];
+    cols.forEach(([h, f]) => {
+      if (h === 'Trade-in') return;
+      const n = stores.filter((r) => f(r)[2] === -1).map((r) => r.n);
+      if (n.length) below.push(`${h} (${n.length}): ${n.join(', ')}`);
+    });
+    if (below.length) notes.push('Di bawah standar: ' + below.join(' · '));
+    const score = stores.map((r) => {
+      const v = cols.map(([, f]) => f(r)[2]).filter((x) => x === 1 || x === -1);
+      return { n: r.n, ok: v.filter((x) => x === 1).length, of: v.length };
+    }).filter((x) => x.of).sort((a, b) => b.ok / b.of - a.ok / a.of || b.ok - a.ok);
+    if (score.length && score[0].ok) {
+      const best = score.filter((x) => x.ok === score[0].ok && x.of === score[0].of).map((x) => x.n);
+      notes.push(`Terbaik: ${best.join(', ')} (${score[0].ok} dari ${score[0].of} indikator capai standar)`);
+    }
     const th = (t) => 86 + t.x.length * 18 + (t.x.length ? 8 : 0);
     const S = 3, PAD = 16, GX = 14, LW = 310, CW = 92, RH = 40;
     const TX = PAD + LW + GX, TW = NW + CW * cols.length, W = TX + TW + PAD;
     const leftH = tiles.reduce((h, t) => h + th(t) + 10, 0);
-    const H = 96 + Math.max(RH * (list.length + 1), leftH) + 46;
+    // bungkus catatan per baris sesuai lebar gambar
+    mc.font = `500 12px ${font}`;
+    const wrap = (t) => t.split(' ').reduce((ls, w) => { const l = ls[ls.length - 1]; if (l && mc.measureText(l + ' ' + w).width < W - PAD * 2 - 28) ls[ls.length - 1] = l + ' ' + w; else ls.push(w); return ls; }, []);
+    const nl = notes.map(wrap);
+    const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 17 + 6, 0) : 0;
+    const BODY = 96 + Math.max(RH * (list.length + 1), leftH);
+    const H = BODY + NH + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
     const fmt = (v) => (v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + '%');
@@ -179,7 +217,7 @@
       c.textAlign = 'left';
       c.fillStyle = '#94a3b8'; c.font = `700 12px ${font}`; c.fillText(t.k, PAD + 14, ly + 22);
       const up = t.txt ? t.up : t.v == null || t.std == null ? null : t.v >= t.std;
-      c.fillStyle = up == null ? '#f8fafc' : up ? '#4ade80' : '#f87171'; c.font = `800 24px ${font}`; c.fillText(t.txt || fmt(t.v), PAD + 14, ly + 50);
+      c.fillStyle = up == null ? '#f8fafc' : up ? GOOD : BAD; c.font = `800 24px ${font}`; c.fillText(t.txt || fmt(t.v), PAD + 14, ly + 50);
       c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; c.fillText(t.s, PAD + 14, ly + 67);
       c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = t.txt ? 'MTD ' : `MTD ${fmt(t.mv)} `; c.fillText(mt, PAD + 14, ly + 82);
       c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, PAD + 14 + mc.measureText(mt).width + 2, ly + 82);
@@ -199,12 +237,20 @@
       c.textAlign = 'center';
       cols.forEach(([, f], i) => {
         const [v, sub, sd] = f(r), x = TX + NW + CW * i + CW / 2;
-        if (sd) { c.fillStyle = sd > 0 ? 'rgba(34,197,94,0.22)' : 'rgba(239,68,68,0.26)'; c.fillRect(x - CW / 2 + 3, y + 3, CW - 6, RH - 6); }
-        c.fillStyle = sd > 0 ? '#4ade80' : sd < 0 ? '#f87171' : r.tot ? '#ffb27a' : '#f8fafc'; c.font = `700 13px ${font}`; c.fillText(v || '–', x, y + 19);
+        if (sd) { c.fillStyle = sd > 0 ? GOOD_BG : BAD_BG; c.fillRect(x - CW / 2 + 3, y + 3, CW - 6, RH - 6); }
+        c.fillStyle = sd > 0 ? GOOD : sd < 0 ? BAD : r.tot ? '#ffb27a' : '#f8fafc'; c.font = `700 13px ${font}`; c.fillText(v || '–', x, y + 19);
         c.fillStyle = '#94a3b8'; c.font = `500 9.5px ${font}`; c.fillText(sub || '', x, y + 32);
       });
     });
-    c.textAlign = 'left'; c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
+    c.textAlign = 'left';
+    if (nl.length) {
+      let ny = BODY + 4;
+      c.beginPath(); c.roundRect ? c.roundRect(PAD, ny, W - PAD * 2, NH - 10, 12) : c.rect(PAD, ny, W - PAD * 2, NH - 10); c.fillStyle = '#1a2232'; c.fill();
+      c.fillStyle = '#ffb27a'; c.font = `700 12px ${font}`; c.fillText('Catatan', PAD + 14, ny + 22);
+      ny += 40;
+      nl.forEach((ls) => { ls.forEach((l, i) => { c.fillStyle = i ? '#cbd5e1' : '#e2e8f0'; c.font = `500 12px ${font}`; c.fillText((i ? '   ' : '• ') + l, PAD + 14, ny); ny += 17; }); ny += 6; });
+    }
+    c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
     c.fillText('Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Trade-in 0 = merah', PAD, H - 26);
     c.fillText('Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
     if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
