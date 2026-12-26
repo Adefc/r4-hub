@@ -753,7 +753,7 @@
   const capModal = document.getElementById('focusCapModal');
   const capImg = document.getElementById('focusCapImg');
   let capFile = null, capTitle = '';
-  // pratinjau Capture HD bersama (kalender fokus & kartu AR harian): Bagikan / Simpan PNG
+  // pratinjau Capture HD bersama (kalender fokus & kartu AR harian): Bagikan / Salin / Simpan PNG
   window.r4ShowCapture = (canvas, name, title) => {
     if (!capModal) return;
     canvas.toBlob((blob) => {
@@ -763,6 +763,7 @@
       if (capImg.src) URL.revokeObjectURL(capImg.src);
       capImg.src = URL.createObjectURL(blob);
       document.getElementById('focusCapShare').hidden = !(navigator.canShare && navigator.canShare({ files: [capFile] }));
+      document.getElementById('focusCapCopy').hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
       capModal.hidden = false;
     }, 'image/png');
   };
@@ -774,6 +775,14 @@
     }
     document.getElementById('focusCapShare').addEventListener('click', () => {
       navigator.share({ files: [capFile], title: capTitle }).catch(() => {});
+    });
+    const copyBtn = document.getElementById('focusCapCopy');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': capFile })]);
+        copyBtn.textContent = 'Tersalin ✓';
+      } catch (e) { copyBtn.textContent = 'Gagal salin'; }
+      setTimeout(() => { copyBtn.textContent = 'Salin'; }, 2000);
     });
     document.getElementById('focusCapSave').addEventListener('click', () => {
       const a = document.createElement('a');
