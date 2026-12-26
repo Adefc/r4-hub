@@ -117,13 +117,16 @@
     const codes = Object.keys(D.names).sort((a, b) => D.names[a].localeCompare(D.names[b]));
     const A = D.accS[ka] || {}, O = D.opS[ko] || {}, B = D.boltS[kb] || {}, F = D.finS[kf] || {};
     const p1 = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace('.', ',') + '%' : '–');
+    // standar Adee (26 Des): hijau = di atas/sama standar, merah = di bawah; trade-in 0 unit = merah
+    const STD = { acc: 1.8, sob: 0.08, op: 0.30, bt: 0.35, cnp: 0.03 };
+    const st = (a, b, k) => (b ? (a / b >= STD[k] ? 1 : -1) : 0);
     const cols = [
-      ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`], ka],
-      ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v)], ka],
-      ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`], ko],
-      ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`], kb],
-      ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, ''], kf],
-      ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp)], kf],
+      ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`, r.a && st(r.a.acc_q, r.a.dev, 'acc')], ka],
+      ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v), r.a && st(r.a.acc_v, r.a.omset, 'sob')], ka],
+      ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`, r.o && st(r.o.qty, r.o.dev, 'op')], ko],
+      ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`, r.b && st(r.b.tec, r.b.dev, 'bt')], kb],
+      ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, '', r.f && (r.f.ti ? 0 : -1)], kf],
+      ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp), r.f && st(r.f.cnp, r.f.sales, 'cnp')], kf],
     ];
     const sum = (m, f) => Object.values(m).reduce((t, x) => { f.forEach((k) => { t[k] = (t[k] || 0) + (x[k] || 0); }); return t; }, {});
     const list = codes.map((c) => ({ n: D.names[c], a: A[c], o: O[c], b: B[c], f: F[c] }))
@@ -140,24 +143,24 @@
     const od = D.op[ko], om = od && mtd(D.op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x])));
     const ad = D.acc[ka], am = ad && mtd(D.acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']);
     const tiles = [];
-    if (bd) tiles.push({ k: `AR Bolttech${kb === ka ? '' : ' · ' + lab(kb)}`, v: pctN(bd.tec, bd.dev), mv: pctN(bm.tec, bm.dev), s: `${num(bd.tec)} TecPro / ${num(bd.dev)} device · ${rp(bd.val)}`, m: `(${num(bm.tec)}/${num(bm.dev)})`,
+    if (bd) tiles.push({ k: `AR Bolttech${kb === ka ? '' : ' · ' + lab(kb)}`, v: pctN(bd.tec, bd.dev), mv: pctN(bm.tec, bm.dev), std: STD.bt, s: `${num(bd.tec)} TecPro / ${num(bd.dev)} device · standar 35%`, m: `(${num(bm.tec)}/${num(bm.dev)})`,
       x: ax && (ax.t12 + ax.t24 + ax.t36) ? [`Mix 24 bln ${p1(ax.t24, ax.t12 + ax.t24 + ax.t36)} (${num(ax.t24)}/${num(ax.t12 + ax.t24 + ax.t36)}) · MTD ${p1(axm.t24, axm.t12 + axm.t24 + axm.t36)}`] : [] });
-    if (od) tiles.push({ k: `AR Operator${ko === ka ? '' : ' · ' + lab(ko)}`, v: pctN(od.qty, od.dev), mv: pctN(om.qty, om.dev), s: `${num(od.qty)} paket / ${num(od.dev)} device · ${rp(od.rev)}`, m: `(${num(om.qty)}/${num(om.dev)})`,
+    if (od) tiles.push({ k: `AR Operator${ko === ka ? '' : ' · ' + lab(ko)}`, v: pctN(od.qty, od.dev), mv: pctN(om.qty, om.dev), std: STD.op, s: `${num(od.qty)} paket / ${num(od.dev)} device · standar 30%`, m: `(${num(om.qty)}/${num(om.dev)})`,
       x: PROV.map(([n, k]) => `${n}  ${rp(od['r_' + k])} · ${num(od['q_' + k])} pkt · MTD ${rp(om['r_' + k])}`) });
     if (ad) {
-      tiles.push({ k: 'AR Acc', v: pctN(ad.acc_q, ad.dev), mv: pctN(am.acc_q, am.dev), s: `${num(ad.acc_q)} acc / ${num(ad.dev)} device`, m: `(${num(am.acc_q)}/${num(am.dev)})`, x: [] });
-      tiles.push({ k: 'SOB% Acc', v: pctN(ad.acc_v, ad.omset), mv: pctN(am.acc_v, am.omset), s: `${rp(ad.acc_v)} / ${rp(ad.omset)} omset`, m: `(${rp(am.acc_v)})`, x: [] });
+      tiles.push({ k: 'AR Acc', v: pctN(ad.acc_q, ad.dev), mv: pctN(am.acc_q, am.dev), std: STD.acc, s: `${num(ad.acc_q)} acc / ${num(ad.dev)} device · standar 180%`, m: `(${num(am.acc_q)}/${num(am.dev)})`, x: [] });
+      tiles.push({ k: 'SOB% Acc', v: pctN(ad.acc_v, ad.omset), mv: pctN(am.acc_v, am.omset), std: STD.sob, s: `${rp(ad.acc_v)} / ${rp(ad.omset)} omset · standar 8%`, m: `(${rp(am.acc_v)})`, x: [] });
     }
     const fd = D.fin[kf], fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales']);
     if (fd) {
-      tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
-      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: 0.03, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · target 3%`, m: `(${rp(fm.cnp)})`, mtxt: p1(fm.cnp, fm.sales), x: [] });
+      tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0 ? null : false, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
+      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [] });
     }
     const th = (t) => 86 + t.x.length * 18 + (t.x.length ? 8 : 0);
     const S = 3, PAD = 16, GX = 14, LW = 310, CW = 92, RH = 40;
     const TX = PAD + LW + GX, TW = NW + CW * cols.length, W = TX + TW + PAD;
     const leftH = tiles.reduce((h, t) => h + th(t) + 10, 0);
-    const H = 96 + Math.max(RH * (list.length + 1), leftH) + 30;
+    const H = 96 + Math.max(RH * (list.length + 1), leftH) + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
     const fmt = (v) => (v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + '%');
@@ -175,10 +178,10 @@
       c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, h, 12) : c.rect(PAD, ly, LW, h); c.fillStyle = '#1a2232'; c.fill();
       c.textAlign = 'left';
       c.fillStyle = '#94a3b8'; c.font = `700 12px ${font}`; c.fillText(t.k, PAD + 14, ly + 22);
-      const up = t.txt ? t.up : t.v == null || t.mv == null ? null : t.v >= t.mv;
+      const up = t.txt ? t.up : t.v == null || t.std == null ? null : t.v >= t.std;
       c.fillStyle = up == null ? '#f8fafc' : up ? '#4ade80' : '#f87171'; c.font = `800 24px ${font}`; c.fillText(t.txt || fmt(t.v), PAD + 14, ly + 50);
       c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; c.fillText(t.s, PAD + 14, ly + 67);
-      c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = t.txt ? 'MTD ' : `MTD ${t.mtxt || fmt(t.mv)} `; c.fillText(mt, PAD + 14, ly + 82);
+      c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = t.txt ? 'MTD ' : `MTD ${fmt(t.mv)} `; c.fillText(mt, PAD + 14, ly + 82);
       c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, PAD + 14 + mc.measureText(mt).width + 2, ly + 82);
       t.x.forEach((line, i) => { c.fillStyle = '#cbd5e1'; c.font = `500 11px ${font}`; c.fillText(line, PAD + 14, ly + 104 + i * 18, LW - 28); });
       ly += h + 10;
@@ -195,13 +198,15 @@
       c.fillText(r.n, TX + 8, y + 24);
       c.textAlign = 'center';
       cols.forEach(([, f], i) => {
-        const [v, sub] = f(r), x = TX + NW + CW * i + CW / 2;
-        c.fillStyle = r.tot ? '#ffb27a' : '#f8fafc'; c.font = `700 13px ${font}`; c.fillText(v || '–', x, y + 19);
+        const [v, sub, sd] = f(r), x = TX + NW + CW * i + CW / 2;
+        if (sd) { c.fillStyle = sd > 0 ? 'rgba(34,197,94,0.22)' : 'rgba(239,68,68,0.26)'; c.fillRect(x - CW / 2 + 3, y + 3, CW - 6, RH - 6); }
+        c.fillStyle = sd > 0 ? '#4ade80' : sd < 0 ? '#f87171' : r.tot ? '#ffb27a' : '#f8fafc'; c.font = `700 13px ${font}`; c.fillText(v || '–', x, y + 19);
         c.fillStyle = '#94a3b8'; c.font = `500 9.5px ${font}`; c.fillText(sub || '', x, y + 32);
       });
     });
     c.textAlign = 'left'; c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
-    c.fillText('Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
+    c.fillText('Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Trade-in 0 = merah', PAD, H - 26);
+    c.fillText('Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
     if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
   }
 
