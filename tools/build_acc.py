@@ -3,7 +3,8 @@
 
   python3 -I tools/build_acc.py OUT.json [--seed OLD.json] SLS-007_hari1.tsv [SLS-007_hari2.tsv ...]
 
-OUT = {"rows": [{date, code, acc_q, acc_v, dev, omset}], "meta": []}, nilai excl. tax (total_nett_amount_exc_tax).
+OUT = {"rows": [{date, code, acc_q, acc_v, dev, omset}], "meta": []}, nilai incl. tax (total_nett_amount_with_tax),
+sama dengan dashboard Bolttech. Masukan: SLS-007 (TSV) atau ledger operator (CSV, boleh .gz).
 --seed: hasil run sebelumnya (salinan TERBUKA); hari yang ada di file SLS-007 menimpa hari yang sama di seed.
 Kategori dari kode item_group (4 huruf awal) + item_group_desc:
   device  = ET01 Smartphone, ET03 Tablet, ET05 Laptop/Mac (tanpa unit demo)
@@ -11,7 +12,7 @@ Kategori dari kode item_group (4 huruf awal) + item_group_desc:
             True Wireless-Aple & Headphone-Aple (AirPods), Smart Watch-Aple (Apple Watch)
   omset   = semua baris store itu.
 """
-import csv, json, sys
+import csv, gzip, json, sys
 
 # shortcut: daftar 11 store Ade ditulis tetap; ubah bila STO berubah.
 STORES = {'X008', 'X009', 'X061', 'X103', 'X109', 'X113', 'X130', 'X136', 'X140', 'X162', 'X181'}
@@ -28,16 +29,17 @@ def kind(code, desc, art):
 
 
 def read(path):
-    lines = open(path, encoding='utf-8', errors='replace').read().splitlines()
+    op = gzip.open if path.endswith('.gz') else open
+    lines = op(path, 'rt', encoding='utf-8', errors='replace').read().splitlines()
     start = next(i for i, l in enumerate(lines) if l.startswith('sales_org'))
     out = {}
-    for r in csv.DictReader(lines[start:], delimiter='\t'):
+    for r in csv.DictReader(lines[start:], delimiter='\t' if '\t' in lines[start] else ','):
         code = (r.get('site_code') or '').strip()
         if code not in STORES:
             continue
         try:
             q = float(r.get('quantity') or 0)
-            v = float(r.get('total_nett_amount_exc_tax') or r.get('total_nett_amount_with_tax') or 0)
+            v = float(r.get('total_nett_amount_with_tax') or 0)
         except ValueError:
             continue
         o = out.setdefault((r['order_date'], code), {'date': r['order_date'], 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0})

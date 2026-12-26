@@ -64,7 +64,7 @@
       <div class="ar-tile__m">MTD ${pct(m[a], m[b])} <span class="ar-tile__s">(${num(m[a])}/${num(m[b])})</span></div>${extra ? extra(day, m) : ''}</div>`;
   };
 
-  // AR & SOB aksesori; MTD dihitung dari hari pertama yang ada datanya (Des 2026 mulai pertengahan bulan)
+  // AR & SOB aksesori; MTD dihitung dari hari pertama yang ada datanya 
   const accTile = (day, m, map, key, note) => {
     if (!day) return `<div class="ar-tile"><div class="ar-tile__k">AR &amp; SOB% Aksesori</div><div class="ar-day__empty">Belum ada data${last(map)}</div></div>`;
     const first = Object.keys(map).filter((k) => k.slice(0, 7) === key.slice(0, 7)).sort()[0];
