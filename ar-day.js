@@ -366,7 +366,7 @@
       const b = bolt[kb], o = op[ko], a = acc[ka];  // trade-in & CNP hanya di Capture (kf)
       const tag = (x) => x === k ? '' : ` · data ${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
       box.innerHTML = `<div class="ar-day__head"><div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store${tag(kb < ko ? kb : ko)}</div>
-        <button type="button" class="btn-mini-pill ar-day__capbtn" aria-label="Capture HD" title="Capture HD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+        <button type="button" class="btn-mini-pill ar-day__capbtn r4-capbtn" aria-label="Capture HD" title="Capture HD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
         <div class="ar-day__grid">
           ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt, mix(acc, kb))}
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}

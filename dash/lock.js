@@ -156,4 +156,41 @@
     if (v && v.key && sessionStorage.getItem('r4lock')) giveKey(v.key);
     else { if (v) logout(); gate(sessionStorage.getItem('r4lock_retry') ? 'Silakan masuk lagi.' : ''); }
   }, function () { gate(''); });
+
+  // Semua tombol Capture HD di semua halaman: ikon kamera saja, kotak membulat bergaris tipis (Adee 26 Des).
+  // Fungsi tombol tidak diubah; teks lama dipakai sebagai aria-label.
+  if (typeof document !== 'undefined') {
+    var CAM = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    var isCap = /^(\uD83D\uDCF7\s*)?capture(\s+hd)?\b/i;
+    var camify = function (root) {
+      if (!root || !root.querySelectorAll) return;
+      var list = root.matches && root.matches('button, a') ? [root] : [];
+      Array.prototype.push.apply(list, root.querySelectorAll('button, a.btn, a[role="button"]'));
+      list.forEach(function (b) {
+        var t = (b.textContent || '').trim();
+        if (b.classList.contains('r4-capbtn') && !t) return;
+        if (!t || t.length > 40 || !isCap.test(t)) return;
+        if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', t.replace(/^\uD83D\uDCF7\s*/, ''));
+        if (!b.title) b.title = 'Capture HD';
+        b.classList.add('r4-capbtn');
+        b.innerHTML = CAM;
+      });
+    };
+    var css = document.createElement('style');
+    css.textContent = 'button.r4-capbtn,a.r4-capbtn{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;' +
+      'display:inline-flex!important;align-items:center;justify-content:center;flex:none;border-radius:12px!important;overflow:hidden;white-space:nowrap;' +
+      'border:1px solid rgba(128,128,128,.32)!important;background:rgba(128,128,128,.12)!important;color:inherit!important;font-size:0!important;line-height:0!important;box-shadow:none!important;gap:0!important}' +
+      'button.r4-capbtn svg,a.r4-capbtn svg{width:18px;height:18px;flex:none}';
+    var start = function () {
+      document.head.appendChild(css);
+      camify(document.body);
+      new MutationObserver(function (ms) {
+        ms.forEach(function (m) {
+          if (m.type === 'characterData') { var el = m.target.parentElement; if (el) camify(el.closest('button, a') || el); return; }
+          m.addedNodes.forEach(function (n) { if (n.nodeType === 1) camify(n); else if (n.parentElement) camify(n.parentElement.closest('button, a') || n.parentElement); });
+        });
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
