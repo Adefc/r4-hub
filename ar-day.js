@@ -5,7 +5,23 @@
   if (!box) return;
   const TSH = 'Ade';
   const PROV = [['Telkomsel', 'tsel'], ['Indosat', 'isat'], ['XL', 'xl']];
-  const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const get = (u, csv) => fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? (csv ? r.text() : r.json()) : null)).catch(() => null);
+  function parseCSV(t) {  // RFC 4180: kutip ganda, koma & baris baru di dalam kutip
+    if (!t) return [];
+    const out = []; let row = [], f = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(f); f = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); out.push(row); row = []; f = ''; }
+      else f += ch;
+    }
+    if (f || row.length) { row.push(f); out.push(row); }
+    const h = out.shift() || [];
+    return out.filter((r) => r.length > 1).map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]])));
+  }
+
   const rows = (j) => (Array.isArray(j) ? j : j && j.rows) || [];
   const pct = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace('.', ',') + '%' : '–');
   const num = (n) => Math.round(n).toLocaleString('id-ID');
@@ -15,7 +31,8 @@
   const load = () => Promise.all([
     get('bolttech/data/stores.json'), get('bolttech/data/info.json'),
     get('operator/data/storedaily.json'), get('operator/data/stores.json'), get('acc/data/acc.json'),
-  ]).then(([bs, bi, od, os, ac]) => {
+    get('financing/data/ti.csv', 1), get('financing/data/trx.csv', 1),
+  ]).then(([bs, bi, od, os, ac, fti, ftrx]) => {
     const bStores = rows(bs).filter((s) => s.tsh === TSH && s.dd);
     const bInfo = rows(bi)[0] || {};
     // Bolttech: dd = "device/tecpro" per hari, dv = nilai TecPro per hari (indeks 0 = tgl 1)
@@ -51,7 +68,13 @@
       o.acc_q += r.acc_q; o.acc_v += r.acc_v; o.dev += r.dev; o.omset += r.omset;
       o.t12 = (o.t12 || 0) + (r.t12 || 0); o.t24 = (o.t24 || 0) + (r.t24 || 0); o.t36 = (o.t36 || 0) + (r.t36 || 0);
     });
-    return { bolt, op, acc, boltS, opS, accS, names, stores: bStores.length };
+    // Trade-in (unit) & CNP (click & pickup: a_onl / sales) per tanggal, dari data Financing
+    const fin = {}, finS = {};
+    const fadd = (r, k, v) => { const o = (fin[r.date] = fin[r.date] || { ti: 0, cnp: 0, sales: 0 }); o[k] += v;
+      const so = ((finS[r.date] = finS[r.date] || {})[r.site] = finS[r.date][r.site] || { ti: 0, cnp: 0, sales: 0 }); so[k] += v; };
+    parseCSV(fti).forEach((r) => { if (codes.has(r.site)) fadd(r, 'ti', +r.ti_q || 0); });
+    parseCSV(ftrx).forEach((r) => { if (codes.has(r.site)) { fadd(r, 'cnp', +r.a_onl || 0); fadd(r, 'sales', +r.sales || 0); } });
+    return { bolt, op, acc, fin, boltS, opS, accS, finS, names, stores: bStores.length };
   });
   let data = load();  // dimuat ulang saat Capture, supaya aplikasi yang lama terbuka tetap pakai file terbaru
 
@@ -89,20 +112,22 @@
   };
 
   // Capture HD: tabel per store untuk tanggal yang tampil di kartu
-  function capture(D, ka, ko, kb) {
+  function capture(D, ka, ko, kb, kf) {
     const lab = (x) => `${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
     const codes = Object.keys(D.names).sort((a, b) => D.names[a].localeCompare(D.names[b]));
-    const A = D.accS[ka] || {}, O = D.opS[ko] || {}, B = D.boltS[kb] || {};
+    const A = D.accS[ka] || {}, O = D.opS[ko] || {}, B = D.boltS[kb] || {}, F = D.finS[kf] || {};
     const p1 = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace('.', ',') + '%' : '–');
     const cols = [
       ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`], ka],
       ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v)], ka],
       ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`], ko],
       ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`], kb],
+      ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, ''], kf],
+      ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp)], kf],
     ];
     const sum = (m, f) => Object.values(m).reduce((t, x) => { f.forEach((k) => { t[k] = (t[k] || 0) + (x[k] || 0); }); return t; }, {});
-    const list = codes.map((c) => ({ n: D.names[c], a: A[c], o: O[c], b: B[c] }))
-      .concat([{ n: 'Total Ade Fajri', tot: 1, a: D.acc[ka], o: sum(O, ['qty', 'dev']), b: sum(B, ['tec', 'dev']) }]);
+    const list = codes.map((c) => ({ n: D.names[c], a: A[c], o: O[c], b: B[c], f: F[c] }))
+      .concat([{ n: 'Total Ade Fajri', tot: 1, a: D.acc[ka], o: sum(O, ['qty', 'dev']), b: sum(B, ['tec', 'dev']), f: D.fin[kf] }]);
     const font = getComputedStyle(document.body).fontFamily;
     // kolom nama selebar nama terpanjang, semua baris satu ukuran & gaya (tanpa dipadatkan)
     const mc = document.createElement('canvas').getContext('2d');
@@ -122,6 +147,11 @@
     if (ad) {
       tiles.push({ k: 'AR Acc', v: pctN(ad.acc_q, ad.dev), mv: pctN(am.acc_q, am.dev), s: `${num(ad.acc_q)} acc / ${num(ad.dev)} device`, m: `(${num(am.acc_q)}/${num(am.dev)})`, x: [] });
       tiles.push({ k: 'SOB% Acc', v: pctN(ad.acc_v, ad.omset), mv: pctN(am.acc_v, am.omset), s: `${rp(ad.acc_v)} / ${rp(ad.omset)} omset`, m: `(${rp(am.acc_v)})`, x: [] });
+    }
+    const fd = D.fin[kf], fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales']);
+    if (fd) {
+      tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
+      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: 0.03, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · target 3%`, m: `(${rp(fm.cnp)}) ${p1(fm.cnp, fm.sales)} MTD`, mtxt: p1(fm.cnp, fm.sales), x: [] });
     }
     const th = (t) => 86 + t.x.length * 18 + (t.x.length ? 8 : 0);
     const S = 3, PAD = 16, GX = 14, LW = 310, CW = 92, RH = 40;
@@ -145,9 +175,10 @@
       c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, h, 12) : c.rect(PAD, ly, LW, h); c.fillStyle = '#1a2232'; c.fill();
       c.textAlign = 'left';
       c.fillStyle = '#94a3b8'; c.font = `700 12px ${font}`; c.fillText(t.k, PAD + 14, ly + 22);
-      c.fillStyle = t.v == null || t.mv == null ? '#f8fafc' : t.v >= t.mv ? '#4ade80' : '#f87171'; c.font = `800 24px ${font}`; c.fillText(fmt(t.v), PAD + 14, ly + 50);
+      const up = t.txt ? t.up : t.v == null || t.mv == null ? null : t.v >= t.mv;
+      c.fillStyle = up == null ? '#f8fafc' : up ? '#4ade80' : '#f87171'; c.font = `800 24px ${font}`; c.fillText(t.txt || fmt(t.v), PAD + 14, ly + 50);
       c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; c.fillText(t.s, PAD + 14, ly + 67);
-      c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = `MTD ${fmt(t.mv)} `; c.fillText(mt, PAD + 14, ly + 82);
+      c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = t.txt ? 'MTD ' : `MTD ${t.mtxt || fmt(t.mv)} `; c.fillText(mt, PAD + 14, ly + 82);
       c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, PAD + 14 + mc.measureText(mt).width + 2, ly + 82);
       t.x.forEach((line, i) => { c.fillStyle = '#cbd5e1'; c.font = `500 11px ${font}`; c.fillText(line, PAD + 14, ly + 104 + i * 18, LW - 28); });
       ly += h + 10;
@@ -186,12 +217,13 @@
     if (!(d instanceof Date)) return;
     const k = iso(d);
     data.then((D) => {
-      const { bolt, op, acc, stores } = D;
+      const { bolt, op, acc, fin, stores } = D;
       // tanggal hari ini/mendatang belum punya data (run harian = s/d kemarin): tampilkan tanggal data terakhir
       const top = (map) => Object.keys(map).sort().pop() || '';
       const kb = !bolt[k] && k > top(bolt) ? top(bolt) : k, ko = !op[k] && k > top(op) ? top(op) : k;
       const ka = !acc[k] && k > top(acc) ? top(acc) : k;
-      const b = bolt[kb], o = op[ko], a = acc[ka];
+      const kf = !fin[k] && k > top(fin) ? top(fin) : k;
+      const b = bolt[kb], o = op[ko], a = acc[ka];  // trade-in & CNP hanya di Capture (kf)
       const tag = (x) => x === k ? '' : ` · data ${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
       box.innerHTML = `<div class="ar-day__head"><div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store${tag(kb < ko ? kb : ko)}</div>
         <button type="button" class="btn-mini-pill ar-day__capbtn">📷 Capture HD</button></div>
@@ -200,7 +232,7 @@
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
           ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
-      box.querySelector('.ar-day__capbtn').addEventListener('click', () => { data = load(); data.then((N) => capture(N, ka, ko, kb)); });
+      box.querySelector('.ar-day__capbtn').addEventListener('click', () => { data = load(); data.then((N) => capture(N, ka, ko, kb, kf)); });
     });
   }
   document.addEventListener('cal:pick', (e) => show(e.detail));

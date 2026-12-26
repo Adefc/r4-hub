@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=32" />
   <script>
     // HP dengan mode "Situs desktop" aktif: halaman dirender selebar ~980px lalu dikecilkan, jadi tulisan kekecilan.
     // Deteksi HP (layar sentuh saja, layar sempit) lalu perbesar halaman ke lebar layar asli dan pakai tata letak HP.
@@ -464,9 +464,6 @@
         </div>
       </section>
 
-      <!-- Toko yang butuh perhatian (attn.js): 11 store Ade x instrumen, sel merah = tertinggal -->
-      <section class="card glass attn-card" id="attnCard" aria-label="Toko yang butuh perhatian" hidden></section>
-
       <!-- Top Asymmetric Hero Grid (Sorvo .home__hero: 1.4fr / 1fr) -->
       <section class="home__hero" id="kalender-aktif" aria-label="Kalender Aktif dan To-Do List">
         <!-- Left Card: Kalender Aktif Bulan Ini -->
@@ -633,8 +630,7 @@
   </div>
   <script src="app.js?v=21" defer></script>
   <script src="news.js?v=4" defer></script>
-  <script src="attn.js?v=3" defer></script>
-  <script src="ar-day.js?v=11" defer></script>
+  <script src="ar-day.js?v=12" defer></script>
   <script>
     (function () {
       var done = function () { var b = document.getElementById('bootLoader'); if (b && !b.classList.contains('is-done')) { b.classList.add('is-done'); document.dispatchEvent(new Event('boot:done')); setTimeout(function () { b.remove(); }, 500); } };
