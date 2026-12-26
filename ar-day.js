@@ -49,6 +49,7 @@
       (accS[r.date] = accS[r.date] || {})[r.code] = r;
       const o = (acc[r.date] = acc[r.date] || { acc_q: 0, acc_v: 0, dev: 0, omset: 0 });
       o.acc_q += r.acc_q; o.acc_v += r.acc_v; o.dev += r.dev; o.omset += r.omset;
+      o.t12 = (o.t12 || 0) + (r.t12 || 0); o.t24 = (o.t24 || 0) + (r.t24 || 0); o.t36 = (o.t36 || 0) + (r.t36 || 0);
     });
     return { bolt, op, acc, boltS, opS, accS, names, stores: bStores.length };
   });
@@ -135,6 +136,14 @@
     if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
   }
 
+  // product mix TecPro 24 bulan = qty 24 bln / qty 12+24+36 bln (data dari acc.json, aturan durasi = dashboard Bolttech)
+  const mix = (acc, key) => {
+    const a = acc[key];
+    if (!a || !(a.t12 + a.t24 + a.t36)) return null;
+    const m = mtd(acc, key, ['t12', 't24', 't36']);
+    return () => `<div class="ar-tile__m">Mix 24 bln ${pct(a.t24, a.t12 + a.t24 + a.t36)} <span class="ar-tile__s">(${num(a.t24)}/${num(a.t12 + a.t24 + a.t36)}) · MTD ${pct(m.t24, m.t12 + m.t24 + m.t36)}</span></div>`;
+  };
+
   function show(d) {
     if (!(d instanceof Date)) return;
     const k = iso(d);
@@ -149,7 +158,7 @@
       box.innerHTML = `<div class="ar-day__head"><div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store${tag(kb < ko ? kb : ko)}</div>
         <button type="button" class="btn-mini-pill ar-day__capbtn">📷 Capture HD</button></div>
         <div class="ar-day__grid">
-          ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt)}
+          ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt, mix(acc, kb))}
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
           ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
