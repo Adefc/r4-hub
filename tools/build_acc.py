@@ -3,8 +3,9 @@
 
   python3 -I tools/build_acc.py OUT.json [--seed OLD.json] SLS-007_hari1.tsv [SLS-007_hari2.tsv ...]
 
-OUT = {"rows": [{date, code, acc_q, acc_v, dev, omset}], "meta": []}, nilai incl. tax (total_nett_amount_with_tax),
-sama dengan dashboard Bolttech. Masukan: SLS-007 (TSV) atau ledger operator (CSV, boleh .gz).
+OUT = {"rows": [{date, code, acc_q, acc_v, dev, omset}], "meta": []}, nilai excl. tax (permintaan Adee 26 Des,
+sama dengan tabel review hariannya). Masukan: SLS-007 (TSV, kolom total_nett_amount_exc_tax) atau ledger operator
+(CSV, boleh .gz, tanpa kolom excl.: dipakai with_tax / 1,11; dicek 17-19 Des, semua baris 11 store ini PPN 11%).
 --seed: hasil run sebelumnya (salinan TERBUKA); hari yang ada di file SLS-007 menimpa hari yang sama di seed.
 Kategori dari kode item_group (4 huruf awal) + item_group_desc:
   device  = ET01 Smartphone, ET03 Tablet, ET05 Laptop/Mac (tanpa unit demo)
@@ -39,7 +40,7 @@ def read(path):
             continue
         try:
             q = float(r.get('quantity') or 0)
-            v = float(r.get('total_nett_amount_with_tax') or 0)
+            v = float(r['total_nett_amount_exc_tax'] or 0) if 'total_nett_amount_exc_tax' in r else float(r.get('total_nett_amount_with_tax') or 0) / 1.11
         except ValueError:
             continue
         o = out.setdefault((r['order_date'], code), {'date': r['order_date'], 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0})
