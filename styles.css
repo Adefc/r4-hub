@@ -1858,6 +1858,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .focus-add[open] > summary { margin-bottom: 10px; }
 .focus-chev { display: inline-block; font-size: 13px; transition: transform .2s; }
 .focus-add[open] .focus-chev { transform: rotate(180deg); }
+/* tombol hapus (×) hanya muncul saat isian dibuka lewat + Tambahkan */
+.focus-box .focus-del { display: none; }
+.focus-box:has(.focus-add[open]) .focus-del { display: inline-flex; }
 /* jarak chip teritori di bawah kartu harian */
 .ar-day + .region-chips { margin-top: 20px; }
 .region-chips { gap: 8px 10px; }

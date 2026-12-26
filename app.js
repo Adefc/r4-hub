@@ -653,6 +653,7 @@
         if (f.op === 'Lainnya') { focusLabel.value = f.label; focusColor.value = f.color; }
         syncCustomFields();
         focusSave.textContent = 'Ubah';
+        const add = document.querySelector('.focus-add'); if (add) add.open = true;  // ubah fokus = buka isian
         renderFocusList();
       });
       const del = document.createElement('button');
@@ -661,6 +662,7 @@
       del.setAttribute('aria-label', `Hapus fokus ${f.label}`);
       del.textContent = '×';
       del.addEventListener('click', () => {
+        if (!confirm(`Hapus fokus ${f.label}?`)) return;
         focusRanges.splice(i, 1);
         saveFocus();
       });
