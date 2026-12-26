@@ -65,16 +65,16 @@
   };
 
   // AR & SOB aksesori; MTD dihitung dari hari pertama yang ada datanya (Des 2026 mulai pertengahan bulan)
-  const accTile = (day, m, map, key) => {
+  const accTile = (day, m, map, key, note) => {
     if (!day) return `<div class="ar-tile"><div class="ar-tile__k">AR &amp; SOB% Aksesori</div><div class="ar-day__empty">Belum ada data${last(map)}</div></div>`;
     const first = Object.keys(map).filter((k) => k.slice(0, 7) === key.slice(0, 7)).sort()[0];
     const from = first && +first.slice(8) > 1 ? ` <span class="ar-tile__s">· dari ${+first.slice(8)} ${MON[+first.slice(5, 7) - 1]}</span>` : '';
     const cls = (a, b, ma, mb) => (!b ? '' : a / b >= (mb ? ma / mb : 0) ? 'ar-up' : 'ar-dn');
-    return `<div class="ar-tile"><div class="ar-tile__k">AR Aksesori</div>
+    return `<div class="ar-tile"><div class="ar-tile__k">AR Aksesori${note}</div>
       <div class="ar-tile__v ${cls(day.acc_q, day.dev, m.acc_q, m.dev)}">${pct(day.acc_q, day.dev)}</div>
       <div class="ar-tile__s">${num(day.acc_q)} aksesori / ${num(day.dev)} device</div>
       <div class="ar-tile__m">MTD ${pct(m.acc_q, m.dev)} <span class="ar-tile__s">(${num(m.acc_q)}/${num(m.dev)})</span>${from}</div></div>
-      <div class="ar-tile"><div class="ar-tile__k">SOB% Aksesori</div>
+      <div class="ar-tile"><div class="ar-tile__k">SOB% Aksesori${note}</div>
       <div class="ar-tile__v ${cls(day.acc_v, day.omset, m.acc_v, m.omset)}">${pct(day.acc_v, day.omset)}</div>
       <div class="ar-tile__s">${rp(day.acc_v)} / ${rp(day.omset)} omset</div>
       <div class="ar-tile__m">MTD ${pct(m.acc_v, m.omset)} <span class="ar-tile__s">(${rp(m.acc_v)})</span>${from}</div></div>`;
@@ -94,7 +94,7 @@
         <div class="ar-day__grid">
           ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt)}
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
-          ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka)}
+          ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
     });
   }
