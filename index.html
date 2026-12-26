@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <link rel="stylesheet" href="styles.css?v=34" />
   <script>
     // HP dengan mode "Situs desktop" aktif: halaman dirender selebar ~980px lalu dikecilkan, jadi tulisan kekecilan.
     // Deteksi HP (layar sentuh saja, layar sempit) lalu perbesar halaman ke lebar layar asli dan pakai tata letak HP.
@@ -494,8 +494,8 @@
             <span><i class="leg-dot leg-tsel"></i>Fokus Telkomsel</span>
           </div>
 
-          <div class="focus-box" aria-label="Fokus per tanggal">
-            <div class="focus-head"><span class="todo-heading">Fokus Bulan Ini</span><span class="focus-hint">Tersimpan di HP ini</span></div>
+          <details class="focus-box" aria-label="Fokus per tanggal">
+            <summary class="focus-head"><span class="todo-heading">Fokus Bulan Ini</span><span class="focus-hint">Tersimpan di HP ini <span class="focus-chev" aria-hidden="true">▾</span></span></summary>
             <ul class="focus-list" id="focusList"></ul>
             <form class="focus-form" id="focusForm">
               <label class="focus-field"><span>Mulai</span><input type="date" id="focusStart" class="todo-input" required /></label>
@@ -508,7 +508,7 @@
               </div>
               <button type="submit" class="btn-accent-pill btn-todo-add" id="focusSave">+ Simpan</button>
             </form>
-          </div>
+          </details>
         </div>
 
         <!-- Right Card: Status Tanggal Terpilih + review harian -->
