@@ -192,8 +192,8 @@
     const fd = D.fin[kf], fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales', 'fn']);
     if (fd) {
       tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0 ? null : false, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
-      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [] });
-      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), std: STD.fin, s: `${rp(fd.fn)} / ${rp(fd.sales)} sales${finStd ? ' · avg area ' + finStd : ''}`, m: `(${rp(fm.fn)})`, x: [] });
+      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [], side: 1 });
+      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), std: STD.fin, s: `${rp(fd.fn)} / ${rp(fd.sales)} sales${finStd ? ' · avg area ' + finStd : ''}`, m: `(${rp(fm.fn)})`, x: [], side: 1 });
     }
     // catatan otomatis di bawah tabel: toko tanpa jualan, di bawah standar, terbaik
     const has = (m) => Object.keys(m).length > 0;
@@ -229,7 +229,9 @@
     const th = (t) => 86 + t.x.length * 18 + (t.x.length ? 8 : 0);
     const S = 3, PAD = 16, GX = 14, LW = 310, CW = 92, RH = 40;
     const TX = PAD + LW + GX, TW = NW + CW * cols.length, W = TX + TW + PAD;
-    const leftH = tiles.reduce((h, t) => h + th(t) + 10, 0);
+    // SOB CNP & Financing area (side) pindah ke bawah Catatan di kolom kanan (Adee 26 Des), sisanya di kiri
+    const leftT = tiles.filter((t) => !t.side), sideT = tiles.filter((t) => t.side);
+    const leftH = leftT.reduce((h, t) => h + th(t) + 10, 0);
     // bungkus catatan per baris sesuai lebar gambar
     // catatan di ruang kosong bawah tabel per store (kolom kanan), huruf kecil
     mc.font = `500 10.5px ${font}`;
@@ -237,7 +239,8 @@
     const nl = notes.map(wrap);
     const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 14 + 5, 0) : 0;
     const GH = 24, NY = 90 + GH + RH * (list.length + 1) + 10;
-    const BODY = Math.max(96 + leftH, NY + NH);
+    const SY = NY + (NH ? NH + 4 : 0), SH = sideT.length ? Math.max(...sideT.map(th)) : 0;
+    const BODY = Math.max(96 + leftH, SH ? SY + SH + 6 : NY + NH);
     const H = BODY + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
@@ -250,20 +253,20 @@
     c.fillStyle = '#94a3b8'; c.font = `500 11px ${font}`;
     c.fillText(same ? 'AR & SOB% Acc · AR Operator · AR Bolttech' : `Acc ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, PAD, 74);
     // kartu area
-    let ly = 90;
-    tiles.forEach((t) => {
-      const h = th(t);
-      c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, h, 12) : c.rect(PAD, ly, LW, h); c.fillStyle = '#1a2232'; c.fill();
+    const drawTile = (t, X, Y, w, h) => {
+      c.beginPath(); c.roundRect ? c.roundRect(X, Y, w, h, 12) : c.rect(X, Y, w, h); c.fillStyle = '#1a2232'; c.fill();
       c.textAlign = 'left';
-      c.fillStyle = '#94a3b8'; c.font = `700 12px ${font}`; c.fillText(t.k, PAD + 14, ly + 22);
+      c.fillStyle = '#94a3b8'; c.font = `700 12px ${font}`; c.fillText(t.k, X + 14, Y + 22);
       const up = t.txt ? t.up : t.v == null || t.std == null ? null : t.v >= t.std;
-      c.fillStyle = up == null ? '#f8fafc' : up ? GOOD : BAD; c.font = `800 24px ${font}`; c.fillText(t.txt || fmt(t.v), PAD + 14, ly + 50);
-      c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; c.fillText(t.s, PAD + 14, ly + 67);
-      c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = t.txt ? 'MTD ' : `MTD ${fmt(t.mv)} `; c.fillText(mt, PAD + 14, ly + 82);
-      c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, PAD + 14 + mc.measureText(mt).width + 2, ly + 82);
-      t.x.forEach((line, i) => { c.fillStyle = '#cbd5e1'; c.font = `500 11px ${font}`; c.fillText(line, PAD + 14, ly + 104 + i * 18, LW - 28); });
-      ly += h + 10;
-    });
+      c.fillStyle = up == null ? '#f8fafc' : up ? GOOD : BAD; c.font = `800 24px ${font}`; c.fillText(t.txt || fmt(t.v), X + 14, Y + 50);
+      c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; c.fillText(t.s, X + 14, Y + 67, w - 28);
+      c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = t.txt ? 'MTD ' : `MTD ${fmt(t.mv)} `; c.fillText(mt, X + 14, Y + 82);
+      c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, X + 14 + mc.measureText(mt).width + 2, Y + 82);
+      t.x.forEach((line, i) => { c.fillStyle = '#cbd5e1'; c.font = `500 11px ${font}`; c.fillText(line, X + 14, Y + 104 + i * 18, w - 28); });
+    };
+    let ly = 90;
+    leftT.forEach((t) => { const h = th(t); drawTile(t, PAD, ly, LW, h); ly += h + 10; });
+    if (sideT.length) { const sw = (TW - 10 * (sideT.length - 1)) / sideT.length; sideT.forEach((t, i) => drawTile(t, TX + i * (sw + 10), SY, sw, SH)); }
     // tabel per store
     let y = 90;
     // grup kolom (permintaan Adee): Aksesoris | VAS | Lainnya, dengan garis pemisah
