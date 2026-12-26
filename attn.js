@@ -1,7 +1,7 @@
 // "Toko yang butuh perhatian": 11 store Ade, tiap instrumen satu kolom, sel merah = tertinggal.
 // Aturan merah (tanpa target resmi = di bawah rata-rata MTD Ade, sama dengan warna kartu harian):
 //   AR Acc, SOB% Acc, AR Operator, AR Bolttech: nilai hari data terakhir < rata-rata MTD Ade
-//   Trade-in: 0 unit bulan ini · CNP SOB: MTD < 3% (target dashboard Financing)
+//   Trade-in: 0 unit di hari data terakhir · CNP SOB: MTD < 3% (target dashboard Financing)
 //   Financing: MTD % < rata-rata MTD Ade · Google review: ada ulasan bintang 1–3 di tanggal ulasan terakhir
 (function () {
   const box = document.getElementById('attnCard');
@@ -85,7 +85,7 @@
       o.s += +r.sales || 0; o.f += f; o.c += +r.a_onl || 0; fT.s += +r.sales || 0; fT.f += f;
     });
     const tiM = {};
-    parseCSV(fti).filter((r) => r.date.slice(0, 7) === kf.slice(0, 7) && r.date <= kf).forEach((r) => { tiM[r.site] = (tiM[r.site] || 0) + (+r.ti_q || 0); });
+    parseCSV(fti).filter((r) => r.date === kf).forEach((r) => { tiM[r.site] = (tiM[r.site] || 0) + (+r.ti_q || 0); });  // hari data terakhir saja
     C.ti = { h: 'Trade-in', k: kf, v: {} }; C.cnp = { h: 'CNP SOB', k: kf, v: {} }; C.fin = { h: 'Financing', k: kf, v: {} };
     st.forEach(({ code }) => {
       const o = fs[code]; if (!o) return;
@@ -114,7 +114,7 @@
       <button type="button" class="btn-mini-pill attn-cap">📷 Capture HD</button></div>`;
     const tbl = `<div class="attn-wrap"><table class="attn"><thead><tr><th>Store</th>${cols.map((c) => `<th>${c.h}</th>`).join('')}</tr></thead><tbody>
       ${st.map((s) => `<tr><td title="${s.full}">${s.n}</td>${cols.map((c) => { const v = c.v[s.code]; return `<td class="${v && v[1] ? 'bad' : ''}">${v ? v[0] : '–'}</td>`; }).join('')}</tr>`).join('')}
-      </tbody></table></div><div class="attn-note">Merah: di bawah rata-rata MTD Ade (AR, SOB%, Financing), CNP &lt; 3%, trade-in 0 bulan ini, ada ulasan bintang 1–3.</div>`;
+      </tbody></table></div><div class="attn-note">Merah: di bawah rata-rata MTD Ade (AR, SOB%, Financing), CNP &lt; 3%, trade-in 0 unit di hari itu, ada ulasan bintang 1–3.</div>`;
     box.innerHTML = head + tbl;
     box.hidden = false;
 
@@ -145,7 +145,7 @@
         });
       });
       c.textAlign = 'left'; c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
-      c.fillText('Merah: di bawah rata-rata MTD Ade (AR, SOB%, Financing), CNP < 3%, trade-in 0 bulan ini, ulasan bintang 1–3 · Sales Review R4', PAD, H - 12);
+      c.fillText('Merah: di bawah rata-rata MTD Ade (AR, SOB%, Financing), CNP < 3%, trade-in 0 unit di hari itu, ulasan bintang 1–3 · Sales Review R4', PAD, H - 12);
       if (window.r4ShowCapture) window.r4ShowCapture(cv, `perhatian-${ka || kf}.png`, 'Toko yang butuh perhatian');
     });
   });
