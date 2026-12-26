@@ -84,7 +84,7 @@
     const css = '<style>.c{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.16);stroke-width:1}.k,.j,.b{stroke-width:1.6;stroke-linejoin:round}' +
       '.k{fill:rgba(249,115,22,.22);stroke:rgba(251,146,60,.75)}.j{fill:rgba(59,130,246,.24);stroke:rgba(96,165,250,.8)}' +
       '.b{fill:rgba(168,85,247,.32);stroke:rgba(192,132,252,.85)}.d circle{fill:rgba(255,255,255,.9)}</style>';
-    const svg = window.R4MAP.replace(/ class="mp"/, '').replace(/(<svg[^>]*>)/, '$1' + css);
+    const svg = window.R4MAP.replace(/ class="mp"/, ' width="780" height="732"')  // ukuran tetap: potongan sumber pakai koordinat SVG.replace(/(<svg[^>]*>)/, '$1' + css);
     const im = new Image();
     im.onload = () => done(im); im.onerror = () => done(null);
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -252,7 +252,7 @@
     const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 14 + 5, 0) : 0;
     const GH = 24, NY = TOP + GH + RH * (list.length + 1) + 10;
     const SY = NY + (NH ? NH + 4 : 0), SH = sideT.length ? Math.max(...sideT.map(th)) : 0;
-    const BODY = Math.max(TOP + 6 + leftH, SH ? SY + SH + 6 : NY + NH);
+    const BODY = Math.max(TOP + 6 + leftH, SH ? SY + SH + 6 : NY + NH, MAPI ? TOP + leftH + 150 : 0);  // peta butuh tinggi min 150
     const H = BODY + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
@@ -279,16 +279,22 @@
     };
     let ly = TOP;
     leftT.forEach((t) => { const h = th(t); drawTile(t, PAD, ly, LW, h); ly += h + 10; });
-    // ruang kosong di bawah kartu kiri: peta teritori R4 (tajam, cover, sudut membulat)
+    // ruang kosong di bawah kartu kiri: peta 3 teritori R4 (Kalimantan, Jatim, Bali Nusra) utuh + keterangan warna
     const gapH = BODY - ly;
     if (MAPI && gapH > 80) {
-      c.save(); c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, gapH, 12) : c.rect(PAD, ly, LW, gapH); c.clip();
-      c.fillStyle = '#141b29'; c.fillRect(PAD, ly, LW, gapH);
-      const sc = Math.max(LW / 780, gapH / 732), iw = 780 * sc, ih = 732 * sc;
-      // pusatkan di tengah tiga teritori (sekitar x 430, y 430 di peta)
-      const ox = Math.min(0, Math.max(LW - iw, LW / 2 - 430 * sc)), oy = Math.min(0, Math.max(gapH - ih, gapH / 2 - 430 * sc));
-      c.drawImage(MAPI, PAD + ox, ly + oy, iw, ih);
+      c.save(); c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, gapH, 12) : c.rect(PAD, ly, LW, gapH); c.fillStyle = '#1a2232'; c.fill(); c.clip();
+      // potong peta ke kotak ketiga teritori (koordinat SVG), lalu muat utuh (contain)
+      const SX = 170, SYm = 110, SW = 600, SHm = 610;
+      const mh = gapH - 16, mw = Math.min(LW * 0.55, mh * SW / SHm), mh2 = mw * SHm / SW;
+      c.drawImage(MAPI, SX, SYm, SW, SHm, PAD + 10, ly + (gapH - mh2) / 2, mw, mh2);
       c.restore();
+      const lx = PAD + 22 + mw, legend = [['Kalimantan', '#fb923c'], ['Jawa Timur', '#60a5fa'], ['Bali Nusra', '#c084fc']];
+      let lyy = ly + gapH / 2 - (legend.length * 20 + 18) / 2 + 12;
+      c.textAlign = 'left'; c.fillStyle = '#94a3b8'; c.font = `700 12px ${font}`; c.fillText('Region 4', lx, lyy); lyy += 22;
+      legend.forEach(([n, col]) => {
+        c.fillStyle = col; c.beginPath(); c.arc(lx + 5, lyy - 4, 5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#e2e8f0'; c.font = `600 12px ${font}`; c.fillText(n, lx + 16, lyy); lyy += 20;
+      });
     }
     if (sideT.length) { const sw = (TW - 10 * (sideT.length - 1)) / sideT.length; sideT.forEach((t, i) => drawTile(t, TX + i * (sw + 10), SY, sw, SH)); }
     // tabel per store
