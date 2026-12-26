@@ -1967,3 +1967,13 @@ html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transit
 .ar-day__capbtn svg { width: 18px; height: 18px; }
 .ar-day__head .ar-day__cap { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .03em; }
 @media (max-width: 380px) { .ar-day__head .ar-day__cap { font-size: 10.5px; letter-spacing: .01em; } }
+
+/* AR Acc + SOB% Acc satu baris kiri-kanan, ringkas di HP */
+.ar-acc-pair { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ar-acc-pair__note { grid-column: 1 / -1; font-size: 11px; color: var(--muted); margin-bottom: -4px; }
+.ar-acc-pair .ar-tile { padding: 12px; }
+@media (max-width: 480px) {
+  .ar-acc-pair .ar-tile__v { font-size: 21px; }
+  .ar-acc-pair .ar-tile__s, .ar-acc-pair .ar-tile__m { font-size: 11px; line-height: 1.35; }
+  .ar-acc-pair .ar-tile__m { margin-top: 4px; }
+}

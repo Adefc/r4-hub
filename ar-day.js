@@ -118,14 +118,15 @@
     const first = Object.keys(map).filter((k) => k.slice(0, 7) === key.slice(0, 7)).sort()[0];
     const from = first && +first.slice(8) > 1 ? ` <span class="ar-tile__s">· dari ${+first.slice(8)} ${MON[+first.slice(5, 7) - 1]}</span>` : '';
     const cls = (a, b, ma, mb) => (!b ? '' : a / b >= (mb ? ma / mb : 0) ? 'ar-up' : 'ar-dn');
-    return `<div class="ar-tile"><div class="ar-tile__k">AR Acc${note}</div>
+    // AR Acc & SOB% Acc berdampingan dalam satu baris (Adee 26 Des); keterangan tanggal sekali saja
+    return `<div class="ar-acc-pair">${note ? `<div class="ar-acc-pair__note">${note.replace(/^ · /, '')}</div>` : ''}<div class="ar-tile"><div class="ar-tile__k">AR Acc</div>
       <div class="ar-tile__v ${cls(day.acc_q, day.dev, m.acc_q, m.dev)}">${pct(day.acc_q, day.dev)}</div>
       <div class="ar-tile__s">${num(day.acc_q)} acc / ${num(day.dev)} device</div>
       <div class="ar-tile__m">MTD ${pct(m.acc_q, m.dev)} <span class="ar-tile__s">(${num(m.acc_q)}/${num(m.dev)})</span>${from}</div></div>
-      <div class="ar-tile"><div class="ar-tile__k">SOB% Acc${note}</div>
+      <div class="ar-tile"><div class="ar-tile__k">SOB% Acc</div>
       <div class="ar-tile__v ${cls(day.acc_v, day.omset, m.acc_v, m.omset)}">${pct(day.acc_v, day.omset)}</div>
       <div class="ar-tile__s">${rp(day.acc_v)} / ${rp(day.omset)} omset</div>
-      <div class="ar-tile__m">MTD ${pct(m.acc_v, m.omset)} <span class="ar-tile__s">(${rp(m.acc_v)})</span>${from}</div></div>`;
+      <div class="ar-tile__m">MTD ${pct(m.acc_v, m.omset)} <span class="ar-tile__s">(${rp(m.acc_v)})</span>${from}</div></div></div>`;
   };
 
   // Capture HD: tabel per store untuk tanggal yang tampil di kartu
