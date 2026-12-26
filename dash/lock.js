@@ -180,7 +180,9 @@
     css.textContent = 'button.r4-capbtn,a.r4-capbtn{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;' +
       'display:inline-flex!important;align-items:center;justify-content:center;flex:none;border-radius:12px!important;overflow:hidden;white-space:nowrap;' +
       'border:1px solid rgba(128,128,128,.32)!important;background:rgba(128,128,128,.12)!important;color:inherit!important;font-size:0!important;line-height:0!important;box-shadow:none!important;gap:0!important}' +
-      'button.r4-capbtn svg,a.r4-capbtn svg{width:18px;height:18px;flex:none}';
+      'button.r4-capbtn svg,a.r4-capbtn svg{width:18px;height:18px;flex:none}' +
+      // ikon lama dari ::before/::after (Financing, Operator, Bolttech, dll.) disembunyikan: satu kamera saja (Adee 26 Des)
+      '.r4-capbtn::before,.r4-capbtn::after{content:none!important;display:none!important}';
     var start = function () {
       document.head.appendChild(css);
       camify(document.body);
