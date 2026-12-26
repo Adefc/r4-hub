@@ -674,7 +674,7 @@
       </table>
     </div></div>
 
-    <div class='bv-sec bv-noprint' id='store'><h2>Pencapaian per store</h2><p>Klik judul kolom untuk mengurutkan. No-sale = jumlah hari tidak jual TecPro, dihitung dari tanggal terakhir jual sampai tanggal data terakhir (contoh: data s/d 25, terakhir jual tgl 23 = 2 hari). Est. insentif SL = proyeksi akhir bulan (MTD × hari sebulan ÷ hari berjalan): unit 12/24/36 bln × tarif Store Leader channel-nya, tier dari % estimasi revenue TSH-nya + insentif attach rate store. Megastore ikut skema Erafone; Samsung, Huawei dan XL tidak termasuk skema.</p></div>
+    <div class='bv-sec bv-noprint' id='store'><h2>Pencapaian per store</h2><p>Klik judul kolom untuk mengurutkan. No-sale = jumlah hari tidak jual TecPro, dihitung dari tanggal terakhir jual sampai tanggal data terakhir (contoh: data s/d 25, terakhir jual tgl 23 = 2 hari). <span data-nocap>Est. insentif SL = proyeksi akhir bulan (MTD × hari sebulan ÷ hari berjalan): unit 12/24/36 bln × tarif Store Leader channel-nya, tier dari % estimasi revenue TSH-nya + insentif attach rate store. Megastore ikut skema Erafone; Samsung, Huawei dan XL tidak termasuk skema.</span></p></div>
     <div class='bv-toolbar'>
       <label for='bv-f-tsh'>TSH</label>
       <select class='dash-select' id='bv-f-tsh' data-draw='tshfilter' aria-label='Filter TSH' data-source='tsh'></select>
@@ -698,7 +698,7 @@
           <th data-field='ar'><button data-sort='ar'>AR MTD · mingguan</button></th>
           <th class='opt'>Mix · % 24+36 bln</th>
           <th data-field='nosale_days' class='opt'><button data-sort='nosale_days'>No-sale</button></th>
-          <th title='Estimasi insentif Store Leader akhir bulan: per unit (tier revenue channel di TSH) + insentif attach rate'><button data-sort='inc'>Est. insentif SL</button></th>
+          <th data-nocap title='Estimasi insentif Store Leader akhir bulan: per unit (tier revenue channel di TSH) + insentif attach rate'><button data-sort='inc'>Est. insentif SL</button></th>
         </tr></thead>
         <tbody data-draw='storerows'></tbody>
       </table>
@@ -760,5 +760,5 @@
 </div>
 
 <script src='bv-helpers.js'></script>
-<script src='bv-app.js'></script>
+<script src='bv-app.js?v=20261226a'></script>
 <script src="ux.js"></script>
