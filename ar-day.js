@@ -208,8 +208,8 @@
     const fd = D.fin[kf], fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales', 'fn']);
     if (fd) {
       tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0 ? null : false, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
-      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [], side: 1 });
-      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), std: STD.fin, s: `${rp(fd.fn)} / ${rp(fd.sales)} sales${finStd ? ' · avg area ' + finStd : ''}`, m: `(${rp(fm.fn)})`, x: [], side: 1 });
+      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [] });
+      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), std: STD.fin, s: `${rp(fd.fn)} / ${rp(fd.sales)} sales${finStd ? ' · avg area ' + finStd : ''}`, m: `(${rp(fm.fn)})`, x: [] });
     }
     // catatan otomatis di bawah tabel: toko tanpa jualan, di bawah standar, terbaik
     const has = (m) => Object.keys(m).length > 0;
@@ -247,7 +247,8 @@
     const TX = PAD + LW + GX, TW = NW + CW * cols.length, W = TX + TW + PAD;
     // SOB CNP & Financing area (side) pindah ke bawah Catatan di kolom kanan (Adee 26 Des), sisanya di kiri
     const TOP = 54;  // judul tinggal satu baris
-    const leftT = tiles.filter((t) => !t.side), sideT = tiles.filter((t) => t.side);
+    // tukar posisi (Adee 26 Des): semua kartu area di kiri (SOB CNP & Financing di bawah Trade-in), peta di kanan bawah Catatan
+    const leftT = tiles;
     const leftH = leftT.reduce((h, t) => h + th(t) + 10, 0);
     // bungkus catatan per baris sesuai lebar gambar
     // catatan di ruang kosong bawah tabel per store (kolom kanan), huruf kecil
@@ -256,8 +257,8 @@
     const nl = notes.map(wrap);
     const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 14 + 5, 0) : 0;
     const GH = 24, NY = TOP + GH + RH * (list.length + 1) + 10;
-    const SY = NY + (NH ? NH + 4 : 0), SH = sideT.length ? Math.max(...sideT.map(th)) : 0;
-    const BODY = Math.max(TOP + 6 + leftH, SH ? SY + SH + 6 : NY + NH, MAPI ? TOP + leftH + 150 : 0);  // peta butuh tinggi min 150
+    const SY = NY + (NH ? NH + 4 : 0), MH = MAPI ? Math.max(150, TOP + leftH - 10 - SY) : 0;  // peta setinggi sisa kolom kiri, min 150
+    const BODY = Math.max(TOP + 6 + leftH, MH ? SY + MH + 6 : NY + NH);
     const H = BODY + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
@@ -284,17 +285,17 @@
     };
     let ly = TOP;
     leftT.forEach((t) => { const h = th(t); drawTile(t, PAD, ly, LW, h); ly += h + 10; });
-    // ruang kosong di bawah kartu kiri: peta R4 (warna = latar login, tajam); 3 teritori selalu utuh di dalam kotak, sisa kotak diisi peta sekitarnya
-    const gapH = BODY - ly;
-    if (MAPI && gapH > 80) {
-      c.save(); c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, gapH, 12) : c.rect(PAD, ly, LW, gapH); c.fillStyle = '#141b29'; c.fill(); c.clip();
+    // peta R4 di kanan bawah Catatan (warna = latar login, tajam); 3 teritori selalu utuh, sisa kotak diisi peta sekitarnya
+    if (MH) {
       const BX = 170, BY = 115, BW = 610, BH = 625;  // kotak 3 teritori (Kalimantan, Jatim, Bali Nusra s/d Kupang) di koordinat SVG
-      const sc = Math.min((gapH - 12) / BH, (LW - 12) / BW);
-      const ox = PAD + LW / 2 - (BX + BW / 2) * sc, oy = ly + gapH / 2 - (BY + BH / 2) * sc;
+      const sc = Math.min((MH - 12) / BH, (TW - 12) / BW);
+      // kotak peta selebar petanya (plus sedikit peta sekitar), rata kanan
+      const bw = Math.min(TW, Math.max(BW * sc + 140, MH * 1.6)), bx = TX + TW - bw;
+      c.save(); c.beginPath(); c.roundRect ? c.roundRect(bx, SY, bw, MH, 12) : c.rect(bx, SY, bw, MH); c.fillStyle = '#141b29'; c.fill(); c.clip();
+      const ox = bx + bw / 2 - (BX + BW / 2) * sc, oy = SY + MH / 2 - (BY + BH / 2) * sc;
       c.drawImage(MAPI, ox, oy, 780 * sc, 732 * sc);
       c.restore();
     }
-    if (sideT.length) { const sw = (TW - 10 * (sideT.length - 1)) / sideT.length; sideT.forEach((t, i) => drawTile(t, TX + i * (sw + 10), SY, sw, SH)); }
     // tabel per store
     let y = TOP;
     // grup kolom (permintaan Adee): Aksesoris | VAS | Lainnya, dengan garis pemisah
