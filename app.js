@@ -755,21 +755,28 @@
   const focusCaptureBtn = document.getElementById('focusCaptureBtn');
   const capModal = document.getElementById('focusCapModal');
   const capImg = document.getElementById('focusCapImg');
-  let capFile = null;
-  if (focusCaptureBtn && capModal) {
-    focusCaptureBtn.addEventListener('click', () => {
-      const name = 'fokus-' + monthFormatter.format(now).toLowerCase().replace(/\s+/g, '-') + '.png';
-      drawFocusCalendar().toBlob((blob) => {
-        if (!blob) return;
-        capFile = new File([blob], name, { type: 'image/png' });
-        if (capImg.src) URL.revokeObjectURL(capImg.src);
-        capImg.src = URL.createObjectURL(blob);
-        document.getElementById('focusCapShare').hidden = !(navigator.canShare && navigator.canShare({ files: [capFile] }));
-        capModal.hidden = false;
-      }, 'image/png');
-    });
+  let capFile = null, capTitle = '';
+  // pratinjau Capture HD bersama (kalender fokus & kartu AR harian): Bagikan / Simpan PNG
+  window.r4ShowCapture = (canvas, name, title) => {
+    if (!capModal) return;
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      capFile = new File([blob], name, { type: 'image/png' });
+      capTitle = title;
+      if (capImg.src) URL.revokeObjectURL(capImg.src);
+      capImg.src = URL.createObjectURL(blob);
+      document.getElementById('focusCapShare').hidden = !(navigator.canShare && navigator.canShare({ files: [capFile] }));
+      capModal.hidden = false;
+    }, 'image/png');
+  };
+  if (capModal) {
+    if (focusCaptureBtn) {
+      focusCaptureBtn.addEventListener('click', () => {
+        window.r4ShowCapture(drawFocusCalendar(), 'fokus-' + monthFormatter.format(now).toLowerCase().replace(/\s+/g, '-') + '.png', 'Fokus ' + monthFormatter.format(now));
+      });
+    }
     document.getElementById('focusCapShare').addEventListener('click', () => {
-      navigator.share({ files: [capFile], title: 'Fokus ' + monthFormatter.format(now) }).catch(() => {});
+      navigator.share({ files: [capFile], title: capTitle }).catch(() => {});
     });
     document.getElementById('focusCapSave').addEventListener('click', () => {
       const a = document.createElement('a');

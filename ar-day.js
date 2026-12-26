@@ -19,7 +19,7 @@
     const bStores = rows(bs).filter((s) => s.tsh === TSH && s.dd);
     const bInfo = rows(bi)[0] || {};
     // Bolttech: dd = "device/tecpro" per hari, dv = nilai TecPro per hari (indeks 0 = tgl 1)
-    const bolt = {};
+    const bolt = {}, boltS = {};
     const month = (bInfo.cutoff || '').slice(0, 7);
     bStores.forEach((s) => {
       const dd = s.dd.split(';'), dv = (s.dv || '').split(';');
@@ -28,23 +28,29 @@
         const k = `${month}-${String(i + 1).padStart(2, '0')}`;
         const o = (bolt[k] = bolt[k] || { dev: 0, tec: 0, val: 0, n: 0 });
         o.dev += dev || 0; o.tec += tec || 0; o.val += Number(dv[i]) || 0; o.n++;
+        (boltS[k] = boltS[k] || {})[s.code] = { dev: dev || 0, tec: tec || 0 };
       });
     });
-    const codes = new Set(rows(os).filter((s) => s.tsh === TSH).map((s) => s.code));
-    const op = {};
+    const mine = rows(os).filter((s) => s.tsh === TSH && (!s.operator || s.operator === 'SEMUA'));
+    const codes = new Set(mine.map((s) => s.code));
+    const names = {};
+    mine.forEach((s) => { names[s.code] = (s.store || s.code).replace(/^IBOX\s+/i, ''); });
+    const op = {}, opS = {};
     rows(od).forEach((r) => {
       if (!codes.has(r.code)) return;
       const o = (op[r.date] = op[r.date] || { dev: 0, qty: 0, rev: 0 });
       o.dev += r.dev || 0; o.qty += r.qty_all || 0; o.rev += r.rev_all || 0;
+      (opS[r.date] = opS[r.date] || {})[r.code] = { dev: r.dev || 0, qty: r.qty_all || 0 };
       PROV.forEach(([, k]) => { o['r_' + k] = (o['r_' + k] || 0) + (r['rev_' + k] || 0); o['q_' + k] = (o['q_' + k] || 0) + (r['qty_' + k] || 0); });
     });
     // Aksesori (tools/build_acc.py): baris per tanggal & store, sudah khusus 11 store Ade
-    const acc = {};
+    const acc = {}, accS = {};
     rows(ac).forEach((r) => {
+      (accS[r.date] = accS[r.date] || {})[r.code] = r;
       const o = (acc[r.date] = acc[r.date] || { acc_q: 0, acc_v: 0, dev: 0, omset: 0 });
       o.acc_q += r.acc_q; o.acc_v += r.acc_v; o.dev += r.dev; o.omset += r.omset;
     });
-    return { bolt, op, acc, stores: bStores.length };
+    return { bolt, op, acc, boltS, opS, accS, names, stores: bStores.length };
   });
 
   // jumlah s/d tanggal itu (bulan yang sama)
@@ -80,22 +86,73 @@
       <div class="ar-tile__m">MTD ${pct(m.acc_v, m.omset)} <span class="ar-tile__s">(${rp(m.acc_v)})</span>${from}</div></div>`;
   };
 
+  // Capture HD: tabel per store untuk tanggal yang tampil di kartu
+  function capture(D, ka, ko, kb) {
+    const lab = (x) => `${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
+    const codes = Object.keys(D.names).sort((a, b) => D.names[a].localeCompare(D.names[b]));
+    const A = D.accS[ka] || {}, O = D.opS[ko] || {}, B = D.boltS[kb] || {};
+    const p1 = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace('.', ',') + '%' : '–');
+    const cols = [
+      ['AR Aks', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`], ka],
+      ['SOB% Aks', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v)], ka],
+      ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`], ko],
+      ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`], kb],
+    ];
+    const sum = (m, f) => Object.values(m).reduce((t, x) => { f.forEach((k) => { t[k] = (t[k] || 0) + (x[k] || 0); }); return t; }, {});
+    const list = codes.map((c) => ({ n: D.names[c], a: A[c], o: O[c], b: B[c] }))
+      .concat([{ n: 'Total Ade Fajri', tot: 1, a: D.acc[ka], o: sum(O, ['qty', 'dev']), b: sum(B, ['tec', 'dev']) }]);
+    const S = 3, PAD = 16, NW = 150, CW = 92, RH = 40, W = PAD * 2 + NW + CW * cols.length;
+    const H = 96 + RH * (list.length + 1) + 30;
+    const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    const c = cv.getContext('2d'); c.scale(S, S);
+    const font = getComputedStyle(document.body).fontFamily;
+    c.fillStyle = '#111827'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#ff8c42'; c.font = `700 11px ${font}`; c.fillText('REVIEW HARIAN PER STORE · ADE FAJRI', PAD, 28);
+    c.fillStyle = '#f8fafc'; c.font = `700 19px ${font}`;
+    const same = ka === ko && ko === kb;
+    c.fillText(`Data ${lab(same ? ka : (ka || ko || kb))}`, PAD, 54);
+    c.fillStyle = '#94a3b8'; c.font = `500 11px ${font}`;
+    c.fillText(same ? 'AR & SOB% Aksesori · AR Operator · AR Bolttech' : `Aksesori ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, PAD, 74);
+    let y = 90;
+    c.fillStyle = '#1e2636'; c.fillRect(PAD, y, W - 2 * PAD, RH);
+    c.fillStyle = '#cbd5e1'; c.font = `700 11.5px ${font}`; c.textAlign = 'left'; c.fillText('Store', PAD + 8, y + 25);
+    c.textAlign = 'center'; cols.forEach(([h], i) => c.fillText(h, PAD + NW + CW * i + CW / 2, y + 25));
+    list.forEach((r, j) => {
+      y += RH;
+      c.fillStyle = r.tot ? '#3a2a1c' : j % 2 ? '#161d2b' : '#111827'; c.fillRect(PAD, y, W - 2 * PAD, RH);
+      c.textAlign = 'left'; c.fillStyle = r.tot ? '#ffb27a' : '#f1f5f9'; c.font = `${r.tot ? 800 : 600} 12px ${font}`;
+      c.fillText(r.n, PAD + 8, y + 24, NW - 12);
+      c.textAlign = 'center';
+      cols.forEach(([, f], i) => {
+        const [v, sub] = f(r), x = PAD + NW + CW * i + CW / 2;
+        c.fillStyle = r.tot ? '#ffb27a' : '#f8fafc'; c.font = `700 13px ${font}`; c.fillText(v || '–', x, y + 19);
+        c.fillStyle = '#94a3b8'; c.font = `500 9.5px ${font}`; c.fillText(sub || '', x, y + 32);
+      });
+    });
+    c.textAlign = 'left'; c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
+    c.fillText('Aksesori tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
+    if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
+  }
+
   function show(d) {
     if (!(d instanceof Date)) return;
     const k = iso(d);
-    data.then(({ bolt, op, acc, stores }) => {
+    data.then((D) => {
+      const { bolt, op, acc, stores } = D;
       // tanggal hari ini/mendatang belum punya data (run harian = s/d kemarin): tampilkan tanggal data terakhir
       const top = (map) => Object.keys(map).sort().pop() || '';
       const kb = !bolt[k] && k > top(bolt) ? top(bolt) : k, ko = !op[k] && k > top(op) ? top(op) : k;
       const ka = !acc[k] && k > top(acc) ? top(acc) : k;
       const b = bolt[kb], o = op[ko], a = acc[ka];
       const tag = (x) => x === k ? '' : ` · data ${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
-      box.innerHTML = `<div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store${tag(kb < ko ? kb : ko)}</div>
+      box.innerHTML = `<div class="ar-day__head"><div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store${tag(kb < ko ? kb : ko)}</div>
+        <button type="button" class="btn-mini-pill ar-day__capbtn">📷 Capture HD</button></div>
         <div class="ar-day__grid">
           ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt)}
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
           ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
+      box.querySelector('.ar-day__capbtn').addEventListener('click', () => capture(D, ka, ko, kb));
     });
   }
   document.addEventListener('cal:pick', (e) => show(e.detail));

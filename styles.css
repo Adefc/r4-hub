@@ -1888,3 +1888,6 @@ html { -webkit-tap-highlight-color: transparent; }
   background: var(--bg); box-shadow: 0 0 0 32px var(--bg);
   pointer-events: none;
 }
+.ar-day__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ar-day__head .ar-day__cap { margin-bottom: 0; }
+.ar-day__capbtn { flex: none; white-space: nowrap; }
