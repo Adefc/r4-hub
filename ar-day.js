@@ -129,7 +129,9 @@
     // standar per store (koreksi Adee): rata-rata % harian store itu sendiri di rentang yang sama
     const finStdS = {};
     Object.keys(D.finS).forEach((x) => { if (x < fFrom || x > kf) return; Object.entries(D.finS[x]).forEach(([cd, o]) => {
-      if (!(o.sales > 0)) return; const a = (finStdS[cd] = finStdS[cd] || [0, 0]); a[0] += o.fn / o.sales; a[1]++; }); });
+      if (!(o.sales > 0)) return; const a = (finStdS[cd] = finStdS[cd] || [0, 0, 0]); a[0] += o.fn / o.sales; a[1]++; a[2] += o.sales; }); });
+    // L3M sales (Adee): rata-rata sales harian ex-VAT tiap store di rentang yang sama; Total = rata-rata harian area
+    const l3m = (r) => (r.tot ? (fDays.length ? fDays.reduce((t, x) => t + D.fin[x].sales, 0) / fDays.length : null) : finStdS[r.c] ? finStdS[r.c][2] / finStdS[r.c][1] : null);
     const fStd = (r) => (r.tot ? STD.fin : finStdS[r.c] ? finStdS[r.c][0] / finStdS[r.c][1] : null);
     const fSt = (r) => { const sd = fStd(r); return r.f && r.f.sales && sd != null ? (r.f.fn / r.f.sales >= sd ? 1 : -1) : 0; };
     const pc1 = (v) => (v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + '%');
@@ -137,6 +139,8 @@
     const st = (a, b, k) => (b && STD[k] != null ? (a / b >= STD[k] ? 1 : -1) : 0);
     const GOOD = '#8fcfa4', BAD = '#e8a0a0', GOOD_BG = 'rgba(110,180,135,0.13)', BAD_BG = 'rgba(210,120,120,0.15)';
     const cols = [
+      // sales overall hari itu, ex-VAT (sales di data Financing = SLS ex-tax per site)
+      ['Sales', (r) => { const L = l3m(r); return [r.f && rp(r.f.sales), r.f && L != null ? `L3M ${rp(L)}` : '', r.f && L != null ? (r.f.sales >= L ? 1 : -1) : 0]; }, kf],
       ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`, r.a && st(r.a.acc_q, r.a.dev, 'acc')], ka],
       ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v), r.a && st(r.a.acc_v, r.a.omset, 'sob')], ka],
       ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`, r.b && st(r.b.tec, r.b.dev, 'bt')], kb],
@@ -156,7 +160,7 @@
       (r) => r.o && r.o.dev && r.o.qty / r.o.dev / STD.op, (r) => r.b && r.b.dev && r.b.tec / r.b.dev / STD.bt,
       (r) => r.f && r.f.sales && r.f.cnp / r.f.sales / STD.cnp, (r) => r.f && r.f.sales && fStd(r) && r.f.fn / r.f.sales / fStd(r)];
     const rank = (r) => {
-      const met = cols.filter(([h, f]) => (h === 'Trade-in' ? r.f && r.f.ti > 0 : f(r)[2] === 1)).length;
+      const met = cols.filter(([h, f]) => h !== 'Sales' && (h === 'Trade-in' ? r.f && r.f.ti > 0 : f(r)[2] === 1)).length;
       const rs = RAT.map((g) => g(r)).filter((x) => typeof x === 'number');
       return met * 100 + (rs.length ? rs.reduce((t, x) => t + Math.min(x, 3), 0) / rs.length : 0);
     };
@@ -175,6 +179,8 @@
     const od = D.op[ko], om = od && mtd(D.op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x])));
     const ad = D.acc[ka], am = ad && mtd(D.acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']);
     const tiles = [];
+    const sd0 = D.fin[kf], sm0 = sd0 && mtd(D.fin, kf, ['sales']);
+    if (sd0) tiles.push({ k: `Sales overall${kf === ka ? '' : ' · ' + lab(kf)}`, txt: rp(sd0.sales), up: null, s: 'tanpa PPN, 11 store', m: rp(sm0.sales), x: [] });
     if (bd) tiles.push({ k: `AR Bolttech${kb === ka ? '' : ' · ' + lab(kb)}`, v: pctN(bd.tec, bd.dev), mv: pctN(bm.tec, bm.dev), std: STD.bt, s: `${num(bd.tec)} TecPro / ${num(bd.dev)} device · standar 35%`, m: `(${num(bm.tec)}/${num(bm.dev)})`,
       x: ax && (ax.t12 + ax.t24 + ax.t36) ? [`Mix 24 bln ${p1(ax.t24, ax.t12 + ax.t24 + ax.t36)} (${num(ax.t24)}/${num(ax.t12 + ax.t24 + ax.t36)}) · MTD ${p1(axm.t24, axm.t12 + axm.t24 + axm.t36)}`] : [] });
     if (od) tiles.push({ k: `AR Operator${ko === ka ? '' : ' · ' + lab(ko)}`, v: pctN(od.qty, od.dev), mv: pctN(om.qty, om.dev), std: STD.op, s: `${num(od.qty)} paket / ${num(od.dev)} device · standar 30%`, m: `(${num(om.qty)}/${num(om.dev)})`,
@@ -213,7 +219,7 @@
     });
     if (below.length) notes.push('Di bawah standar: ' + below.join(' · '));
     const score = stores.map((r) => {
-      const v = cols.map(([, f]) => f(r)[2]).filter((x) => x === 1 || x === -1);
+      const v = cols.filter(([h]) => h !== 'Sales').map(([, f]) => f(r)[2]).filter((x) => x === 1 || x === -1);
       return { n: r.n, ok: v.filter((x) => x === 1).length, of: v.length };
     }).filter((x) => x.of).sort((a, b) => b.ok / b.of - a.ok / a.of || b.ok - a.ok);
     if (score.length && score[0].ok) {
@@ -261,7 +267,7 @@
     // tabel per store
     let y = 90;
     // grup kolom (permintaan Adee): Aksesoris | VAS | Lainnya, dengan garis pemisah
-    const GROUPS = [['Aksesoris', 0, 2], ['VAS', 2, 4], ['Lainnya', 4, cols.length]];
+    const GROUPS = [['Sales', 0, 1], ['Aksesoris', 1, 3], ['VAS', 3, 5], ['Lainnya', 5, cols.length]];
     GROUPS.forEach(([g, a, b]) => {
       const gx = TX + NW + CW * a, gw = CW * (b - a);
       c.fillStyle = '#26324a'; c.fillRect(gx + 2, y, gw - 4, GH - 4);
