@@ -128,10 +128,15 @@
       ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v), r.a && st(r.a.acc_v, r.a.omset, 'sob')], ka],
       ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`, r.o && st(r.o.qty, r.o.dev, 'op')], ko],
       ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`, r.b && st(r.b.tec, r.b.dev, 'bt')], kb],
-      ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, '', r.f && (r.f.ti ? 0 : -1)], kf],
+      ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, r.f && !r.f.ti && !r.tot ? lastTi(r.c) : '', r.f && (r.f.ti ? 0 : -1)], kf],
       ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp), r.f && st(r.f.cnp, r.f.sales, 'cnp')], kf],
       ['Financing', (r) => [r.f && p1(r.f.fn, r.f.sales), r.f && rp(r.f.fn), 0], kf],  // belum ada standar: tanpa warna, tidak ikut urutan
     ];
+    // trade-in 0 hari itu: tanggal terakhir ada trade-in sebelum tanggal aktif + berapa hari lalu
+    const lastTi = (code) => {
+      const d = Object.keys(D.finS).filter((x) => x < kf && D.finS[x][code] && D.finS[x][code].ti > 0).sort().pop();
+      return d ? `(${lab(d)}, ${Math.round((Date.parse(kf) - Date.parse(d)) / 864e5)} hr)` : '(belum ada)';
+    };
     const sum = (m, f) => Object.values(m).reduce((t, x) => { f.forEach((k) => { t[k] = (t[k] || 0) + (x[k] || 0); }); return t; }, {});
     // urutan store: paling banyak capai standar di atas; seri = rata-rata (nilai ÷ standar)
     const RAT = [(r) => r.a && r.a.dev && r.a.acc_q / r.a.dev / STD.acc, (r) => r.a && r.a.omset && r.a.acc_v / r.a.omset / STD.sob,
