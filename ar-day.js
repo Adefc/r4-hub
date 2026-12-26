@@ -12,7 +12,7 @@
   const rp = (n) => 'Rp ' + (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' jt' : num(n));
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-  const data = Promise.all([
+  const load = () => Promise.all([
     get('bolttech/data/stores.json'), get('bolttech/data/info.json'),
     get('operator/data/storedaily.json'), get('operator/data/stores.json'), get('acc/data/acc.json'),
   ]).then(([bs, bi, od, os, ac]) => {
@@ -52,6 +52,7 @@
     });
     return { bolt, op, acc, boltS, opS, accS, names, stores: bStores.length };
   });
+  let data = load();  // dimuat ulang saat Capture, supaya aplikasi yang lama terbuka tetap pakai file terbaru
 
   // jumlah s/d tanggal itu (bulan yang sama)
   const mtd = (map, key, f) => Object.keys(map).filter((k) => k.slice(0, 7) === key.slice(0, 7) && k <= key)
@@ -72,15 +73,15 @@
 
   // AR & SOB aksesori; MTD dihitung dari hari pertama yang ada datanya 
   const accTile = (day, m, map, key, note) => {
-    if (!day) return `<div class="ar-tile"><div class="ar-tile__k">AR &amp; SOB% Aksesori</div><div class="ar-day__empty">Belum ada data${last(map)}</div></div>`;
+    if (!day) return `<div class="ar-tile"><div class="ar-tile__k">AR &amp; SOB% Acc</div><div class="ar-day__empty">Belum ada data${last(map)}</div></div>`;
     const first = Object.keys(map).filter((k) => k.slice(0, 7) === key.slice(0, 7)).sort()[0];
     const from = first && +first.slice(8) > 1 ? ` <span class="ar-tile__s">· dari ${+first.slice(8)} ${MON[+first.slice(5, 7) - 1]}</span>` : '';
     const cls = (a, b, ma, mb) => (!b ? '' : a / b >= (mb ? ma / mb : 0) ? 'ar-up' : 'ar-dn');
-    return `<div class="ar-tile"><div class="ar-tile__k">AR Aksesori${note}</div>
+    return `<div class="ar-tile"><div class="ar-tile__k">AR Acc${note}</div>
       <div class="ar-tile__v ${cls(day.acc_q, day.dev, m.acc_q, m.dev)}">${pct(day.acc_q, day.dev)}</div>
-      <div class="ar-tile__s">${num(day.acc_q)} aksesori / ${num(day.dev)} device</div>
+      <div class="ar-tile__s">${num(day.acc_q)} acc / ${num(day.dev)} device</div>
       <div class="ar-tile__m">MTD ${pct(m.acc_q, m.dev)} <span class="ar-tile__s">(${num(m.acc_q)}/${num(m.dev)})</span>${from}</div></div>
-      <div class="ar-tile"><div class="ar-tile__k">SOB% Aksesori${note}</div>
+      <div class="ar-tile"><div class="ar-tile__k">SOB% Acc${note}</div>
       <div class="ar-tile__v ${cls(day.acc_v, day.omset, m.acc_v, m.omset)}">${pct(day.acc_v, day.omset)}</div>
       <div class="ar-tile__s">${rp(day.acc_v)} / ${rp(day.omset)} omset</div>
       <div class="ar-tile__m">MTD ${pct(m.acc_v, m.omset)} <span class="ar-tile__s">(${rp(m.acc_v)})</span>${from}</div></div>`;
@@ -93,8 +94,8 @@
     const A = D.accS[ka] || {}, O = D.opS[ko] || {}, B = D.boltS[kb] || {};
     const p1 = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace('.', ',') + '%' : '–');
     const cols = [
-      ['AR Aks', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`], ka],
-      ['SOB% Aks', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v)], ka],
+      ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`], ka],
+      ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v)], ka],
       ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`], ko],
       ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`], kb],
     ];
@@ -112,7 +113,7 @@
     const same = ka === ko && ko === kb;
     c.fillText(`Data ${lab(same ? ka : (ka || ko || kb))}`, PAD, 54);
     c.fillStyle = '#94a3b8'; c.font = `500 11px ${font}`;
-    c.fillText(same ? 'AR & SOB% Aksesori · AR Operator · AR Bolttech' : `Aksesori ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, PAD, 74);
+    c.fillText(same ? 'AR & SOB% Acc · AR Operator · AR Bolttech' : `Acc ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, PAD, 74);
     let y = 90;
     c.fillStyle = '#1e2636'; c.fillRect(PAD, y, W - 2 * PAD, RH);
     c.fillStyle = '#cbd5e1'; c.font = `700 11.5px ${font}`; c.textAlign = 'left'; c.fillText('Store', PAD + 8, y + 25);
@@ -130,7 +131,7 @@
       });
     });
     c.textAlign = 'left'; c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
-    c.fillText('Aksesori tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
+    c.fillText('Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
     if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
   }
 
@@ -152,7 +153,7 @@
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
           ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
-      box.querySelector('.ar-day__capbtn').addEventListener('click', () => capture(D, ka, ko, kb));
+      box.querySelector('.ar-day__capbtn').addEventListener('click', () => { data = load(); data.then((N) => capture(N, ka, ko, kb)); });
     });
   }
   document.addEventListener('cal:pick', (e) => show(e.detail));
