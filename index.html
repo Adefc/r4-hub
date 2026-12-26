@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=37" />
+  <link rel="stylesheet" href="styles.css?v=39" />
   <script>
     // HP dengan mode "Situs desktop" aktif: halaman dirender selebar ~980px lalu dikecilkan, jadi tulisan kekecilan.
     // Deteksi HP (layar sentuh saja, layar sempit) lalu perbesar halaman ke lebar layar asli dan pakai tata letak HP.
@@ -572,6 +572,16 @@
 
   <!-- GSAP 3 for Sorvo-style Choreographed Motion -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <div class="cap-modal conf-modal" id="focusDelModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="focusDelTitle" aria-describedby="focusDelMsg">
+    <div class="conf-sheet">
+      <h3 class="conf-title" id="focusDelTitle">Yakin mau dihapus?</h3>
+      <p class="conf-msg" id="focusDelMsg"></p>
+      <div class="conf-actions">
+        <button type="button" class="btn-mini-pill" id="focusDelCancel">Batal</button>
+        <button type="button" class="conf-danger" id="focusDelOk">Hapus</button>
+      </div>
+    </div>
+  </div>
   <div class="cap-modal" id="focusCapModal" hidden role="dialog" aria-label="Capture kalender fokus">
     <div class="cap-sheet">
       <img id="focusCapImg" alt="Gambar kalender fokus bulan ini" />
@@ -589,7 +599,7 @@
     document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   </script>
-  <script src="app.js?v=25" defer></script>
+  <script src="app.js?v=27" defer></script>
   <script src="news.js?v=4" defer></script>
   <script src="ar-day.js?v=26" defer></script>
   <script>

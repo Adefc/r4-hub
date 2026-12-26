@@ -560,6 +560,40 @@
   const OP_COLORS = { Indosat: '#f5b800', XL: '#2f6fe4', Telkomsel: '#e0202f' };
   const CUSTOM_COLORS = ['#22c55e', '#a855f7', '#f97316', '#14b8a6', '#ec4899', '#84cc16'];
   const focusListEl = document.getElementById('focusList');
+  // pop-up konfirmasi di halaman (bukan confirm() browser); Batal = pilihan bawaan
+  const r4Confirm = (msg) => new Promise((done) => {
+    const m = document.getElementById('focusDelModal');
+    if (!m) { done(false); return; }
+    const ok = document.getElementById('focusDelOk'), no = document.getElementById('focusDelCancel');
+    document.getElementById('focusDelMsg').textContent = msg;
+    m.hidden = false; requestAnimationFrame(() => m.classList.add('is-in')); no.focus();
+    const end = (v) => {
+      m.classList.remove('is-in'); setTimeout(() => { m.hidden = true; }, 200);
+      ok.removeEventListener('click', yes); no.removeEventListener('click', cancel); m.removeEventListener('click', back); document.removeEventListener('keydown', key);
+      done(v);
+    };
+    const yes = () => end(true), cancel = () => end(false), back = (e) => { if (e.target === m) end(false); }, key = (e) => { if (e.key === 'Escape') end(false); };
+    ok.addEventListener('click', yes); no.addEventListener('click', cancel); m.addEventListener('click', back); document.addEventListener('keydown', key);
+  });
+  // + Tambahkan: buka/tutup isian dengan animasi halus, tombol × ikut muncul (kelas is-edit)
+  (() => {
+    const add = document.querySelector('.focus-add'), box = add && add.closest('.focus-box');
+    if (!add) return;
+    const form = add.querySelector('form'), sum = add.querySelector('summary');
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let anim = null;
+    const set = (open) => {
+      if (anim) anim.cancel();
+      box.classList.toggle('is-edit', open);
+      if (open) add.open = true;
+      if (calm || !form.animate) { add.open = open; return; }
+      const h = form.scrollHeight;
+      anim = form.animate(open ? [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }] : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 260, easing: 'ease' });
+      anim.onfinish = () => { anim = null; if (!open) add.open = false; };
+    };
+    window.r4FocusAdd = (open) => { if (open !== box.classList.contains('is-edit')) set(open); };
+    sum.addEventListener('click', (e) => { e.preventDefault(); set(!box.classList.contains('is-edit')); });
+  })();
   const focusForm = document.getElementById('focusForm');
   const focusStart = document.getElementById('focusStart');
   const focusEnd = document.getElementById('focusEnd');
@@ -663,18 +697,21 @@
         if (f.op === 'Lainnya') { focusLabel.value = f.label; focusColor.value = f.color; }
         syncCustomFields();
         focusSave.textContent = 'Ubah';
-        const add = document.querySelector('.focus-add'); if (add) add.open = true;  // ubah fokus = buka isian
+        if (window.r4FocusAdd) window.r4FocusAdd(true);  // ubah fokus = buka isian
         renderFocusList();
       });
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'focus-del';
       del.setAttribute('aria-label', `Hapus fokus ${f.label}`);
-      del.textContent = '×';
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       del.addEventListener('click', () => {
-        if (!confirm(`Hapus fokus ${f.label}?`)) return;
-        focusRanges.splice(i, 1);
-        saveFocus();
+        // tidak ada yang terhapus kecuali tombol Hapus di pop-up diketuk
+        r4Confirm(`Fokus ${f.label} ${fmtRange(f)} akan dihapus dari kalender.`).then((ok) => {
+          if (!ok) return;
+          focusRanges.splice(i, 1);
+          saveFocus();
+        });
       });
       li.append(pick, del);
       focusListEl.appendChild(li);
