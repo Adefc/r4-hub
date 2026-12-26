@@ -193,12 +193,14 @@
     const TX = PAD + LW + GX, TW = NW + CW * cols.length, W = TX + TW + PAD;
     const leftH = tiles.reduce((h, t) => h + th(t) + 10, 0);
     // bungkus catatan per baris sesuai lebar gambar
-    mc.font = `500 12px ${font}`;
-    const wrap = (t) => t.split(' ').reduce((ls, w) => { const l = ls[ls.length - 1]; if (l && mc.measureText(l + ' ' + w).width < W - PAD * 2 - 28) ls[ls.length - 1] = l + ' ' + w; else ls.push(w); return ls; }, []);
+    // catatan di ruang kosong bawah tabel per store (kolom kanan), huruf kecil
+    mc.font = `500 10.5px ${font}`;
+    const wrap = (t) => t.split(' ').reduce((ls, w) => { const l = ls[ls.length - 1]; if (l && mc.measureText(l + ' ' + w).width < TW - 28) ls[ls.length - 1] = l + ' ' + w; else ls.push(w); return ls; }, []);
     const nl = notes.map(wrap);
-    const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 17 + 6, 0) : 0;
-    const BODY = 96 + Math.max(RH * (list.length + 1), leftH);
-    const H = BODY + NH + 46;
+    const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 14 + 5, 0) : 0;
+    const NY = 90 + RH * (list.length + 1) + 10;
+    const BODY = Math.max(96 + leftH, NY + NH);
+    const H = BODY + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
     const fmt = (v) => (v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + '%');
@@ -244,11 +246,11 @@
     });
     c.textAlign = 'left';
     if (nl.length) {
-      let ny = BODY + 4;
-      c.beginPath(); c.roundRect ? c.roundRect(PAD, ny, W - PAD * 2, NH - 10, 12) : c.rect(PAD, ny, W - PAD * 2, NH - 10); c.fillStyle = '#1a2232'; c.fill();
-      c.fillStyle = '#ffb27a'; c.font = `700 12px ${font}`; c.fillText('Catatan', PAD + 14, ny + 22);
-      ny += 40;
-      nl.forEach((ls) => { ls.forEach((l, i) => { c.fillStyle = i ? '#cbd5e1' : '#e2e8f0'; c.font = `500 12px ${font}`; c.fillText((i ? '   ' : '• ') + l, PAD + 14, ny); ny += 17; }); ny += 6; });
+      let ny = NY;
+      c.beginPath(); c.roundRect ? c.roundRect(TX, ny, TW, NH - 6, 12) : c.rect(TX, ny, TW, NH - 6); c.fillStyle = '#1a2232'; c.fill();
+      c.fillStyle = '#ffb27a'; c.font = `700 11px ${font}`; c.fillText('Catatan', TX + 14, ny + 20);
+      ny += 36;
+      nl.forEach((ls) => { ls.forEach((l, i) => { c.fillStyle = i ? '#cbd5e1' : '#e2e8f0'; c.font = `500 10.5px ${font}`; c.fillText((i ? '   ' : '• ') + l, TX + 14, ny); ny += 14; }); ny += 5; });
     }
     c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
     c.fillText('Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Trade-in 0 = merah', PAD, H - 26);
