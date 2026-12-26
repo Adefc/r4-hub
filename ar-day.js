@@ -70,10 +70,12 @@
     });
     // Trade-in (unit) & CNP (click & pickup: a_onl / sales) per tanggal, dari data Financing
     const fin = {}, finS = {};
-    const fadd = (r, k, v) => { const o = (fin[r.date] = fin[r.date] || { ti: 0, cnp: 0, sales: 0 }); o[k] += v;
-      const so = ((finS[r.date] = finS[r.date] || {})[r.site] = finS[r.date][r.site] || { ti: 0, cnp: 0, sales: 0 }); so[k] += v; };
+    const fadd = (r, k, v) => { const o = (fin[r.date] = fin[r.date] || { ti: 0, cnp: 0, sales: 0, fn: 0 }); o[k] += v;
+      const so = ((finS[r.date] = finS[r.date] || {})[r.site] = finS[r.date][r.site] || { ti: 0, cnp: 0, sales: 0, fn: 0 }); so[k] += v; };
     parseCSV(fti).forEach((r) => { if (codes.has(r.site)) fadd(r, 'ti', +r.ti_q || 0); });
-    parseCSV(ftrx).forEach((r) => { if (codes.has(r.site)) { fadd(r, 'cnp', +r.a_onl || 0); fadd(r, 'sales', +r.sales || 0); } });
+    parseCSV(ftrx).forEach((r) => { if (codes.has(r.site)) { fadd(r, 'cnp', +r.a_onl || 0); fadd(r, 'sales', +r.sales || 0);
+      // financing % = HCI+Indodana+Kredivo+Akulaku+SPayLater+lainnya ÷ sales (sama dashboard Financing)
+      fadd(r, 'fn', ['hci', 'ind', 'kdv', 'akl', 'spl', 'fo'].reduce((t, k) => t + (+r['a_' + k] || 0), 0)); } });
     return { bolt, op, acc, fin, boltS, opS, accS, finS, names, stores: bStores.length };
   });
   let data = load();  // dimuat ulang saat Capture, supaya aplikasi yang lama terbuka tetap pakai file terbaru
@@ -128,6 +130,7 @@
       ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`, r.b && st(r.b.tec, r.b.dev, 'bt')], kb],
       ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, '', r.f && (r.f.ti ? 0 : -1)], kf],
       ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp), r.f && st(r.f.cnp, r.f.sales, 'cnp')], kf],
+      ['Financing', (r) => [r.f && p1(r.f.fn, r.f.sales), r.f && rp(r.f.fn), 0], kf],  // belum ada standar: tanpa warna, tidak ikut urutan
     ];
     const sum = (m, f) => Object.values(m).reduce((t, x) => { f.forEach((k) => { t[k] = (t[k] || 0) + (x[k] || 0); }); return t; }, {});
     // urutan store: paling banyak capai standar di atas; seri = rata-rata (nilai ÷ standar)
@@ -162,10 +165,11 @@
       tiles.push({ k: 'AR Acc', v: pctN(ad.acc_q, ad.dev), mv: pctN(am.acc_q, am.dev), std: STD.acc, s: `${num(ad.acc_q)} acc / ${num(ad.dev)} device · standar 180%`, m: `(${num(am.acc_q)}/${num(am.dev)})`, x: [] });
       tiles.push({ k: 'SOB% Acc', v: pctN(ad.acc_v, ad.omset), mv: pctN(am.acc_v, am.omset), std: STD.sob, s: `${rp(ad.acc_v)} / ${rp(ad.omset)} omset · standar 8%`, m: `(${rp(am.acc_v)})`, x: [] });
     }
-    const fd = D.fin[kf], fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales']);
+    const fd = D.fin[kf], fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales', 'fn']);
     if (fd) {
       tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0 ? null : false, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
       tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [] });
+      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), s: `${rp(fd.fn)} / ${rp(fd.sales)} sales`, m: `(${rp(fm.fn)})`, x: [] });
     }
     // catatan otomatis di bawah tabel: toko tanpa jualan, di bawah standar, terbaik
     const has = (m) => Object.keys(m).length > 0;
