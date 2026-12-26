@@ -412,7 +412,7 @@
 
     if (changed) saveTodosMap(todosMap);
   }
-  setInterval(checkScheduledAlarms, 5000);
+  // To-Do & alarm dihapus 26 Des (Adee tidak memakai); fungsi tetap aman tanpa elemennya
 
   // Calendar rendering (Monday-first)
   const calendarGrid = document.getElementById('calendarGrid');
@@ -500,9 +500,6 @@
         btn.setAttribute('aria-current', 'date');
       }
       const dayKey = getDateKey(currentYear, currentMonth, day);
-      if ((todosMap[dayKey] || []).some((t) => !t.done)) {
-        btn.classList.add('has-todo');
-      }
       const fcs = focusesFor(dayKey);
       if (fcs.length) {
         btn.classList.add('has-focus');

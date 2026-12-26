@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=32" />
+  <link rel="stylesheet" href="styles.css?v=33" />
   <script>
     // HP dengan mode "Situs desktop" aktif: halaman dirender selebar ~980px lalu dikecilkan, jadi tulisan kekecilan.
     // Deteksi HP (layar sentuh saja, layar sempit) lalu perbesar halaman ke lebar layar asli dan pakai tata letak HP.
@@ -237,7 +237,7 @@
       <section class="phead">
         <div class="phead__copy">
           <h1 id="greetingTitle" class="phead__h1">Selamat malam, Tim Region 4</h1>
-          <p class="phead__sub">Pilih dashboard untuk mulai review harian. Pantau tanggal aktif, to-do, dan alarm pengingat di bawah.</p>
+          <p class="phead__sub">Pilih dashboard untuk mulai review harian. Pantau tanggal aktif dan review harian di bawah.</p>
         </div>
         <div class="phead__actions">
           <button type="button" class="btn-glass-pill magnetic" id="todayPillBtn">
@@ -465,7 +465,7 @@
       </section>
 
       <!-- Top Asymmetric Hero Grid (Sorvo .home__hero: 1.4fr / 1fr) -->
-      <section class="home__hero" id="kalender-aktif" aria-label="Kalender Aktif dan To-Do List">
+      <section class="home__hero" id="kalender-aktif" aria-label="Kalender Aktif dan Review Harian">
         <!-- Left Card: Kalender Aktif Bulan Ini -->
         <div class="card glass calendar-card" data-reveal>
           <div class="card-header">
@@ -489,7 +489,6 @@
           <div class="cal-legend">
             <span><i class="leg-dot leg-today"></i>Hari Ini</span>
             <span><i class="leg-dot leg-selected"></i>Terpilih</span>
-            <span><i class="leg-dot leg-todo"></i>Ada Tugas</span>
             <span><i class="leg-dot leg-isat"></i>Fokus Indosat</span>
             <span><i class="leg-dot leg-xl"></i>Fokus XL</span>
             <span><i class="leg-dot leg-tsel"></i>Fokus Telkomsel</span>
@@ -512,7 +511,7 @@
           </div>
         </div>
 
-        <!-- Right Card: Status Tanggal Terpilih + To-Do + Google Calendar + Alarm -->
+        <!-- Right Card: Status Tanggal Terpilih + review harian -->
         <div class="card glass summary-card" id="todo-panel" data-reveal>
           <div class="card-header">
             <div>
@@ -540,51 +539,6 @@
             <div class="region-chip"><span class="chip-dot c-purple"></span>Kalimantan</div>
           </div>
 
-          <!-- To-Do List + Google Calendar + Alarm -->
-          <div class="todo-section" aria-label="To-Do List Tanggal Terpilih">
-            <div class="todo-header">
-              <div class="todo-title-group">
-                <span class="todo-heading">To-Do &amp; Pengingat</span>
-                <span class="todo-count-pill num" id="todoCountPill">0/0</span>
-              </div>
-              <div class="todo-alarm-controls">
-                <button type="button" class="btn-alarm-toggle active" id="alarmToggleBtn" aria-pressed="true" title="Aktifkan / matikan pengingat alarm">
-                  <span id="alarmToggleLabel">🔔 Alarm Aktif</span>
-                </button>
-                <button type="button" class="btn-mini-pill" id="testAlarmBtn" title="Tes suara alarm sekarang">Tes</button>
-              </div>
-            </div>
-
-            <div class="alarm-banner" id="alarmBanner" hidden>
-              <div class="alarm-banner-text">
-                <strong>🔔 Pengingat:</strong> <span id="alarmBannerTitle">--</span>
-              </div>
-              <button type="button" class="btn-mini-pill active" id="stopAlarmBtn">Matikan</button>
-            </div>
-
-            <form class="todo-form" id="todoForm">
-              <input
-                type="text"
-                id="todoInput"
-                class="todo-input"
-                placeholder="Tambah tugas..."
-                maxlength="90"
-                required
-              />
-              <input
-                type="time"
-                id="todoTimeInput"
-                class="todo-time-input"
-                aria-label="Jam alarm (opsional)"
-                title="Jam alarm & Google Calendar"
-              />
-              <button type="submit" class="btn-accent-pill btn-todo-add">+ Tambah</button>
-            </form>
-
-            <ul class="todo-list" id="todoList">
-              <!-- Populated dynamically by app.js -->
-            </ul>
-          </div>
         </div>
       </section>
 
@@ -606,10 +560,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       <span>Kalender</span>
     </a>
-    <a href="#todo-panel" class="tabbar__item" data-tab="todo-panel">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      <span>To-Do</span>
-    </a>
     <a href="#dashboards-list" class="tabbar__item" data-tab="dashboards-list">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Dashboard</span>
@@ -628,7 +578,7 @@
       </div>
     </div>
   </div>
-  <script src="app.js?v=21" defer></script>
+  <script src="app.js?v=22" defer></script>
   <script src="news.js?v=4" defer></script>
   <script src="ar-day.js?v=13" defer></script>
   <script>
