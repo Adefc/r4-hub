@@ -1909,9 +1909,12 @@ img, canvas, svg, video { max-width: 100%; }
 /* 25 Des: latar di belakang header lengket, supaya isi halaman tidak terlihat di celah atas saat scroll.
    Tanpa vw/elemen melebar: di HP mode "situs desktop" halaman di-zoom, dan 100vw membuat halaman melebar. box-shadow tidak menambah lebar halaman. */
 .top::before {
-  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0;
-  height: calc(100% - 40px);
-  background: var(--bg); box-shadow: 0 0 0 32px var(--bg);
+  /* 26 Des: menyatu dengan gradasi halaman: tembus pandang + blur, tepi bawah memudar (bukan garis keras) */
+  content: ""; position: absolute; z-index: -1; left: -32px; right: -32px; top: -40px; bottom: -14px;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent);
   pointer-events: none;
 }
 .ar-day__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -1939,3 +1942,18 @@ img, canvas, svg, video { max-width: 100%; }
 .conf-actions button { min-height: 44px; font-size: 14px; }
 .conf-danger { border: 0; border-radius: 999px; background: #d45b5b; color: #fff; font-weight: 700; font-family: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .conf-modal, .conf-sheet { transition: none; } }
+
+/* header ringkas satu baris saat di-scroll (Adee 26 Des): judul + refresh + kunci */
+.top__in { transition: min-height .22s ease, padding .22s ease; }
+html.is-scrolled .top { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+html.is-scrolled .top__in { min-height: 48px; padding: 6px 12px; flex-wrap: nowrap; animation: r4slim .22s ease; }
+html.is-scrolled .top__mobile-brand { display: flex; }
+html.is-scrolled .crumb,
+html.is-scrolled .search-pill,
+html.is-scrolled #themeToggleBtn,
+html.is-scrolled #jumpTodayBtn,
+html.is-scrolled .live-clock-pill,
+html.is-scrolled .profile-pill { display: none; }
+html.is-scrolled .top__right { width: auto; margin-left: auto; gap: 6px; flex-wrap: nowrap; }
+@keyframes r4slim { from { opacity: .6; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .top__in { transition: none; } html.is-scrolled .top__in { animation: none; } }

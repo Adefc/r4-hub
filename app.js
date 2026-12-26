@@ -122,6 +122,12 @@
   if (monthProgPct) monthProgPct.textContent = `${Math.round(monthPct)}%`;
   if (monthProgFill) monthProgFill.style.width = `${monthPct}%`;
   // tombol refresh di header: cek versi baru (service worker) lalu muat ulang; login tetap selama tab masih sama
+  // header ringkas saat scroll; ambang berbeda naik/turun supaya tidak berkedip
+  const onScroll = () => {
+    const y = window.scrollY, h = document.documentElement, on = h.classList.contains('is-scrolled');
+    if (!on && y > 90) h.classList.add('is-scrolled'); else if (on && y < 24) h.classList.remove('is-scrolled');
+  };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const refreshBtn = document.getElementById('refreshBtn');
   if (refreshBtn) refreshBtn.addEventListener('click', () => {
     refreshBtn.classList.add('is-spin');
