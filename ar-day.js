@@ -264,7 +264,7 @@
     const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 14 + 5, 0) : 0;
     const GH = 24, NY = TOP + GH + RH * (list.length + 1) + 10;
     const SY = NY + (NH ? NH + 4 : 0), SH = sideT.length ? Math.max(...sideT.map(th)) : 0;
-    const BODY = Math.max(TOP + 6 + leftH, SH ? SY + SH + 6 : NY + NH, MAPI ? TOP + leftH + 150 : 0);  // peta butuh tinggi min 150
+    const BODY = Math.max(TOP + 6 + leftH, SH ? SY + SH + 6 : NY + NH, MAPI ? TOP + leftH + 262 : 0);  // peta min 262: zoom sama seperti sebelum kartu AR Operator ikut tampil (Adee 26 Des)
     const H = BODY + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
