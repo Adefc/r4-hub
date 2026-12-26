@@ -38,7 +38,10 @@
   ]).then(([os, od, ac, bs, bi, fsites, ftrx, fti, gnew]) => {
     const mine = rows(os).filter((s) => s.tsh === TSH && (!s.operator || s.operator === 'SEMUA'));
     if (!mine.length) { box.hidden = true; return; }
-    const st = mine.map((s) => ({ code: s.code, n: (s.store || s.code).replace(/^IBOX\s+/i, '') })).sort((a, b) => a.n.localeCompare(b.n));
+    // shortcut: nama pendek 11 store Ade ditulis tetap; store baru tampil dengan nama panjangnya
+    const SHORT = { X008: 'Lippo Kuta', X009: 'Teuku Umar', X061: 'TSM', X103: 'Gatsu', X109: 'Living World', X113: 'Kuta Square',
+      X130: 'Seminyak Village', X136: 'Dewata Udayana', X140: 'Discovery', X162: 'Gianyar', X181: 'Imam Bonjol' };
+    const st = mine.map((s) => ({ code: s.code, full: s.store || s.code, n: SHORT[s.code] || (s.store || s.code).replace(/^IBOX\s+/i, '') })).sort((a, b) => a.n.localeCompare(b.n));
     const codes = new Set(st.map((s) => s.code));
     const C = {};  // kolom: {k: tanggal, v: {code: [nilai teks, merah?]}}
     const lastOf = (list) => list.reduce((m, x) => (x > m ? x : m), '');
@@ -96,7 +99,7 @@
     const rev = parseCSV(gnew);
     const kg = lastOf(rev.map((r) => r.date));
     C.gr = { h: 'Google ★1–3', k: kg, v: {} };
-    const match = (name) => { let best = null, sc = 0; st.forEach((s) => { const w = words(s.n), n = words(name).filter((x) => w.includes(x)).length; if (n > sc) { sc = n; best = s.code; } }); return best; };
+    const match = (name) => { let best = null, sc = 0; st.forEach((s) => { const w = words(s.full + ' ' + s.n), n = words(name).filter((x) => w.includes(x)).length; if (n > sc) { sc = n; best = s.code; } }); return best; };
     const grStores = new Map();
     rev.forEach((r) => { const c = match(r.store); if (c) grStores.set(c, 1); });
     st.forEach(({ code }) => { if (grStores.has(code)) C.gr.v[code] = ['0', false]; });
@@ -110,7 +113,7 @@
       <h2 class="card-title">${red} dari ${st.length} store ada yang merah</h2><div class="attn-sub">${sub}</div></div>
       <button type="button" class="btn-mini-pill attn-cap">📷 Capture HD</button></div>`;
     const tbl = `<div class="attn-wrap"><table class="attn"><thead><tr><th>Store</th>${cols.map((c) => `<th>${c.h}</th>`).join('')}</tr></thead><tbody>
-      ${st.map((s) => `<tr><td>${s.n}</td>${cols.map((c) => { const v = c.v[s.code]; return `<td class="${v && v[1] ? 'bad' : ''}">${v ? v[0] : '–'}</td>`; }).join('')}</tr>`).join('')}
+      ${st.map((s) => `<tr><td title="${s.full}">${s.n}</td>${cols.map((c) => { const v = c.v[s.code]; return `<td class="${v && v[1] ? 'bad' : ''}">${v ? v[0] : '–'}</td>`; }).join('')}</tr>`).join('')}
       </tbody></table></div><div class="attn-note">Merah: di bawah rata-rata MTD Ade (AR, SOB%, Financing), CNP &lt; 3%, trade-in 0 bulan ini, ada ulasan bintang 1–3.</div>`;
     box.innerHTML = head + tbl;
     box.hidden = false;
