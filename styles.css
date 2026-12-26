@@ -1852,12 +1852,22 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 .focus-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rim-low); }
 .focus-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-/* Fokus Bulan Ini tertutup default (Adee 26 Des): ketuk judul untuk buka */
-summary.focus-head { cursor: pointer; list-style: none; margin-bottom: 0; min-height: 40px; }
-summary.focus-head::-webkit-details-marker { display: none; }
-.focus-box[open] > summary.focus-head { margin-bottom: 8px; }
-.focus-chev { display: inline-block; margin-left: 6px; font-size: 14px; transition: transform .2s; }
-.focus-box[open] .focus-chev { transform: rotate(180deg); }
+/* isian Fokus tertutup default (Adee 26 Des): muncul setelah ketuk + Tambahkan */
+.focus-add > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; margin-top: 6px; }
+.focus-add > summary::-webkit-details-marker { display: none; }
+.focus-add[open] > summary { margin-bottom: 10px; }
+.focus-chev { display: inline-block; font-size: 13px; transition: transform .2s; }
+.focus-add[open] .focus-chev { transform: rotate(180deg); }
+/* jarak chip teritori di bawah kartu harian */
+.ar-day + .region-chips { margin-top: 20px; }
+.region-chips { gap: 8px 10px; }
+.region-chip { padding: 7px 12px; line-height: 1.3; }
+/* pas layar HP: tidak ada yang lebih lebar dari layar, zoom terkunci */
+html { overflow-x: hidden; touch-action: manipulation; }
+img, canvas, svg, video { max-width: 100%; }
+.ar-day__grid > *, .grid > *, .col > * { min-width: 0; }
+/* input >= 16px supaya iOS tidak zoom otomatis saat diketuk */
+.focus-field .todo-input, .todo-input, .search-pill input { font-size: 16px; }
 .focus-hint { font-size: 11px; color: var(--muted); }
 .focus-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; padding: 0; }
 .focus-item { display: flex; align-items: center; gap: 6px; }
