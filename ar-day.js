@@ -78,6 +78,17 @@
       fadd(r, 'fn', ['hci', 'ind', 'kdv', 'akl', 'spl', 'fo'].reduce((t, k) => t + (+r['a_' + k] || 0), 0)); } });
     return { bolt, op, acc, fin, boltS, opS, accS, finS, names, stores: bStores.length };
   });
+  // peta 3 teritori (sama dengan latar login, tapi tajam) untuk ruang kosong di Capture HD
+  const mapImg = new Promise((done) => {
+    if (!window.R4MAP) { done(null); return; }
+    const css = '<style>.c{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.16);stroke-width:1}.k,.j,.b{stroke-width:1.6;stroke-linejoin:round}' +
+      '.k{fill:rgba(249,115,22,.22);stroke:rgba(251,146,60,.75)}.j{fill:rgba(59,130,246,.24);stroke:rgba(96,165,250,.8)}' +
+      '.b{fill:rgba(168,85,247,.32);stroke:rgba(192,132,252,.85)}.d circle{fill:rgba(255,255,255,.9)}</style>';
+    const svg = window.R4MAP.replace(/ class="mp"/, '').replace(/(<svg[^>]*>)/, '$1' + css);
+    const im = new Image();
+    im.onload = () => done(im); im.onerror = () => done(null);
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
   let data = load();  // dimuat ulang saat Capture, supaya aplikasi yang lama terbuka tetap pakai file terbaru
 
   // jumlah s/d tanggal itu (bulan yang sama)
@@ -114,7 +125,7 @@
   };
 
   // Capture HD: tabel per store untuk tanggal yang tampil di kartu
-  function capture(D, ka, ko, kb, kf) {
+  function capture(D, ka, ko, kb, kf, MAPI) {
     const lab = (x) => `${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
     const codes = Object.keys(D.names).sort((a, b) => D.names[a].localeCompare(D.names[b]));
     const A = D.accS[ka] || {}, O = D.opS[ko] || {}, B = D.boltS[kb] || {}, F = D.finS[kf] || {};
@@ -268,6 +279,17 @@
     };
     let ly = TOP;
     leftT.forEach((t) => { const h = th(t); drawTile(t, PAD, ly, LW, h); ly += h + 10; });
+    // ruang kosong di bawah kartu kiri: peta teritori R4 (tajam, cover, sudut membulat)
+    const gapH = BODY - ly;
+    if (MAPI && gapH > 80) {
+      c.save(); c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, gapH, 12) : c.rect(PAD, ly, LW, gapH); c.clip();
+      c.fillStyle = '#141b29'; c.fillRect(PAD, ly, LW, gapH);
+      const sc = Math.max(LW / 780, gapH / 732), iw = 780 * sc, ih = 732 * sc;
+      // pusatkan di tengah tiga teritori (sekitar x 430, y 430 di peta)
+      const ox = Math.min(0, Math.max(LW - iw, LW / 2 - 430 * sc)), oy = Math.min(0, Math.max(gapH - ih, gapH / 2 - 430 * sc));
+      c.drawImage(MAPI, PAD + ox, ly + oy, iw, ih);
+      c.restore();
+    }
     if (sideT.length) { const sw = (TW - 10 * (sideT.length - 1)) / sideT.length; sideT.forEach((t, i) => drawTile(t, TX + i * (sw + 10), SY, sw, SH)); }
     // tabel per store
     let y = TOP;
@@ -339,7 +361,7 @@
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
           ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
-      box.querySelector('.ar-day__capbtn').addEventListener('click', () => { data = load(); data.then((N) => capture(N, ka, ko, kb, kf)); });
+      box.querySelector('.ar-day__capbtn').addEventListener('click', () => { data = load(); Promise.all([data, mapImg]).then(([N, M]) => capture(N, ka, ko, kb, kf, M)); });
     });
   }
   document.addEventListener('cal:pick', (e) => show(e.detail));
