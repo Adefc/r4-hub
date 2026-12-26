@@ -54,7 +54,14 @@
       const current = document.documentElement.getAttribute('data-theme') || 'dark';
       const next = current === 'dark' ? 'light' : 'dark';
       localStorage.setItem(THEME_KEY, next);
-      applyTheme(next);
+      // ganti tema halus: cross-fade satu kali (View Transitions), transisi per elemen dimatikan sementara supaya tidak patah-patah
+      const root = document.documentElement;
+      const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (document.startViewTransition && !calm) {
+        root.classList.add('theme-swap');
+        const vt = document.startViewTransition(() => applyTheme(next));
+        vt.finished.finally(() => root.classList.remove('theme-swap'));
+      } else applyTheme(next);
     });
   }
 

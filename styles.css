@@ -1957,3 +1957,7 @@ html.is-scrolled .profile-pill { display: none; }
 html.is-scrolled .top__right { width: auto; margin-left: auto; gap: 6px; flex-wrap: nowrap; }
 @keyframes r4slim { from { opacity: .6; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .top__in { transition: none; } html.is-scrolled .top__in { animation: none; } }
+
+/* ganti tema halus (Adee 26 Des) */
+html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; animation-timing-function: ease; }
