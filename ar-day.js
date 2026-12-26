@@ -230,6 +230,7 @@
     const S = 3, PAD = 16, GX = 14, LW = 310, CW = 92, RH = 40;
     const TX = PAD + LW + GX, TW = NW + CW * cols.length, W = TX + TW + PAD;
     // SOB CNP & Financing area (side) pindah ke bawah Catatan di kolom kanan (Adee 26 Des), sisanya di kiri
+    const TOP = 54;  // judul tinggal satu baris
     const leftT = tiles.filter((t) => !t.side), sideT = tiles.filter((t) => t.side);
     const leftH = leftT.reduce((h, t) => h + th(t) + 10, 0);
     // bungkus catatan per baris sesuai lebar gambar
@@ -238,20 +239,21 @@
     const wrap = (t) => t.split(' ').reduce((ls, w) => { const l = ls[ls.length - 1]; if (l && mc.measureText(l + ' ' + w).width < TW - 28) ls[ls.length - 1] = l + ' ' + w; else ls.push(w); return ls; }, []);
     const nl = notes.map(wrap);
     const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 14 + 5, 0) : 0;
-    const GH = 24, NY = 90 + GH + RH * (list.length + 1) + 10;
+    const GH = 24, NY = TOP + GH + RH * (list.length + 1) + 10;
     const SY = NY + (NH ? NH + 4 : 0), SH = sideT.length ? Math.max(...sideT.map(th)) : 0;
-    const BODY = Math.max(96 + leftH, SH ? SY + SH + 6 : NY + NH);
+    const BODY = Math.max(TOP + 6 + leftH, SH ? SY + SH + 6 : NY + NH);
     const H = BODY + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
     const fmt = (v) => (v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + '%');
     c.fillStyle = '#111827'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#ff8c42'; c.font = `700 11px ${font}`; c.fillText('REVIEW HARIAN · AR COVERAGE ADE FAJRI · 11 STORE', PAD, 28);
-    c.fillStyle = '#f8fafc'; c.font = `700 19px ${font}`;
+    // judul satu baris (Adee 26 Des): Data .. · REVIEW HARIAN .. · AR & SOB ..
     const same = ka === ko && ko === kb;
-    c.fillText(`Data ${lab(same ? ka : (ka || ko || kb))}`, PAD, 54);
-    c.fillStyle = '#94a3b8'; c.font = `500 11px ${font}`;
-    c.fillText(same ? 'AR & SOB% Acc · AR Operator · AR Bolttech' : `Acc ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, PAD, 74);
+    let hx = PAD;
+    const hpart = (txt, color, f) => { c.fillStyle = color; c.font = f; c.fillText(txt, hx, 36); mc.font = f; hx += mc.measureText(txt).width + 12; };
+    hpart(`Data ${lab(same ? ka : (ka || ko || kb))}`, '#f8fafc', `700 19px ${font}`);
+    hpart('REVIEW HARIAN · AR COVERAGE ADE FAJRI · 11 STORE', '#ff8c42', `700 11px ${font}`);
+    hpart(same ? 'AR & SOB% Acc · AR Operator · AR Bolttech' : `Acc ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, '#94a3b8', `500 11px ${font}`);
     // kartu area
     const drawTile = (t, X, Y, w, h) => {
       c.beginPath(); c.roundRect ? c.roundRect(X, Y, w, h, 12) : c.rect(X, Y, w, h); c.fillStyle = '#1a2232'; c.fill();
@@ -264,11 +266,11 @@
       c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, X + 14 + mc.measureText(mt).width + 2, Y + 82);
       t.x.forEach((line, i) => { c.fillStyle = '#cbd5e1'; c.font = `500 11px ${font}`; c.fillText(line, X + 14, Y + 104 + i * 18, w - 28); });
     };
-    let ly = 90;
+    let ly = TOP;
     leftT.forEach((t) => { const h = th(t); drawTile(t, PAD, ly, LW, h); ly += h + 10; });
     if (sideT.length) { const sw = (TW - 10 * (sideT.length - 1)) / sideT.length; sideT.forEach((t, i) => drawTile(t, TX + i * (sw + 10), SY, sw, SH)); }
     // tabel per store
-    let y = 90;
+    let y = TOP;
     // grup kolom (permintaan Adee): Aksesoris | VAS | Lainnya, dengan garis pemisah
     const GROUPS = [['Sales', 0, 1], ['Aksesoris', 1, 3], ['VAS', 3, 5], ['Lainnya', 5, cols.length]];
     GROUPS.forEach(([g, a, b]) => {
