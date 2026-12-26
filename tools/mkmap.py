@@ -37,7 +37,7 @@ adm = json.load(open(NE + '/adm1.geojson'))['features']
 land = json.load(open(NE + '/land.geojson'))['features']
 G = lambda names: [f['geometry'] for f in adm if f['properties'].get('admin') == 'Indonesia' and f['properties'].get('name') in names]
 kal = G({'Kalimantan Barat', 'Kalimantan Tengah', 'Kalimantan Selatan', 'Kalimantan Timur', 'Kalimantan Utara'})
-jat = G({'Jawa Timur'}); bal = G({'Bali'})
+jat = G({'Jawa Timur'}); bal = G({'Bali', 'Nusa Tenggara Barat', 'Nusa Tenggara Timur'})  # Bali Nusra s/d Kupang (Adee 26 Des)
 ctx = path([f['geometry'] for f in land], 1.5, 40)
 w, h = round((E0 - W0) * SC), round((N0 - S0) * SC)
 lab = lambda lon, lat, t, a='middle': '<text x="%d" y="%d" text-anchor="%s">%s</text>' % (*map(round, P(lon, lat)), a, t)

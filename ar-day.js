@@ -287,7 +287,7 @@
     const gapH = BODY - ly;
     if (MAPI && gapH > 80) {
       c.save(); c.beginPath(); c.roundRect ? c.roundRect(PAD, ly, LW, gapH, 12) : c.rect(PAD, ly, LW, gapH); c.fillStyle = '#141b29'; c.fill(); c.clip();
-      const BX = 170, BY = 115, BW = 500, BH = 545;  // kotak 3 teritori (Kalimantan, Jatim, Bali + NTB) di koordinat SVG
+      const BX = 170, BY = 115, BW = 610, BH = 625;  // kotak 3 teritori (Kalimantan, Jatim, Bali Nusra s/d Kupang) di koordinat SVG
       const sc = Math.min((gapH - 12) / BH, (LW - 12) / BW);
       const ox = PAD + LW / 2 - (BX + BW / 2) * sc, oy = ly + gapH / 2 - (BY + BH / 2) * sc;
       c.drawImage(MAPI, ox, oy, 780 * sc, 732 * sc);
