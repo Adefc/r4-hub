@@ -121,7 +121,13 @@
     const p1 = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace('.', ',') + '%' : '–');
     // standar Adee (26 Des): hijau = di atas/sama standar, merah = di bawah; trade-in 0 unit = merah
     const STD = { acc: 1.8, sob: 0.08, op: 0.30, bt: 0.35, cnp: 0.03 };
-    const st = (a, b, k) => (b ? (a / b >= STD[k] ? 1 : -1) : 0);
+    // standar Financing (Adee 26 Des): rata-rata % harian area 3 bulan terakhir (1 tgl dua bulan lalu s/d tanggal aktif)
+    const fy = +kf.slice(0, 4), fmo = +kf.slice(5, 7) - 3;
+    const fFrom = `${fmo < 0 ? fy - 1 : fy}-${String(((fmo + 12) % 12) + 1).padStart(2, '0')}-01`;
+    const fDays = Object.keys(D.fin).filter((x) => x >= fFrom && x <= kf && D.fin[x].sales > 0).sort();
+    STD.fin = fDays.length ? fDays.reduce((t, x) => t + D.fin[x].fn / D.fin[x].sales, 0) / fDays.length : null;
+    const finStd = STD.fin == null ? '' : `${(STD.fin * 100).toFixed(1).replace('.', ',')}%`;
+    const st = (a, b, k) => (b && STD[k] != null ? (a / b >= STD[k] ? 1 : -1) : 0);
     const GOOD = '#8fcfa4', BAD = '#e8a0a0', GOOD_BG = 'rgba(110,180,135,0.13)', BAD_BG = 'rgba(210,120,120,0.15)';
     const cols = [
       ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`, r.a && st(r.a.acc_q, r.a.dev, 'acc')], ka],
@@ -130,7 +136,7 @@
       ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`, r.b && st(r.b.tec, r.b.dev, 'bt')], kb],
       ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, r.f && !r.f.ti && !r.tot ? lastTi(r.c) : '', r.f && (r.f.ti ? 0 : -1)], kf],
       ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp), r.f && st(r.f.cnp, r.f.sales, 'cnp')], kf],
-      ['Financing', (r) => [r.f && p1(r.f.fn, r.f.sales), r.f && rp(r.f.fn), 0], kf],  // belum ada standar: tanpa warna, tidak ikut urutan
+      ['Financing', (r) => [r.f && p1(r.f.fn, r.f.sales), r.f && rp(r.f.fn), r.f && st(r.f.fn, r.f.sales, 'fin')], kf],
     ];
     // trade-in 0 hari itu: tanggal terakhir ada trade-in + jumlah hari, dihitung inklusif (14 s/d 20 = 7 hari, aturan Adee)
     const lastTi = (code) => {
@@ -141,7 +147,7 @@
     // urutan store: paling banyak capai standar di atas; seri = rata-rata (nilai ÷ standar)
     const RAT = [(r) => r.a && r.a.dev && r.a.acc_q / r.a.dev / STD.acc, (r) => r.a && r.a.omset && r.a.acc_v / r.a.omset / STD.sob,
       (r) => r.o && r.o.dev && r.o.qty / r.o.dev / STD.op, (r) => r.b && r.b.dev && r.b.tec / r.b.dev / STD.bt,
-      (r) => r.f && r.f.sales && r.f.cnp / r.f.sales / STD.cnp];
+      (r) => r.f && r.f.sales && r.f.cnp / r.f.sales / STD.cnp, (r) => r.f && r.f.sales && STD.fin && r.f.fn / r.f.sales / STD.fin];
     const rank = (r) => {
       const met = cols.filter(([h, f]) => (h === 'Trade-in' ? r.f && r.f.ti > 0 : f(r)[2] === 1)).length;
       const rs = RAT.map((g) => g(r)).filter((x) => typeof x === 'number');
@@ -174,7 +180,7 @@
     if (fd) {
       tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0 ? null : false, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
       tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [] });
-      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), s: `${rp(fd.fn)} / ${rp(fd.sales)} sales`, m: `(${rp(fm.fn)})`, x: [] });
+      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), std: STD.fin, s: `${rp(fd.fn)} / ${rp(fd.sales)} sales${finStd ? ' · standar ' + finStd : ''}`, m: `(${rp(fm.fn)})`, x: [] });
     }
     // catatan otomatis di bawah tabel: toko tanpa jualan, di bawah standar, terbaik
     const has = (m) => Object.keys(m).length > 0;
@@ -272,7 +278,7 @@
       nl.forEach((ls) => { ls.forEach((l, i) => { c.fillStyle = i ? '#cbd5e1' : '#e2e8f0'; c.font = `500 10.5px ${font}`; c.fillText((i ? '   ' : '• ') + l, TX + 14, ny); ny += 14; }); ny += 5; });
     }
     c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
-    c.fillText('Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Trade-in 0 = merah', PAD, H - 26);
+    c.fillText(`Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Financing ${finStd || '–'}${fDays.length ? ` (rata-rata harian ${lab(fDays[0])}–${lab(kf)})` : ''} · Trade-in 0 = merah`, PAD, H - 26);
     c.fillText('Urutan store: paling banyak capai standar di atas · Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
     if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
   }
