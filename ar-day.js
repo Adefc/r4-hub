@@ -151,7 +151,7 @@
     const fd = D.fin[kf], fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales']);
     if (fd) {
       tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
-      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: 0.03, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · target 3%`, m: `(${rp(fm.cnp)}) ${p1(fm.cnp, fm.sales)} MTD`, mtxt: p1(fm.cnp, fm.sales), x: [] });
+      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: 0.03, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · target 3%`, m: `(${rp(fm.cnp)})`, mtxt: p1(fm.cnp, fm.sales), x: [] });
     }
     const th = (t) => 86 + t.x.length * 18 + (t.x.length ? 8 : 0);
     const S = 3, PAD = 16, GX = 14, LW = 310, CW = 92, RH = 40;
