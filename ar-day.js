@@ -103,11 +103,15 @@
     const sum = (m, f) => Object.values(m).reduce((t, x) => { f.forEach((k) => { t[k] = (t[k] || 0) + (x[k] || 0); }); return t; }, {});
     const list = codes.map((c) => ({ n: D.names[c], a: A[c], o: O[c], b: B[c] }))
       .concat([{ n: 'Total Ade Fajri', tot: 1, a: D.acc[ka], o: sum(O, ['qty', 'dev']), b: sum(B, ['tec', 'dev']) }]);
-    const S = 3, PAD = 16, NW = 150, CW = 92, RH = 40, W = PAD * 2 + NW + CW * cols.length;
+    const font = getComputedStyle(document.body).fontFamily;
+    // kolom nama selebar nama terpanjang, semua baris satu ukuran & gaya (tanpa dipadatkan)
+    const mc = document.createElement('canvas').getContext('2d');
+    mc.font = `800 12px ${font}`;
+    const NW = Math.max(150, ...list.map((r) => mc.measureText(r.n).width)) + 20;
+    const S = 3, PAD = 16, CW = 92, RH = 40, W = PAD * 2 + NW + CW * cols.length;
     const H = 96 + RH * (list.length + 1) + 30;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
-    const font = getComputedStyle(document.body).fontFamily;
     c.fillStyle = '#111827'; c.fillRect(0, 0, W, H);
     c.fillStyle = '#ff8c42'; c.font = `700 11px ${font}`; c.fillText('REVIEW HARIAN PER STORE · ADE FAJRI', PAD, 28);
     c.fillStyle = '#f8fafc'; c.font = `700 19px ${font}`;
@@ -123,7 +127,7 @@
       y += RH;
       c.fillStyle = r.tot ? '#3a2a1c' : j % 2 ? '#161d2b' : '#111827'; c.fillRect(PAD, y, W - 2 * PAD, RH);
       c.textAlign = 'left'; c.fillStyle = r.tot ? '#ffb27a' : '#f1f5f9'; c.font = `${r.tot ? 800 : 600} 12px ${font}`;
-      c.fillText(r.n, PAD + 8, y + 24, NW - 12);
+      c.fillText(r.n, PAD + 8, y + 24);
       c.textAlign = 'center';
       cols.forEach(([, f], i) => {
         const [v, sub] = f(r), x = PAD + NW + CW * i + CW / 2;
