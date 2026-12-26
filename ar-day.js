@@ -14,8 +14,8 @@
 
   const data = Promise.all([
     get('bolttech/data/stores.json'), get('bolttech/data/info.json'),
-    get('operator/data/storedaily.json'), get('operator/data/stores.json'),
-  ]).then(([bs, bi, od, os]) => {
+    get('operator/data/storedaily.json'), get('operator/data/stores.json'), get('acc/data/acc.json'),
+  ]).then(([bs, bi, od, os, ac]) => {
     const bStores = rows(bs).filter((s) => s.tsh === TSH && s.dd);
     const bInfo = rows(bi)[0] || {};
     // Bolttech: dd = "device/tecpro" per hari, dv = nilai TecPro per hari (indeks 0 = tgl 1)
@@ -38,7 +38,13 @@
       o.dev += r.dev || 0; o.qty += r.qty_all || 0; o.rev += r.rev_all || 0;
       PROV.forEach(([, k]) => { o['r_' + k] = (o['r_' + k] || 0) + (r['rev_' + k] || 0); o['q_' + k] = (o['q_' + k] || 0) + (r['qty_' + k] || 0); });
     });
-    return { bolt, op, stores: bStores.length };
+    // Aksesori (tools/build_acc.py): baris per tanggal & store, sudah khusus 11 store Ade
+    const acc = {};
+    rows(ac).forEach((r) => {
+      const o = (acc[r.date] = acc[r.date] || { acc_q: 0, acc_v: 0, dev: 0, omset: 0 });
+      o.acc_q += r.acc_q; o.acc_v += r.acc_v; o.dev += r.dev; o.omset += r.omset;
+    });
+    return { bolt, op, acc, stores: bStores.length };
   });
 
   // jumlah s/d tanggal itu (bulan yang sama)
@@ -58,19 +64,37 @@
       <div class="ar-tile__m">MTD ${pct(m[a], m[b])} <span class="ar-tile__s">(${num(m[a])}/${num(m[b])})</span></div>${extra ? extra(day, m) : ''}</div>`;
   };
 
+  // AR & SOB aksesori; MTD dihitung dari hari pertama yang ada datanya (Des 2026 mulai pertengahan bulan)
+  const accTile = (day, m, map, key) => {
+    if (!day) return `<div class="ar-tile"><div class="ar-tile__k">AR &amp; SOB% Aksesori</div><div class="ar-day__empty">Belum ada data${last(map)}</div></div>`;
+    const first = Object.keys(map).filter((k) => k.slice(0, 7) === key.slice(0, 7)).sort()[0];
+    const from = first && +first.slice(8) > 1 ? ` <span class="ar-tile__s">· dari ${+first.slice(8)} ${MON[+first.slice(5, 7) - 1]}</span>` : '';
+    const cls = (a, b, ma, mb) => (!b ? '' : a / b >= (mb ? ma / mb : 0) ? 'ar-up' : 'ar-dn');
+    return `<div class="ar-tile"><div class="ar-tile__k">AR Aksesori</div>
+      <div class="ar-tile__v ${cls(day.acc_q, day.dev, m.acc_q, m.dev)}">${pct(day.acc_q, day.dev)}</div>
+      <div class="ar-tile__s">${num(day.acc_q)} aksesori / ${num(day.dev)} device</div>
+      <div class="ar-tile__m">MTD ${pct(m.acc_q, m.dev)} <span class="ar-tile__s">(${num(m.acc_q)}/${num(m.dev)})</span>${from}</div></div>
+      <div class="ar-tile"><div class="ar-tile__k">SOB% Aksesori</div>
+      <div class="ar-tile__v ${cls(day.acc_v, day.omset, m.acc_v, m.omset)}">${pct(day.acc_v, day.omset)}</div>
+      <div class="ar-tile__s">${rp(day.acc_v)} / ${rp(day.omset)} omset</div>
+      <div class="ar-tile__m">MTD ${pct(m.acc_v, m.omset)} <span class="ar-tile__s">(${rp(m.acc_v)})</span>${from}</div></div>`;
+  };
+
   function show(d) {
     if (!(d instanceof Date)) return;
     const k = iso(d);
-    data.then(({ bolt, op, stores }) => {
+    data.then(({ bolt, op, acc, stores }) => {
       // tanggal hari ini/mendatang belum punya data (run harian = s/d kemarin): tampilkan tanggal data terakhir
       const top = (map) => Object.keys(map).sort().pop() || '';
       const kb = !bolt[k] && k > top(bolt) ? top(bolt) : k, ko = !op[k] && k > top(op) ? top(op) : k;
-      const b = bolt[kb], o = op[ko];
+      const ka = !acc[k] && k > top(acc) ? top(acc) : k;
+      const b = bolt[kb], o = op[ko], a = acc[ka];
       const tag = (x) => x === k ? '' : ` · data ${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
       box.innerHTML = `<div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store${tag(kb < ko ? kb : ko)}</div>
         <div class="ar-day__grid">
           ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt)}
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
+          ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka)}
         </div>`;
     });
   }
