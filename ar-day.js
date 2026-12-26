@@ -130,7 +130,17 @@
       ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp), r.f && st(r.f.cnp, r.f.sales, 'cnp')], kf],
     ];
     const sum = (m, f) => Object.values(m).reduce((t, x) => { f.forEach((k) => { t[k] = (t[k] || 0) + (x[k] || 0); }); return t; }, {});
+    // urutan store: paling banyak capai standar di atas; seri = rata-rata (nilai ÷ standar)
+    const RAT = [(r) => r.a && r.a.dev && r.a.acc_q / r.a.dev / STD.acc, (r) => r.a && r.a.omset && r.a.acc_v / r.a.omset / STD.sob,
+      (r) => r.o && r.o.dev && r.o.qty / r.o.dev / STD.op, (r) => r.b && r.b.dev && r.b.tec / r.b.dev / STD.bt,
+      (r) => r.f && r.f.sales && r.f.cnp / r.f.sales / STD.cnp];
+    const rank = (r) => {
+      const met = cols.filter(([h, f]) => (h === 'Trade-in' ? r.f && r.f.ti > 0 : f(r)[2] === 1)).length;
+      const rs = RAT.map((g) => g(r)).filter((x) => typeof x === 'number');
+      return met * 100 + (rs.length ? rs.reduce((t, x) => t + Math.min(x, 3), 0) / rs.length : 0);
+    };
     const list = codes.map((c) => ({ c, n: D.names[c], a: A[c], o: O[c], b: B[c], f: F[c] }))
+      .map((r) => ({ ...r, rk: rank(r) })).sort((x, y) => y.rk - x.rk)
       .concat([{ n: 'Total Ade Fajri', tot: 1, a: D.acc[ka], o: sum(O, ['qty', 'dev']), b: sum(B, ['tec', 'dev']), f: D.fin[kf] }]);
     const font = getComputedStyle(document.body).fontFamily;
     // kolom nama selebar nama terpanjang, semua baris satu ukuran & gaya (tanpa dipadatkan)
@@ -254,7 +264,7 @@
     }
     c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
     c.fillText('Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Trade-in 0 = merah', PAD, H - 26);
-    c.fillText('Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
+    c.fillText('Urutan store: paling banyak capai standar di atas · Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
     if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
   }
 
