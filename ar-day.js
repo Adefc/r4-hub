@@ -132,8 +132,8 @@
     const cols = [
       ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`, r.a && st(r.a.acc_q, r.a.dev, 'acc')], ka],
       ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v), r.a && st(r.a.acc_v, r.a.omset, 'sob')], ka],
-      ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`, r.o && st(r.o.qty, r.o.dev, 'op')], ko],
       ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`, r.b && st(r.b.tec, r.b.dev, 'bt')], kb],
+      ['AR Operator', (r) => [r.o && p1(r.o.qty, r.o.dev), r.o && `${num(r.o.qty)}/${num(r.o.dev)}`, r.o && st(r.o.qty, r.o.dev, 'op')], ko],
       ['Trade-in', (r) => [r.f && `${num(r.f.ti)} unit`, r.f && !r.f.ti && !r.tot ? lastTi(r.c) : '', r.f && (r.f.ti ? 0 : -1)], kf],
       ['SOB CNP', (r) => [r.f && p1(r.f.cnp, r.f.sales), r.f && rp(r.f.cnp), r.f && st(r.f.cnp, r.f.sales, 'cnp')], kf],
       ['Financing', (r) => [r.f && p1(r.f.fn, r.f.sales), r.f && rp(r.f.fn), r.f && st(r.f.fn, r.f.sales, 'fin')], kf],
@@ -223,7 +223,7 @@
     const wrap = (t) => t.split(' ').reduce((ls, w) => { const l = ls[ls.length - 1]; if (l && mc.measureText(l + ' ' + w).width < TW - 28) ls[ls.length - 1] = l + ' ' + w; else ls.push(w); return ls; }, []);
     const nl = notes.map(wrap);
     const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 14 + 5, 0) : 0;
-    const NY = 90 + RH * (list.length + 1) + 10;
+    const GH = 24, NY = 90 + GH + RH * (list.length + 1) + 10;
     const BODY = Math.max(96 + leftH, NY + NH);
     const H = BODY + 46;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
@@ -253,6 +253,15 @@
     });
     // tabel per store
     let y = 90;
+    // grup kolom (permintaan Adee): Aksesoris | VAS | Lainnya, dengan garis pemisah
+    const GROUPS = [['Aksesoris', 0, 2], ['VAS', 2, 4], ['Lainnya', 4, cols.length]];
+    GROUPS.forEach(([g, a, b]) => {
+      const gx = TX + NW + CW * a, gw = CW * (b - a);
+      c.fillStyle = '#26324a'; c.fillRect(gx + 2, y, gw - 4, GH - 4);
+      c.fillStyle = '#ffb27a'; c.font = `800 11px ${font}`; c.textAlign = 'center'; c.fillText(g.toUpperCase(), gx + gw / 2, y + 14);
+    });
+    y += GH;
+    const gTop = y;
     c.fillStyle = '#1e2636'; c.fillRect(TX, y, TW, RH);
     c.fillStyle = '#cbd5e1'; c.font = `700 11.5px ${font}`; c.textAlign = 'left'; c.fillText('Store', TX + 8, y + 25);
     c.textAlign = 'center'; cols.forEach(([h], i) => c.fillText(h, TX + NW + CW * i + CW / 2, y + 25));
@@ -269,6 +278,8 @@
         c.fillStyle = '#94a3b8'; c.font = `500 9.5px ${font}`; c.fillText(sub || '', x, y + 32);
       });
     });
+    c.fillStyle = '#4b5a78';
+    GROUPS.forEach(([, a]) => c.fillRect(TX + NW + CW * a - 1, gTop, 2, y + RH - gTop));
     c.textAlign = 'left';
     if (nl.length) {
       let ny = NY;
