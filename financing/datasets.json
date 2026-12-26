@@ -1,13 +1,13 @@
 {
  "title": "Sales & Financing Daily Review",
- "cutoff": "2026-12-24",
+ "cutoff": "2026-12-25",
  "params": {},
  "datasets": {
   "cust": {
    "file": "cust.csv",
    "format": "csv",
    "title": "Tipe customer per site per hari",
-   "updated": "2026-12-25T11:25:00+08:00"
+   "updated": "2026-12-26T09:30:00+08:00"
   },
   "sites": {
    "file": "sites.csv",
@@ -19,13 +19,13 @@
    "file": "ti.csv",
    "format": "csv",
    "title": "Trade-in per site per hari",
-   "updated": "2026-12-25T11:25:00+08:00"
+   "updated": "2026-12-26T09:30:00+08:00"
   },
   "tidev": {
    "file": "tidev.csv",
    "format": "csv",
    "title": "HP baru yang dibeli dengan trade-in",
-   "updated": "2026-12-25T11:25:00+08:00"
+   "updated": "2026-12-26T09:30:00+08:00"
   },
   "titarget": {
    "file": "titarget.csv",
@@ -37,7 +37,7 @@
    "file": "trx.csv",
    "format": "csv",
    "title": "Penjualan per site per hari",
-   "updated": "2026-12-25T11:25:00+08:00"
+   "updated": "2026-12-26T09:30:00+08:00"
   }
  }
 }
