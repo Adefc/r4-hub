@@ -756,7 +756,7 @@
     const line = (x, rank, label, cls) => { const tr = tb.insertRow(); if (cls) tr.className = cls; tr.setAttribute('data-key', x.code ? x.code + ',' + x.ero : ',' + label);
       const add = (v, c) => { const td = tr.insertCell(); if (c) td.className = c; if (v instanceof Node) td.append(v); else td.textContent = v; return td; };
       add(rank == null ? '' : String(rank), 'mute');
-      if (cls) add(label, 'l'); else { const nm = OP.el('div'); const sn = OP.el('span', 'bv-store', x.ero); sn.title = x.ero + ' · ' + x.store; nm.append(sn, OP.el('span', 'bv-tag', x.store)); add(nm, 'l'); }
+      if (cls) add(label, 'l'); else { const nm = OP.el('div'); const sn = OP.el('span', 'bv-store', x.ero); sn.title = x.ero; nm.append(sn, OP.el('span', 'bv-tag', x.store)); add(nm, 'l'); }
       add(OP.num(x.dev)); [['isat', 'op-ci'], ['tsel', 'op-ct'], ['xl', 'op-cx']].forEach(([f, c]) => add(x[f] ? OP.num(x[f]) : '0', c + (x[f] ? '' : ' mute')));
       add(OP.el('b', x.qty ? null : 'mute', OP.num(x.qty))); add(x.val ? OP.el('b', null, OP.rp(x.val)) : '—', x.val ? '' : 'mute');
       ms.forEach((m) => add(m.have ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
