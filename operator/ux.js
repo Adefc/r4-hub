@@ -194,7 +194,7 @@
       // hanya baris atau kolom tombol (bukan kalender/grid), dan bukan menu yang punya animasi sendiri
       var row = items.every(function (e) { return e.offsetTop === items[0].offsetTop; }), colm = items.every(function (e) { return e.offsetLeft === items[0].offsetLeft; });
       if (!row && !colm) continue;
-      if (p.closest('.snav,.sidebar,[class*="calendar"],[class*="cal-"],.tabbar')) continue;
+      if (p.closest('.snav,.sidebar,[class*="calendar"],[class*="cal-"],.tabbar,.op-fbar')) continue;
       a = act[0];
       var acs = getComputedStyle(a), ap = acs.position || 'static'; if (ap !== 'static' && ap !== 'relative') continue;
       if (!a.offsetWidth) continue;

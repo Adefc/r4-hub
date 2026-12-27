@@ -747,6 +747,8 @@
         cq: x['qty_' + s] || 0, cd: x.dev || 0, inc: x['inc_' + s] || 0 };
       ms.forEach((m) => { o[m.k + 'q'] = x[m.k + '_qty_' + s] || 0; o[m.k + 'd'] = x[m.k + '_dev'] || 0; }); return o; })
       .sort((a, b) => b.val - a.val || b.qty - a.qty || (b.cd ? b.cq / b.cd : 0) - (a.cd ? a.cq / a.cd : 0) || a.ero.localeCompare(b.ero));
+    // badge #1–#3 untuk AR bulan ini tertinggi di tampilan ini; urutan baris tetap menurut value
+    const arRank = new Map(d.filter((x) => x.cd > 0).sort((a, b) => b.cq / b.cd - a.cq / a.cd || b.cq - a.cq).slice(0, 3).map((x, k) => [x, k + 1]));
     el.replaceChildren();
     const t = OP.el('table', 'bv-tbl op-erost'); t.setAttribute('data-source', 'ero'); t.setAttribute('data-row-key', 'code,ero');
     const hr = t.createTHead().insertRow();
@@ -760,7 +762,8 @@
       add(OP.num(x.dev)); [['isat', 'op-ci'], ['tsel', 'op-ct'], ['xl', 'op-cx']].forEach(([f, c]) => add(x[f] ? OP.num(x[f]) : '0', c + (x[f] ? '' : ' mute')));
       add(OP.el('b', x.qty ? null : 'mute', OP.num(x.qty))); add(x.val ? OP.el('b', null, OP.rp(x.val)) : '—', x.val ? '' : 'mute');
       ms.forEach((m) => add(m.have ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
-      const cur = arOf(x.cq, x.cd); add(OP.el('b', null, OP.pct(cur, 0)));
+      const cur = arOf(x.cq, x.cd); const arc = OP.el('b', null, OP.pct(cur, 0)); const rk = !cls && arRank.get(x);
+      if (rk) { const w = OP.el('span'); w.append(arc, ' ', OP.el('span', 'op-arb op-arb' + rk, '#' + rk)); w.title = 'AR tertinggi ke-' + rk; add(w); } else add(arc);
       const pm1 = ms[1]; const stv = saleStatus(cur, arOf(x.pm1q, x.pm1d), pm1.have);
       add(stv || '—', stv ? (stv === 'IMPROVE' ? 'op-st-ok' : 'op-st-bad') : 'mute');
       add(OP.el('b', x.inc > 0 ? null : 'mute', OP.rp(x.inc))); };
