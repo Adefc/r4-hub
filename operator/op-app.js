@@ -761,10 +761,10 @@
       if (cls) add(label, 'l'); else { const nm = OP.el('div'); const sn = OP.el('span', 'bv-store', x.ero); sn.title = x.ero; nm.append(sn, OP.el('span', 'bv-tag', x.store)); add(nm, 'l'); }
       add(OP.num(x.dev)); [['isat', 'op-ci'], ['tsel', 'op-ct'], ['xl', 'op-cx']].forEach(([f, c]) => add(x[f] ? OP.num(x[f]) : '0', c + (x[f] ? '' : ' mute')));
       add(OP.el('b', x.qty ? null : 'mute', OP.num(x.qty))); add(x.val ? OP.el('b', null, OP.rp(x.val)) : '—', x.val ? '' : 'mute');
-      // Jualan: Aktif kalau jual operator <= 2 hari lalu (1–2 hari masih wajar, sama dengan tabel ERO belum jualan), selain itu jumlah hari
+      // Jualan (aturan user 27 Des): Aktif hanya kalau jual operator di tanggal data terakhir; 1–4 hari oranye, >4 hari merah
       if (cls) add(x.act + '/' + x.n + ' aktif', 'mute');
       else { const ago = x.last ? Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) : null;
-        add(ago != null && ago <= 2 ? OP.el('span', 'op-idb ok', 'Aktif') : OP.el('span', 'op-idb ' + (ago == null || ago >= 7 ? 'bad' : 'warn'), ago == null ? 'belum jual' : ago + ' hari')); }
+        add(ago != null && ago <= 0 ? OP.el('span', 'op-idb ok', 'Aktif') : OP.el('span', 'op-idb ' + (ago == null || ago > 4 ? 'bad' : 'warn'), ago == null ? 'belum jual' : ago + ' hari')); }
       ms.forEach((m) => add(m.have ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
       const cur = arOf(x.cq, x.cd); const arc = OP.el('b', null, OP.pct(cur, 0)); const rk = !cls && arRank.get(x);
       if (rk) { const w = OP.el('span'); w.append(arc, ' ', OP.el('span', 'op-arb op-arb' + rk, '#' + rk)); w.title = 'AR tertinggi ke-' + rk; add(w); } else add(arc);
@@ -772,7 +772,7 @@
       add(stv || '—', stv ? (stv === 'IMPROVE' ? 'op-st-ok' : 'op-st-bad') : 'mute');
       add(OP.el('b', x.inc > 0 ? null : 'mute', OP.rp(x.inc))); };
     const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d', 'inc'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); });
-      S.n = grp.length; S.act = grp.filter((x) => x.last && Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) <= 2).length; return S; };
+      S.n = grp.length; S.act = grp.filter((x) => x.last && Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) <= 0).length; return S; };
     const groups = terrGroups(d, (x) => x.territory);
     for (const [T, grp] of groups) { grp.forEach((x, k) => line(x, k + 1)); if (T != null) line(tot(grp), null, T, 'tot op-subtot'); }
     if (d.length) line(tot(d), null, 'Total ' + terrLabel() + ' (' + d.length + ' ERO)', 'tot');
