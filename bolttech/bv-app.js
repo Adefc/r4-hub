@@ -507,8 +507,11 @@ tr.children[1].style.textAlign='left'; tr.children[2].style.textAlign='left'; bo
 tb.append(body); wrap.append(tb); el.append(wrap);
 var fw=el.closest&&el.closest('.bv-fswrap.bv-full'); if(fw&&B.fsRefit) setTimeout(()=>B.fsRefit(fw),30); });
 DW('erocount',el=>{ var f=eroFiltered(); el.textContent=f?f.length+' ERO':'—'; });
+/* badge peringkat 1-3 AR & Mix 24+36 (27/12): dari semua ERO di filter TSH/territory (bukan hasil cari/urut/halaman), syarat >=10 TecPro, seri -> TecPro lebih banyak */
+function eroRank(g){ var ok=g.filter(e=>+e.tec>=10), R={ar:new Map(),mix:new Map()}; [['ar',e=>+e.ar||0],['mix',e=>(+e.m24 + +e.m36)/(+e.mix_total||1)]].forEach(p=>ok.slice().sort((a,b)=>p[1](b)-p[1](a)||b.tec-a.tec).slice(0,3).forEach((e,k)=>R[p[0]].set(e,k+1))); return R; }
+function rkIn(el,n){ if(n){ var s=B.mk('span','bv-rk r'+n,'#'+n); s.title='Peringkat '+n+' (min. 10 TecPro)'; (el.querySelector('b')||el).append(' ',s); } return el; }
 DW('erorows',el=>{ var d=DD('ero'), sd=DD('stores'); el.replaceChildren(); if(d.status==='error'){ failRow(el,'Data ERO gagal dimuat.'); return; }
-var f=eroFiltered(); if(!f) return; var mtd={}; if(sd.status==='ok') sd.data.forEach(s=>mtd[s.store]=Number(s.mtd));
+var f=eroFiltered(); if(!f) return; var RK=eroRank(d.data.filter(e=>!B.state.tsh||e.tsh===B.state.tsh)), mtd={}; if(sd.status==='ok') sd.data.forEach(s=>mtd[s.store]=Number(s.mtd));
 var k=B.state.esort||'tec_amt', dir=B.state.edir||-1; var val=(e,key)=>key==='mix2436'?(Number(e.mix_total)?(Number(e.m24)+Number(e.m36))/Number(e.mix_total):-1):key==='inc'?((eroIncOf(e)||{}).est||0):key==='share'?(mtd[e.store]?Number(e.tec_amt)/mtd[e.store]:0):key==='days_since'?(e.days_since==null?999:Number(e.days_since)):Number(e[key]);
 f=f.slice().sort((a,b)=>k==='ero'||k==='store'?dir*String(a[k]).localeCompare(String(b[k])):dir*(val(a,k)-val(b,k)));
 function subE(g,label,cls){ var dv=d3.sum(g,e=>Number(e.dev)), tc=d3.sum(g,e=>Number(e.tec)), am=d3.sum(g,e=>Number(e.tec_amt)), us={}; g.forEach(e=>us[e.store]=1); var sm=d3.sum(Object.keys(us),k=>mtd[k]||0);
@@ -520,7 +523,7 @@ seqE.forEach(e=>{ if(e._s){ subE(e._s.rows,e._s.label,'tot bv-subt'); return; } 
 var nm=B.mk('div'); nm.append(B.mk('span','bv-store',e.ero)); var st=B.mk('div'); var sn=B.mk('span','bv-store',e.store); sn.title=e.store; st.append(sn,B.mk('span','bv-tag',e.tsh));
 var tec=Number(e.tec), ds=e.days_since; var sh=mtd[e.store]?Number(e.tec_amt)/mtd[e.store]:null;
 var last=tec>0&&e.last_sale?B.mk('span',ds>=7?'bad':ds>=3?'warn':null,ds+' hari'):B.mk('span','bad','belum jual');
-var tr=row([[nm],[st],[B.f0(e.dev),'opt'],[B.mk('span',tec>0?null:'bad',B.f0(tec))],[e.ar==null?'—':B.pct(e.ar,1)],[B.rp(e.tec_amt)],[sh==null?'—':B.pct(sh),'opt'],[mini(e)],[B.f0(e.days_sold),'opt'],[last],[eroIncCell(eroIncOf(e))]]);
+var tr=row([[nm],[st],[B.f0(e.dev),'opt'],[B.mk('span',tec>0?null:'bad',B.f0(tec))],[rkIn(B.mk('span',null,e.ar==null?'—':B.pct(e.ar,1)),RK.ar.get(e))],[B.rp(e.tec_amt)],[sh==null?'—':B.pct(sh),'opt'],[rkIn(mini(e),RK.mix.get(e))],[B.f0(e.days_sold),'opt'],[last],[eroIncCell(eroIncOf(e))]]);
 tr.setAttribute('data-key',B.enc(e.store)+','+B.enc(e.ero)); el.append(tr); });
 if(!f.length) failRow(el,'Tidak ada ERO untuk filter ini.'); });
 (function(){ var inp=document.getElementById('bv-esearch'), clr=document.getElementById('bv-esearch-x'); if(!inp) return; var tmr=0;
