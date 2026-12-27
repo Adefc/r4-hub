@@ -744,7 +744,7 @@
     if (day && !r.some((x) => 'd_dev' in x)) { el.replaceChildren(OP.el('p', 'bv-empty', 'Data harian per ERO ikut terisi di update data berikutnya. Pilih MTD untuk sementara.')); return; }
     const d = r.filter((x) => (p.region === 'SEMUA' || x.territory === p.region) && (!p.tsh || x.tsh === p.tsh)).map((x) => {
       const o = { ero: x.ero, code: x.code, store: x.store, territory: x.territory, dev: x[pre + 'dev'] || 0, isat: x[pre + 'qty_isat'] || 0, tsel: x[pre + 'qty_tsel'] || 0, xl: x[pre + 'qty_xl'] || 0, qty: x[pre + 'qty_' + s] || 0, val: x[pre + 'rev_' + s] || 0,
-        cq: x['qty_' + s] || 0, cd: x.dev || 0, inc: x['inc_' + s] || 0 };
+        cq: x['qty_' + s] || 0, cd: x.dev || 0, inc: x['inc_' + s] || 0, last: x['last_' + s] || null };
       ms.forEach((m) => { o[m.k + 'q'] = x[m.k + '_qty_' + s] || 0; o[m.k + 'd'] = x[m.k + '_dev'] || 0; }); return o; })
       .sort((a, b) => b.val - a.val || b.qty - a.qty || (b.cd ? b.cq / b.cd : 0) - (a.cd ? a.cq / a.cd : 0) || a.ero.localeCompare(b.ero));
     // badge #1–#3 untuk AR bulan ini tertinggi di tampilan ini; urutan baris tetap menurut value
@@ -752,7 +752,7 @@
     el.replaceChildren();
     const t = OP.el('table', 'bv-tbl op-erost'); t.setAttribute('data-source', 'ero'); t.setAttribute('data-row-key', 'code,ero');
     const hr = t.createTHead().insertRow();
-    [['#', ''], ['ERO · ' + (day ? OP.dshort(i.ero_day || i.cutoff) : 'MTD'), 'l'], ['HP/iPhone', ''], ['ISAT', 'op-hi'], ['TSEL', 'op-ht'], ['XL', 'op-hx'], ['Qty', ''], ['Value', ''],
+    [['#', ''], ['ERO · ' + (day ? OP.dshort(i.ero_day || i.cutoff) : 'MTD'), 'l'], ['HP/iPhone', ''], ['ISAT', 'op-hi'], ['TSEL', 'op-ht'], ['XL', 'op-hx'], ['Qty', ''], ['Value', ''], ['Jualan', ''],
       ...ms.map((m) => ['AR ' + monS(m.month), '']), ['AR ' + cm + ' MTD', ''], ['Status', ''], ['Est. insentif MTD', '']].forEach(([l, c]) => hr.append(OP.el('th', c || null, l)));
     const tb = t.createTBody(); const arOf = (q, dv) => (dv ? q / dv : q ? null : 0);
     const line = (x, rank, label, cls) => { const tr = tb.insertRow(); if (cls) tr.className = cls; tr.setAttribute('data-key', x.code ? x.code + ',' + x.ero : ',' + label);
@@ -761,13 +761,18 @@
       if (cls) add(label, 'l'); else { const nm = OP.el('div'); const sn = OP.el('span', 'bv-store', x.ero); sn.title = x.ero; nm.append(sn, OP.el('span', 'bv-tag', x.store)); add(nm, 'l'); }
       add(OP.num(x.dev)); [['isat', 'op-ci'], ['tsel', 'op-ct'], ['xl', 'op-cx']].forEach(([f, c]) => add(x[f] ? OP.num(x[f]) : '0', c + (x[f] ? '' : ' mute')));
       add(OP.el('b', x.qty ? null : 'mute', OP.num(x.qty))); add(x.val ? OP.el('b', null, OP.rp(x.val)) : '—', x.val ? '' : 'mute');
+      // Jualan: Aktif kalau jual operator <= 2 hari lalu (1–2 hari masih wajar, sama dengan tabel ERO belum jualan), selain itu jumlah hari
+      if (cls) add(x.act + '/' + x.n + ' aktif', 'mute');
+      else { const ago = x.last ? Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) : null;
+        add(ago != null && ago <= 2 ? OP.el('span', 'op-idb ok', 'Aktif') : OP.el('span', 'op-idb ' + (ago == null || ago >= 7 ? 'bad' : 'warn'), ago == null ? 'belum jual' : ago + ' hari')); }
       ms.forEach((m) => add(m.have ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
       const cur = arOf(x.cq, x.cd); const arc = OP.el('b', null, OP.pct(cur, 0)); const rk = !cls && arRank.get(x);
       if (rk) { const w = OP.el('span'); w.append(arc, ' ', OP.el('span', 'op-arb op-arb' + rk, '#' + rk)); w.title = 'AR tertinggi ke-' + rk; add(w); } else add(arc);
       const pm1 = ms[1]; const stv = saleStatus(cur, arOf(x.pm1q, x.pm1d), pm1.have);
       add(stv || '—', stv ? (stv === 'IMPROVE' ? 'op-st-ok' : 'op-st-bad') : 'mute');
       add(OP.el('b', x.inc > 0 ? null : 'mute', OP.rp(x.inc))); };
-    const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d', 'inc'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); }); return S; };
+    const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d', 'inc'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); });
+      S.n = grp.length; S.act = grp.filter((x) => x.last && Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) <= 2).length; return S; };
     const groups = terrGroups(d, (x) => x.territory);
     for (const [T, grp] of groups) { grp.forEach((x, k) => line(x, k + 1)); if (T != null) line(tot(grp), null, T, 'tot op-subtot'); }
     if (d.length) line(tot(d), null, 'Total ' + terrLabel() + ' (' + d.length + ' ERO)', 'tot');
