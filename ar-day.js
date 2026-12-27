@@ -137,10 +137,18 @@
   };
 
   // Capture HD: tabel per store untuk tanggal yang tampil di kartu
-  function capture(D, ka, ko, kb, kf, MAPI) {
+  function capture(D, ka, ko, kb, kf, MAPI, mt) {
     const lab = (x) => (x ? `${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}` : 'belum ada data');
     const codes = Object.keys(D.names).sort((a, b) => D.names[a].localeCompare(D.names[b]));
-    const A = D.accS[ka] || {}, O = D.opS[ko] || {}, B = D.boltS[kb] || {}, F = D.finS[kf] || {};
+    // mt = versi MTD (Adee 27 Des): per store dijumlah dari tgl 1 s/d tanggal data, bulan yang sama
+    const sumS = (map, key) => { const o = {}; Object.keys(map).filter((k) => k.slice(0, 7) === key.slice(0, 7) && k <= key).forEach((k) =>
+      Object.entries(map[k]).forEach(([cd, v]) => { const t = (o[cd] = o[cd] || {}); Object.keys(v).forEach((f) => { if (typeof v[f] === 'number') t[f] = (t[f] || 0) + v[f]; }); })); return o; };
+    const allF = (map, key) => [...new Set([].concat(...Object.values(map).map((v) => Object.keys(v).filter((f) => typeof v[f] === 'number'))))];
+    const pick = (map, key) => (mt ? (map[key] ? mtd(map, key, allF(map, key)) : undefined) : map[key]);
+    const A = (mt ? sumS(D.accS, ka) : D.accS[ka]) || {}, O = (mt ? sumS(D.opS, ko) : D.opS[ko]) || {}, B = (mt ? sumS(D.boltS, kb) : D.boltS[kb]) || {}, F = (mt ? sumS(D.finS, kf) : D.finS[kf]) || {};
+    // hari aktif bulan ini s/d tanggal data (untuk target sales L3M versi MTD)
+    const nDay = mt ? Object.keys(D.fin).filter((x) => x.slice(0, 7) === kf.slice(0, 7) && x <= kf && D.fin[x].sales > 0).length || 1 : 1;
+    const lab2 = (x) => (mt && x ? `1–${lab(x)}` : lab(x));
     const p1 = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace('.', ',') + '%' : '–');
     // standar Adee (26 Des): hijau = di atas/sama standar, merah = di bawah; trade-in 0 unit = merah
     const STD = { acc: 1.8, sob: 0.08, op: 0.30, bt: 0.35, cnp: 0.03 };
@@ -163,7 +171,7 @@
     const GOOD = '#8fcfa4', BAD = '#e8a0a0', GOOD_BG = 'rgba(110,180,135,0.13)', BAD_BG = 'rgba(210,120,120,0.15)';
     const cols = [
       // sales overall hari itu, ex-VAT (sales di data Financing = SLS ex-tax per site)
-      ['Sales', (r) => { const L = l3m(r); return [r.f && rp(r.f.sales), r.f && L != null ? `L3M ${rp(L)}` : '', r.f && L != null ? (r.f.sales >= L ? 1 : -1) : 0]; }, kf],
+      ['Sales', (r) => { const L = l3m(r) == null ? null : l3m(r) * nDay; return [r.f && rp(r.f.sales), r.f && L != null ? `L3M${mt ? ` ${nDay} hr` : ''} ${rp(L)}` : '', r.f && L != null ? (r.f.sales >= L ? 1 : -1) : 0]; }, kf],
       ['AR Acc', (r) => [r.a && p1(r.a.acc_q, r.a.dev), r.a && `${num(r.a.acc_q)}/${num(r.a.dev)}`, r.a && st(r.a.acc_q, r.a.dev, 'acc')], ka],
       ['SOB% Acc', (r) => [r.a && p1(r.a.acc_v, r.a.omset), r.a && rp(r.a.acc_v), r.a && st(r.a.acc_v, r.a.omset, 'sob')], ka],
       ['AR Bolttech', (r) => [r.b && p1(r.b.tec, r.b.dev), r.b && `${num(r.b.tec)}/${num(r.b.dev)}`, r.b && st(r.b.tec, r.b.dev, 'bt')], kb],
@@ -189,7 +197,7 @@
     };
     const list = codes.map((c) => ({ c, n: D.names[c], a: A[c], o: O[c], b: B[c], f: F[c] }))
       .map((r) => ({ ...r, rk: rank(r) })).sort((x, y) => y.rk - x.rk)
-      .concat([{ n: 'Total Ade Fajri', tot: 1, a: D.acc[ka], o: sum(O, ['qty', 'dev']), b: sum(B, ['tec', 'dev']), f: D.fin[kf] }]);
+      .concat([{ n: 'Total Ade Fajri', tot: 1, a: pick(D.acc, ka), o: sum(O, ['qty', 'dev']), b: sum(B, ['tec', 'dev']), f: pick(D.fin, kf) }]);
     const font = getComputedStyle(document.body).fontFamily;
     // kolom nama selebar nama terpanjang, semua baris satu ukuran & gaya (tanpa dipadatkan)
     const mc = document.createElement('canvas').getContext('2d');
@@ -197,26 +205,28 @@
     const NW = Math.max(150, ...list.map((r) => mc.measureText(r.n).width)) + 20;
     // kiri: kartu analisis area (harian + MTD), kanan: tabel per store
     const pctN = (x, y) => (y ? x / y : null);
-    const bd = D.bolt[kb], bm = bd && mtd(D.bolt, kb, ['tec', 'dev']);
-    const ax = D.acc[kb], axm = ax && mtd(D.acc, kb, ['t12', 't24', 't36']);
-    const od = D.op[ko], om = od && mtd(D.op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x])));
-    const ad = D.acc[ka], am = ad && mtd(D.acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']);
+    const bd = pick(D.bolt, kb), bm = bd && mtd(D.bolt, kb, ['tec', 'dev']);
+    const ax = pick(D.acc, kb), axm = ax && mtd(D.acc, kb, ['t12', 't24', 't36']);
+    const od = pick(D.op, ko), om = od && mtd(D.op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x])));
+    const ad = pick(D.acc, ka), am = ad && mtd(D.acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']);
     const tiles = [];
-    const sd0 = D.fin[kf], sm0 = sd0 && mtd(D.fin, kf, ['sales']);
-    if (sd0) tiles.push({ k: `Sales overall${kf === ka ? '' : ' · ' + lab(kf)}`, txt: rp(sd0.sales), up: null, s: 'tanpa PPN, 11 store', m: rp(sm0.sales), x: [] });
-    if (bd) tiles.push({ k: `AR Bolttech${kb === ka ? '' : ' · ' + lab(kb)}`, v: pctN(bd.tec, bd.dev), mv: pctN(bm.tec, bm.dev), std: STD.bt, s: `${num(bd.tec)} TecPro / ${num(bd.dev)} device · standar 35%`, m: `(${num(bm.tec)}/${num(bm.dev)})`,
-      x: ax && (ax.t12 + ax.t24 + ax.t36) ? [`Mix 24 bln ${p1(ax.t24, ax.t12 + ax.t24 + ax.t36)} (${num(ax.t24)}/${num(ax.t12 + ax.t24 + ax.t36)}) · MTD ${p1(axm.t24, axm.t12 + axm.t24 + axm.t36)}`] : [] });
-    if (od) tiles.push({ k: `AR Operator${ko === ka ? '' : ' · ' + lab(ko)}`, v: pctN(od.qty, od.dev), mv: pctN(om.qty, om.dev), std: STD.op, s: `${num(od.qty)} paket / ${num(od.dev)} device · standar 30%`, m: `(${num(om.qty)}/${num(om.dev)})`,
-      x: PROV.map(([n, k]) => `${n}  ${rp(od['r_' + k])} · ${num(od['q_' + k])} pkt · MTD ${rp(om['r_' + k])}`) });
+    const sd0 = pick(D.fin, kf), sm0 = sd0 && mtd(D.fin, kf, ['sales']);
+    if (sd0) tiles.push({ k: `Sales overall${kf === ka ? '' : ' · ' + lab2(kf)}`, txt: rp(sd0.sales), up: null, s: 'tanpa PPN, 11 store', m: rp(sm0.sales), x: [] });
+    if (bd) tiles.push({ k: `AR Bolttech${kb === ka ? '' : ' · ' + lab2(kb)}`, v: pctN(bd.tec, bd.dev), mv: pctN(bm.tec, bm.dev), std: STD.bt, s: `${num(bd.tec)} TecPro / ${num(bd.dev)} device · standar 35%`, m: `(${num(bm.tec)}/${num(bm.dev)})`,
+      x: ax && (ax.t12 + ax.t24 + ax.t36) ? [`Mix 24 bln ${p1(ax.t24, ax.t12 + ax.t24 + ax.t36)} (${num(ax.t24)}/${num(ax.t12 + ax.t24 + ax.t36)}) ${mt ? '' : `· MTD ${p1(axm.t24, axm.t12 + axm.t24 + axm.t36)}`}`] : [] });
+    if (od) tiles.push({ k: `AR Operator${ko === ka ? '' : ' · ' + lab2(ko)}`, v: pctN(od.qty, od.dev), mv: pctN(om.qty, om.dev), std: STD.op, s: `${num(od.qty)} paket / ${num(od.dev)} device · standar 30%`, m: `(${num(om.qty)}/${num(om.dev)})`,
+      x: PROV.map(([n, k]) => `${n}  ${rp(od['r_' + k])} · ${num(od['q_' + k])} pkt${mt ? '' : ` · MTD ${rp(om['r_' + k])}`}`) });
     if (ad) {
-      tiles.push({ k: 'AR Acc', v: pctN(ad.acc_q, ad.dev), mv: pctN(am.acc_q, am.dev), std: STD.acc, s: `${num(ad.acc_q)} acc / ${num(ad.dev)} device · standar 180%`, m: `(${num(am.acc_q)}/${num(am.dev)})`, x: [] });
-      tiles.push({ k: 'SOB% Acc', v: pctN(ad.acc_v, ad.omset), mv: pctN(am.acc_v, am.omset), std: STD.sob, s: `${rp(ad.acc_v)} / ${rp(ad.omset)} omset · standar 8%`, m: `(${rp(am.acc_v)})`, x: [] });
+      const accFrom = Object.keys(D.acc).filter((k) => k.slice(0, 7) === ka.slice(0, 7)).sort()[0];
+      const af = mt && accFrom && accFrom < ka && +accFrom.slice(8) > 1 ? ` · dari ${lab(accFrom)}` : '';
+      tiles.push({ k: 'AR Acc' + af, v: pctN(ad.acc_q, ad.dev), mv: pctN(am.acc_q, am.dev), std: STD.acc, s: `${num(ad.acc_q)} acc / ${num(ad.dev)} device · standar 180%`, m: `(${num(am.acc_q)}/${num(am.dev)})`, x: [] });
+      tiles.push({ k: 'SOB% Acc' + af, v: pctN(ad.acc_v, ad.omset), mv: pctN(am.acc_v, am.omset), std: STD.sob, s: `${rp(ad.acc_v)} / ${rp(ad.omset)} omset · standar 8%`, m: `(${rp(am.acc_v)})`, x: [] });
     }
-    const fd = D.fin[kf], fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales', 'fn']);
+    const fd = pick(D.fin, kf), fm = fd && mtd(D.fin, kf, ['ti', 'cnp', 'sales', 'fn']);
     if (fd) {
-      tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0 ? null : false, s: 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
-      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [], side: 1 });
-      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), std: STD.fin, s: `${rp(fd.fn)} / ${rp(fd.sales)} sales${finStd ? ' · avg area ' + finStd : ''}`, m: `(${rp(fm.fn)})`, x: [], side: 1 });
+      tiles.push({ k: `Trade-in${kf === ka ? '' : ' · ' + lab2(kf)}`, txt: `${num(fd.ti)} unit`, up: fd.ti > 0 ? null : false, s: mt ? 'unit trade-in bulan ini' : 'unit trade-in hari itu', m: `${num(fm.ti)} unit`, x: [] });
+      tiles.push({ k: `SOB CNP${kf === ka ? '' : ' · ' + lab2(kf)}`, v: pctN(fd.cnp, fd.sales), mv: pctN(fm.cnp, fm.sales), std: STD.cnp, s: `${rp(fd.cnp)} / ${rp(fd.sales)} sales · standar 3%`, m: `(${rp(fm.cnp)})`, x: [], side: 1 });
+      tiles.push({ k: `Financing${kf === ka ? '' : ' · ' + lab2(kf)}`, v: pctN(fd.fn, fd.sales), mv: pctN(fm.fn, fm.sales), std: STD.fin, s: `${rp(fd.fn)} / ${rp(fd.sales)} sales${finStd ? ' · avg area ' + finStd : ''}`, m: `(${rp(fm.fn)})`, x: [], side: 1 });
     }
     // catatan otomatis di bawah tabel: toko tanpa jualan, di bawah standar, terbaik
     const has = (m) => Object.keys(m).length > 0;
@@ -276,9 +286,9 @@
     let hx = PAD;
     const hpart = (txt, color, f) => { c.fillStyle = color; c.font = f; c.fillText(txt, hx, 36); mc.font = f; hx += mc.measureText(txt).width + 12; };
     // tanggal data di ujung kanan atas (Adee 27 Des)
-    c.fillStyle = '#f8fafc'; c.font = `700 19px ${font}`; c.textAlign = 'right'; c.fillText(`Data ${lab(same ? ka : (ka || ko || kb))}`, W - PAD, 36); c.textAlign = 'left';
-    hpart('REVIEW HARIAN · AR COVERAGE ADE FAJRI · 11 STORE', '#ff8c42', `700 11px ${font}`);
-    hpart(same ? 'AR & SOB% Acc · AR Operator · AR Bolttech' : `Acc ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, '#94a3b8', `500 11px ${font}`);
+    c.fillStyle = '#f8fafc'; c.font = `700 19px ${font}`; c.textAlign = 'right'; c.fillText(`${mt ? 'MTD' : 'Data'} ${lab2(same ? ka : (ka || ko || kb))}`, W - PAD, 36); c.textAlign = 'left';
+    hpart((mt ? 'REVIEW MTD' : 'REVIEW HARIAN') + ' · AR COVERAGE ADE FAJRI · 11 STORE', '#ff8c42', `700 11px ${font}`);
+    hpart(same ? 'AR & SOB% Acc · AR Operator · AR Bolttech' : `Acc ${lab2(ka)} · Operator ${lab2(ko)} · Bolttech ${lab2(kb)}`, '#94a3b8', `500 11px ${font}`);
     // kartu area
     const drawTile = (t, X, Y, w, h) => {
       c.beginPath(); c.roundRect ? c.roundRect(X, Y, w, h, 12) : c.rect(X, Y, w, h); c.fillStyle = '#1a2232'; c.fill();
@@ -287,8 +297,8 @@
       const up = t.txt ? t.up : t.v == null || t.std == null ? null : t.v >= t.std;
       c.fillStyle = up == null ? '#f8fafc' : up ? GOOD : BAD; c.font = `800 24px ${font}`; c.fillText(t.txt || fmt(t.v), X + 14, Y + 50);
       c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; c.fillText(t.s, X + 14, Y + 67, w - 28);
-      c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const mt = t.txt ? 'MTD ' : `MTD ${fmt(t.mv)} `; c.fillText(mt, X + 14, Y + 82);
-      c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, X + 14 + mc.measureText(mt).width + 2, Y + 82);
+      if (!mt) { c.fillStyle = '#f8fafc'; c.font = `700 12px ${font}`; const ml = t.txt ? 'MTD ' : `MTD ${fmt(t.mv)} `; c.fillText(ml, X + 14, Y + 82);
+      c.fillStyle = '#94a3b8'; c.font = `500 11.5px ${font}`; mc.font = `700 12px ${font}`; c.fillText(t.m, X + 14 + mc.measureText(ml).width + 2, Y + 82); }
       t.x.forEach((line, i) => { c.fillStyle = '#cbd5e1'; c.font = `500 11px ${font}`; c.fillText(line, X + 14, Y + 104 + i * 18, w - 28); });
     };
     let ly = TOP;
@@ -344,7 +354,8 @@
     c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
     c.fillText(`Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Financing vs avg harian tiap store${fDays.length ? ` (${lab(fDays[0])}–${lab(kf)})` : ''}, area ${finStd || '–'} · Trade-in 0 = merah`, TX + 4, FY, TW - 8);
     c.fillText('Urutan store: paling banyak capai standar di atas · Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', TX + 4, FY + 14, TW - 8);
-    if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
+    const kk = ka || ko || kb;
+    return { canvas: cv, name: `review-${mt ? 'mtd' : 'harian'}-${kk}.png`, title: `Review ${mt ? 'MTD' : 'harian'} ` + lab2(kk), label: mt ? 'MTD' : 'Harian' };
   }
 
   // product mix TecPro 24 bulan = qty 24 bln / qty 12+24+36 bln (data dari acc.json, aturan durasi = dashboard Bolttech)
@@ -374,7 +385,7 @@
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
           ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
-      box.querySelector('.ar-day__capbtn').addEventListener('click', () => { data = load(); Promise.all([data, mapImg]).then(([N, M]) => capture(N, ka, ko, kb, kf, M)); });
+      box.querySelector('.ar-day__capbtn').addEventListener('click', () => { data = load(); Promise.all([data, mapImg]).then(([N, M]) => window.r4ShowCapture && window.r4ShowCapture([capture(N, ka, ko, kb, kf, M), capture(N, ka, ko, kb, kf, M, 1)])); });  // 2 gambar: harian + MTD (Adee 27 Des)
     });
   }
   document.addEventListener('cal:pick', (e) => show(e.detail));

@@ -596,9 +596,9 @@
     document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   </script>
-  <script src="app.js?v=29" defer></script>
+  <script src="app.js?v=30" defer></script>
   <script src="news.js?v=4" defer></script>
-  <script src="ar-day.js?v=40" defer></script>
+  <script src="ar-day.js?v=41" defer></script>
   <script>
     (function () {
       var done = function () { var b = document.getElementById('bootLoader'); if (b && !b.classList.contains('is-done')) { b.classList.add('is-done'); document.dispatchEvent(new Event('boot:done')); setTimeout(function () { b.remove(); }, 500); } };

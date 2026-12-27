@@ -816,18 +816,46 @@
   const capImg = document.getElementById('focusCapImg');
   let capFile = null, capTitle = '';
   // pratinjau Capture HD bersama (kalender fokus & kartu AR harian): Bagikan / Salin / Simpan PNG
+  // satu atau beberapa gambar sekaligus (Adee 27 Des: harian + MTD dalam sekali capture)
+  // item: { canvas, name, title, label }; label dipakai di tombol Salin per gambar
+  let capItems = [];
+  const capCopyBtn = document.getElementById('focusCapCopy');
+  const canCopy = () => !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+  const copyOne = async (btn, file, label) => {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
+      btn.textContent = 'Tersalin ✓';
+    } catch (e) { btn.textContent = 'Gagal salin'; }
+    setTimeout(() => { btn.textContent = label; }, 2000);
+  };
   window.r4ShowCapture = (canvas, name, title) => {
     if (!capModal) return;
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      capFile = new File([blob], name, { type: 'image/png' });
-      capTitle = title;
-      if (capImg.src) URL.revokeObjectURL(capImg.src);
-      capImg.src = URL.createObjectURL(blob);
-      document.getElementById('focusCapShare').hidden = !(navigator.canShare && navigator.canShare({ files: [capFile] }));
-      document.getElementById('focusCapCopy').hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
-      capModal.hidden = false;
-    }, 'image/png');
+    const list = Array.isArray(canvas) ? canvas : [{ canvas, name, title }];
+    Promise.all(list.map((it) => new Promise((res) => it.canvas.toBlob((b) => res(b && { ...it, file: new File([b], it.name, { type: 'image/png' }), url: URL.createObjectURL(b) }), 'image/png'))))
+      .then((done) => {
+        done = done.filter(Boolean);
+        if (!done.length) return;
+        capItems.forEach((it) => URL.revokeObjectURL(it.url));
+        capItems = done;
+        capFile = done[0].file; capTitle = done[0].title;
+        capImg.src = done[0].url;
+        capModal.querySelectorAll('.cap-extra').forEach((el) => el.remove());
+        done.slice(1).forEach((it) => {
+          const im = document.createElement('img'); im.className = 'cap-extra'; im.src = it.url; im.alt = it.title;
+          capModal.querySelector('.cap-actions').before(im);
+        });
+        document.getElementById('focusCapShare').hidden = !(navigator.canShare && navigator.canShare({ files: done.map((it) => it.file) }));
+        // Salin: clipboard hanya muat satu gambar, jadi satu tombol per gambar
+        capCopyBtn.hidden = !canCopy();
+        capCopyBtn.textContent = done.length > 1 ? 'Salin ' + (done[0].label || '1') : 'Salin';
+        done.slice(1).forEach((it, i) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-mini-pill cap-extra';
+          b.hidden = !canCopy(); b.textContent = 'Salin ' + (it.label || i + 2);
+          b.addEventListener('click', () => copyOne(b, it.file, b.textContent));
+          capCopyBtn.after(b);
+        });
+        capModal.hidden = false;
+      });
   };
   if (capModal) {
     if (focusCaptureBtn) {
@@ -836,23 +864,18 @@
       });
     }
     document.getElementById('focusCapShare').addEventListener('click', () => {
-      navigator.share({ files: [capFile], title: capTitle }).catch(() => {});
+      navigator.share({ files: capItems.map((it) => it.file), title: capTitle }).catch(() => {});
     });
-    const copyBtn = document.getElementById('focusCapCopy');
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': capFile })]);
-        copyBtn.textContent = 'Tersalin ✓';
-      } catch (e) { copyBtn.textContent = 'Gagal salin'; }
-      setTimeout(() => { copyBtn.textContent = 'Salin'; }, 2000);
-    });
+    capCopyBtn.addEventListener('click', () => copyOne(capCopyBtn, capFile, capCopyBtn.textContent));
     document.getElementById('focusCapSave').addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = capImg.src;
-      a.download = capFile.name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      capItems.forEach((it, i) => setTimeout(() => {
+        const a = document.createElement('a');
+        a.href = it.url;
+        a.download = it.file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }, i * 400));
     });
     const closeCap = () => { capModal.hidden = true; };
     document.getElementById('focusCapClose').addEventListener('click', closeCap);
