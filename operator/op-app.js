@@ -680,6 +680,95 @@
     if (GT_ALL(egroups) && gs.length) eSub(p.terr, gs, 'Total ' + terrLabel(), 'tot');
     el.append(t);
     if (!gs.length) el.append(OP.el('p', 'bv-empty', 'Tidak ada ERO yang cocok.'));
+    dash.draw('erotsh');
+  });
+
+  // Produktivitas ERO per area TSH: ringkasan tabel store di atas (ikut filter provider, territory, TSH & cari)
+  OP.st.etsort = 'rev'; OP.st.etdir = -1;
+  dash.draw('erotsh', (el) => {
+    const gs = eroStores(); if (!gs) return OP.wait(el, 'ero');
+    el.replaceChildren(); const p = eroP(), st = OP.st, semua = p.op === 'SEMUA', tR = OP.rows('tsh') || [], kAll = OP.rows('kpi') || [];
+    const sum = (grp, k) => d3.sum(grp, (x) => x[k] || 0);
+    const agg = (grp) => { const S = { st: grp.length, n: sum(grp, 'n'), sold: sum(grp, 'sold'), dev: sum(grp, 'dev'), qty: sum(grp, 'qty'), rev: sum(grp, 'rev'), inc: sum(grp, 'inc'), idle: sum(grp, 'idle') }; S.ar = S.dev ? S.qty / S.dev : null; return S; };
+    const m = new Map(); gs.forEach((g) => { const k = g.territory + '|' + g.tsh; if (!m.has(k)) m.set(k, { tsh: g.tsh, territory: g.territory, gs: [] }); m.get(k).gs.push(g); });
+    const rows = [...m.values()].map((r) => Object.assign(r, agg(r.gs)));
+    const k = st.etsort; rows.sort((a, b) => { const x = a[k], y = b[k]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * st.etdir; });
+    const t = OP.el('table', 'bv-tbl op-erot op-erotsh'); t.setAttribute('data-source', 'ero'); t.setAttribute('data-row-key', 'territory,tsh');
+    const cols = [['TSH', 'tsh', ''], ['Store', 'st', 'opt'], ['ERO jual / ERO', 'n', 'opt'], ['HP/iPhone', 'dev', 'opt'], ['Unit operator', 'qty', ''], ['AR', 'ar', ''], ['Revenue', 'rev', ''], ['Idle ≥3 hr', 'idle', ''], ['Insentif ERO', 'inc', '']];
+    const hr = t.createTHead().insertRow();
+    cols.forEach(([l, sk, c]) => { const th = OP.el('th', ('sortable ' + c + (k === sk ? ' sorted' : '')).trim(), l + (k === sk ? (st.etdir < 0 ? ' ↓' : ' ↑') : '')); th.tabIndex = 0; th.setAttribute('role', 'button');
+      const go = () => { if (st.etsort === sk) st.etdir = -st.etdir; else { st.etsort = sk; st.etdir = sk === 'tsh' ? 1 : -1; } dash.draw('erotsh'); };
+      th.addEventListener('click', go); th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); hr.append(th);
+      if (sk === 'rev') (semua ? OPS3 : [p.op]).forEach((o) => { const h = provTh(o); if (!semua) h.lastChild.textContent = 'TSH ach · est'; hr.append(h); }); });
+    const tb = t.createTBody();
+    const line = (S, label, cls, prov) => { const tr = tb.insertRow(); if (cls) tr.className = cls; tr.setAttribute('data-key', (S.territory || '') + ',' + (S.tsh || label));
+      const add = (v, c) => { const td = tr.insertCell(); if (c) td.className = c; if (v instanceof Node) td.append(v); else td.textContent = v; return td; };
+      add(cls ? label : OP.el('b', null, label)); add(OP.num(S.st), 'opt'); add(S.sold + ' / ' + S.n, 'opt' + (!cls && S.sold < S.n ? ' warn' : '')); add(OP.num(S.dev), 'opt');
+      add(OP.el('b', null, OP.num(S.qty))); add(OP.pct(S.ar)); add(OP.el('b', null, OP.rp(S.rev)));
+      (semua ? OPS3 : [p.op]).forEach((o) => add(provCell(prov(o), o), 'op-pcc'));
+      add(S.idle ? S.idle + ' ERO' : '—', S.idle ? 'bad' : 'mute'); add(OP.el('b', S.inc > 0 ? null : 'mute', OP.rp(S.inc))); };
+    const kt = (T) => (o) => kAll.find((q) => q.territory === T && q.operator === o);
+    const groups = terrGroups(rows, (r) => r.territory);
+    for (const [T, grp] of groups) {
+      grp.forEach((r) => line(r, r.tsh, '', (o) => tR.find((q) => q.tsh === r.tsh && q.territory === r.territory && q.operator === o)));
+      if (T != null) line(agg(grp.flatMap((r) => r.gs)), T, 'tot op-subtot', kt(T));
+    }
+    // total juga saat satu territory dipilih, karena ringkasan per TSH tanpa total kurang berguna
+    if (rows.length > 1) line(agg(gs), 'Total ' + terrLabel() + ' (' + rows.length + ' TSH)', 'tot', kt(p.terr));
+    el.append(t);
+    if (!rows.length) el.append(OP.el('p', 'bv-empty', 'Tidak ada ERO yang cocok.'));
+  });
+
+
+  // Penjualan operator per ERO: qty & value hari data terakhir (atau MTD) + AR 2 bulan lalu, bulan lalu, bulan ini MTD
+  // Status: IMPROVE kalau AR bulan ini MTD > 0 dan >= AR bulan lalu, selain itu GAGAL; '—' kalau data bulan lalu belum ada.
+  OP.st.sop = null; OP.st.smode = 'day';
+  const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const monS = (ym) => MONS[+String(ym).slice(5, 7) - 1] || ym;
+  const saleP = () => { const p = P(); return { ...p, op: OP.st.sop || p.op }; };
+  const sopMark = () => { const op = saleP().op; document.querySelectorAll('.op-iop[data-sop]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sop === op ? 'true' : 'false'));
+    document.querySelectorAll('.op-iop[data-smode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.smode === OP.st.smode ? 'true' : 'false')); };
+  const sRedraw = () => { sopMark(); dash.draw('erosale'); dash.draw('erossub'); };
+  document.querySelectorAll('.op-iop[data-sop]').forEach((b) => b.addEventListener('click', () => { OP.st.sop = b.dataset.sop; sRedraw(); }));
+  document.querySelectorAll('.op-iop[data-smode]').forEach((b) => b.addEventListener('click', () => { OP.st.smode = b.dataset.smode; sRedraw(); }));
+  document.querySelectorAll('#f-op').forEach((s) => s.addEventListener('change', () => { OP.st.sop = null; }));
+  const saleMonths = (i) => { const pm = (i && i.ero_pm) || {}; return [['pm2', pm.pm2], ['pm1', pm.pm1]].map(([k, v]) => ({ k, month: v ? v.month : null, have: !!(v && v.days) })); };
+  const saleStatus = (cur, prev, have) => (!have ? null : (cur || 0) > 0 && (cur || 0) >= (prev || 0) ? 'IMPROVE' : 'GAGAL');
+  dash.draw('erossub', (el) => { const i = info(); if (!i) { el.textContent = '—'; return; } sopMark();
+    const ms = saleMonths(i), miss = ms.filter((m) => !m.have).map((m) => monS(m.month)), day = i.ero_day || i.cutoff, op = saleP().op;
+    el.textContent = (OP.st.smode === 'day' ? 'qty & value tanggal ' + OP.dshort(day) : 'qty & value MTD s/d ' + OP.dshort(i.cutoff)) + ' · ' + (op === 'SEMUA' ? 'semua provider' : op) + ' · urut value'
+      + (miss.length ? ' · AR ' + miss.join(' & ') + ' per ERO belum ada datanya' : ' · status: AR ' + monS(i.month) + ' MTD vs ' + monS(ms[1].month)); });
+  dash.draw('erosale', (el) => {
+    sopMark(); const r = OP.rows('ero'), i = info(); if (!r || !i) return OP.wait(el, 'ero');
+    const p = saleP(), s = OP.sfx(p.op), day = OP.st.smode === 'day', pre = day ? 'd_' : '', ms = saleMonths(i), cm = monS(i.month);
+    if (day && !r.some((x) => 'd_dev' in x)) { el.replaceChildren(OP.el('p', 'bv-empty', 'Data harian per ERO ikut terisi di update data berikutnya. Pilih MTD untuk sementara.')); return; }
+    const d = r.filter((x) => (p.region === 'SEMUA' || x.territory === p.region) && (!p.tsh || x.tsh === p.tsh)).map((x) => {
+      const o = { ero: x.ero, code: x.code, store: x.store, territory: x.territory, dev: x[pre + 'dev'] || 0, isat: x[pre + 'qty_isat'] || 0, tsel: x[pre + 'qty_tsel'] || 0, xl: x[pre + 'qty_xl'] || 0, qty: x[pre + 'qty_' + s] || 0, val: x[pre + 'rev_' + s] || 0,
+        cq: x['qty_' + s] || 0, cd: x.dev || 0 };
+      ms.forEach((m) => { o[m.k + 'q'] = x[m.k + '_qty_' + s] || 0; o[m.k + 'd'] = x[m.k + '_dev'] || 0; }); return o; })
+      .sort((a, b) => b.val - a.val || b.qty - a.qty || (b.cd ? b.cq / b.cd : 0) - (a.cd ? a.cq / a.cd : 0) || a.ero.localeCompare(b.ero));
+    el.replaceChildren();
+    const t = OP.el('table', 'bv-tbl op-erost'); t.setAttribute('data-source', 'ero'); t.setAttribute('data-row-key', 'code,ero');
+    const hr = t.createTHead().insertRow();
+    [['#', ''], ['ERO · ' + (day ? OP.dshort(i.ero_day || i.cutoff) : 'MTD'), 'l'], ['HP/iPhone', ''], ['ISAT', 'op-hi'], ['TSEL', 'op-ht'], ['XL', 'op-hx'], ['Qty', ''], ['Value', ''],
+      ...ms.map((m) => ['AR ' + monS(m.month), '']), ['AR ' + cm + ' MTD', ''], ['Status', '']].forEach(([l, c]) => hr.append(OP.el('th', c || null, l)));
+    const tb = t.createTBody(); const arOf = (q, dv) => (dv ? q / dv : q ? null : 0);
+    const line = (x, rank, label, cls) => { const tr = tb.insertRow(); if (cls) tr.className = cls; tr.setAttribute('data-key', x.code ? x.code + ',' + x.ero : ',' + label);
+      const add = (v, c) => { const td = tr.insertCell(); if (c) td.className = c; if (v instanceof Node) td.append(v); else td.textContent = v; return td; };
+      add(rank == null ? '' : String(rank), 'mute');
+      if (cls) add(label, 'l'); else { const nm = OP.el('div'); const sn = OP.el('span', 'bv-store', x.ero); sn.title = x.ero + ' · ' + x.store; nm.append(sn, OP.el('span', 'bv-tag', x.store)); add(nm, 'l'); }
+      add(OP.num(x.dev)); [['isat', 'op-ci'], ['tsel', 'op-ct'], ['xl', 'op-cx']].forEach(([f, c]) => add(x[f] ? OP.num(x[f]) : '0', c + (x[f] ? '' : ' mute')));
+      add(OP.el('b', x.qty ? null : 'mute', OP.num(x.qty))); add(x.val ? OP.el('b', null, OP.rp(x.val)) : '—', x.val ? '' : 'mute');
+      ms.forEach((m) => add(m.have ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
+      const cur = arOf(x.cq, x.cd); add(OP.el('b', null, OP.pct(cur, 0)));
+      const pm1 = ms[1]; const stv = saleStatus(cur, arOf(x.pm1q, x.pm1d), pm1.have);
+      add(stv ? OP.el('span', 'bv-chip ' + (stv === 'IMPROVE' ? 'ok' : 'bad'), stv) : '—', stv ? '' : 'mute'); };
+    const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); }); return S; };
+    const groups = terrGroups(d, (x) => x.territory);
+    for (const [T, grp] of groups) { grp.forEach((x, k) => line(x, k + 1)); if (T != null) line(tot(grp), null, T, 'tot op-subtot'); }
+    if (d.length) line(tot(d), null, 'Total ' + terrLabel() + ' (' + d.length + ' ERO)', 'tot');
+    el.append(t);
+    if (!d.length) el.append(OP.el('p', 'bv-empty', 'Tidak ada ERO di filter ini.'));
   });
 
   // ERO yang belum jual operator >= 3 hari (2 hari masih wajar: 1 hari off + 1 hari)
