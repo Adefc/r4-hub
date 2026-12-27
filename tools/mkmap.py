@@ -3,6 +3,8 @@ import json, math, sys
 NE = sys.argv[1]
 W0, E0, S0, N0 = 104.5, 124.0, -10.8, 7.5   # bbox (diperkecil/zoom out, 25 Des)
 SC = 40.0                                   # px per derajat
+if len(sys.argv) > 2 and sys.argv[2] == 'wide':  # versi laptop: seluruh Indonesia, rasio ~2:1 (Adee 27 Des)
+    W0, E0, S0, N0, SC = 93.5, 141.5, -14.0, 10.5, 20.0
 def P(lon, lat): return ((lon - W0) * SC, (N0 - lat) * SC)
 def dp(pts, eps):
     if len(pts) < 3: return pts

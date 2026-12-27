@@ -1,4 +1,4 @@
-const CACHE = 'r4-sales-v24';
+const CACHE = 'r4-sales-v25';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
