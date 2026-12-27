@@ -721,7 +721,7 @@
 
 
   // Penjualan operator per ERO: qty & value hari data terakhir (atau MTD) + AR 2 bulan lalu, bulan lalu, bulan ini MTD
-  // Status: IMPROVE kalau AR bulan ini MTD > 0 dan >= AR bulan lalu, selain itu GAGAL; '—' kalau data bulan lalu belum ada.
+  // Status (aturan user 27 Des): IMPROVE (hijau) kalau AR bulan ini MTD > AR bulan lalu, selain itu GAGAL (merah); '—' kalau data bulan lalu belum ada.
   OP.st.sop = null; OP.st.smode = 'day';
   const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const monS = (ym) => MONS[+String(ym).slice(5, 7) - 1] || ym;
@@ -733,7 +733,7 @@
   document.querySelectorAll('.op-iop[data-smode]').forEach((b) => b.addEventListener('click', () => { OP.st.smode = b.dataset.smode; sRedraw(); }));
   document.querySelectorAll('#f-op').forEach((s) => s.addEventListener('change', () => { OP.st.sop = null; }));
   const saleMonths = (i) => { const pm = (i && i.ero_pm) || {}; return [['pm2', pm.pm2], ['pm1', pm.pm1]].map(([k, v]) => ({ k, month: v ? v.month : null, have: !!(v && v.days) })); };
-  const saleStatus = (cur, prev, have) => (!have ? null : (cur || 0) > 0 && (cur || 0) >= (prev || 0) ? 'IMPROVE' : 'GAGAL');
+  const saleStatus = (cur, prev, have) => (!have ? null : (cur || 0) > (prev || 0) ? 'IMPROVE' : 'GAGAL');
   dash.draw('erossub', (el) => { const i = info(); if (!i) { el.textContent = '—'; return; } sopMark();
     const ms = saleMonths(i), miss = ms.filter((m) => !m.have).map((m) => monS(m.month)), day = i.ero_day || i.cutoff, op = saleP().op;
     el.textContent = (OP.st.smode === 'day' ? 'qty & value tanggal ' + OP.dshort(day) : 'qty & value MTD s/d ' + OP.dshort(i.cutoff)) + ' · ' + (op === 'SEMUA' ? 'semua provider' : op) + ' · urut value'
@@ -762,7 +762,7 @@
       ms.forEach((m) => add(m.have ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
       const cur = arOf(x.cq, x.cd); add(OP.el('b', null, OP.pct(cur, 0)));
       const pm1 = ms[1]; const stv = saleStatus(cur, arOf(x.pm1q, x.pm1d), pm1.have);
-      add(stv ? OP.el('span', 'bv-chip ' + (stv === 'IMPROVE' ? 'ok' : 'bad'), stv) : '—', stv ? '' : 'mute');
+      add(stv || '—', stv ? (stv === 'IMPROVE' ? 'op-st-ok' : 'op-st-bad') : 'mute');
       add(OP.el('b', x.inc > 0 ? null : 'mute', OP.rp(x.inc))); };
     const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d', 'inc'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); }); return S; };
     const groups = terrGroups(d, (x) => x.territory);
