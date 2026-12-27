@@ -25,7 +25,8 @@
   const rows = (j) => (Array.isArray(j) ? j : j && j.rows) || [];
   const pct = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace('.', ',') + '%' : '–');
   const num = (n) => Math.round(n).toLocaleString('id-ID');
-  const rp = (n) => 'Rp ' + (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' jt' : num(n));
+  // ≥ 1000 jt pakai M (miliar), 1 M = 1000 jt (Adee 27 Des)
+  const rp = (n) => 'Rp ' + (n >= 1e9 ? (n / 1e9).toFixed(2).replace('.', ',') + ' M' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' jt' : num(n));
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
   // file yang gagal dimuat ulang (mis. jaringan putus sesaat saat Capture) memakai hasil terakhir yang berhasil,
@@ -337,8 +338,8 @@
       cols.forEach(([, f], i) => {
         const [v, sub, sd] = f(r), x = TX + NW + CW * i + CW / 2;
         if (sd) { c.fillStyle = sd > 0 ? GOOD_BG : BAD_BG; c.fillRect(x - CW / 2 + 3, y + 3, CW - 6, RH - 6); }
-        c.fillStyle = sd > 0 ? GOOD : sd < 0 ? BAD : r.tot ? '#ffb27a' : '#f8fafc'; c.font = `700 13px ${font}`; c.fillText(v || '–', x, y + 19);
-        c.fillStyle = '#94a3b8'; c.font = `500 9.5px ${font}`; c.fillText(sub || '', x, y + 32);
+        c.fillStyle = sd > 0 ? GOOD : sd < 0 ? BAD : r.tot ? '#ffb27a' : '#f8fafc'; c.font = `700 13px ${font}`; c.fillText(v || '–', x, y + 19, CW - 8);
+        c.fillStyle = '#94a3b8'; c.font = `500 9.5px ${font}`; c.fillText(sub || '', x, y + 32, CW - 8);  // tidak terpotong di tepi sel
       });
     });
     c.fillStyle = '#4b5a78';
