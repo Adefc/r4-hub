@@ -737,7 +737,7 @@
   dash.draw('erossub', (el) => { const i = info(); if (!i) { el.textContent = '—'; return; } sopMark();
     const ms = saleMonths(i), miss = ms.filter((m) => !m.have).map((m) => monS(m.month)), day = i.ero_day || i.cutoff, op = saleP().op;
     el.textContent = (OP.st.smode === 'day' ? 'qty & value tanggal ' + OP.dshort(day) : 'qty & value MTD s/d ' + OP.dshort(i.cutoff)) + ' · ' + (op === 'SEMUA' ? 'semua provider' : op) + ' · urut value'
-      + (miss.length ? ' · AR ' + miss.join(' & ') + ' per ERO belum ada datanya' : ' · status: AR ' + monS(i.month) + ' MTD vs ' + monS(ms[1].month)); });
+      + (miss.length ? ' · AR ' + miss.join(' & ') + ' per ERO belum ada datanya' : ' · status: AR ' + monS(i.month) + ' MTD vs ' + monS(ms[1].month)) + (i.inc_avg ? ' · insentif paket tanpa skema = rata-rata ERO' : ''); });
   dash.draw('erosale', (el) => {
     sopMark(); const r = OP.rows('ero'), i = info(); if (!r || !i) return OP.wait(el, 'ero');
     const p = saleP(), s = OP.sfx(p.op), day = OP.st.smode === 'day', pre = day ? 'd_' : '', ms = saleMonths(i), cm = monS(i.month);
