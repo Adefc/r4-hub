@@ -547,8 +547,8 @@ var nm=B.mk('div'); nm.append(B.mk('span','bv-store',label),B.mk('span','bv-tag'
 el.append(row([[nm],[B.rp(a.target),'opt'],[B.rp(a.mtd)],[achCell(a.ach,ideal)],[B.mk('span','bv-chip '+B.status(a.est_pct),B.pct(a.est_pct))],[B.rp(a.need_daily),'opt'],
 [B.mk('span',a.wow>0?'ok':a.wow<0?'bad':null,(a.w_prev||a.w_cur)?B.spct(a.wow):'—'),'opt'],[momEl(a)],[B.f0(a.tec),'opt'],[arCell(a,true)],[mini(a),'opt'],['','opt'],
 [incCell(ps.length?{unit_mtd:d3.sum(ps,p=>p.unit_mtd),unit:d3.sum(ps,p=>p.unit),ar:d3.sum(ps,p=>p.ar),total:d3.sum(ps,p=>p.total),tiers:[],_sum:1}:null)]],cls)); }
-var gsS=terSplit(f), seqS=gsS?[].concat.apply([],gsS.map(g=>g.rows.concat([{_s:g}]))).concat([{_t:1}]):f;
-seqS.forEach(r=>{ if(r._s){ subSt(r._s.rows,r._s.label,'tot bv-subt',r._s.ter); return; } if(r._t){ subSt(f,'Total '+AREA(),'tot'); return; }
+var gsS=terSplit(f), seqS=gsS?[].concat.apply([],gsS.map(g=>g.rows.concat([{_s:g}]))).concat([{_t:1}]):f.concat(f.length>1?[{_t:1}]:[]);
+seqS.forEach(r=>{ if(r._s){ subSt(r._s.rows,r._s.label,'tot bv-subt',r._s.ter); return; } if(r._t){ subSt(f,'Total '+(!gsS&&B.state.tsh?'TSH '+B.state.tsh:AREA()),'tot'); return; }
 var nm=B.mk('div'); var sn=B.mk('span','bv-store',r.store); sn.title=r.store; nm.append(sn,B.mk('span','bv-tag',r.tsh)); var ns=Number(r.nosale_days)||0;
 var tr=row([[nm],[B.rp(r.target),'opt'],[B.rp(r.mtd)],[achCell(r.ach,ideal)],[B.mk('span','bv-chip '+B.status(r.est_pct),B.pct(r.est_pct))],[B.rp(r.need_daily),'opt'],
 [B.mk('span',r.wow>0?'ok':r.wow<0?'bad':null,(r.w_prev||r.w_cur)?B.spct(r.wow):'—'),'opt'],[momEl(r)],[B.f0(r.tec),'opt'],[arCell(r,true)],[mini(r),'opt'],[B.mk('span',ns>=7?'bad':ns>=3?'warn':null,ns+' hr'),'opt'],[incCell(incStore(r))]]);
