@@ -744,14 +744,14 @@
     if (day && !r.some((x) => 'd_dev' in x)) { el.replaceChildren(OP.el('p', 'bv-empty', 'Data harian per ERO ikut terisi di update data berikutnya. Pilih MTD untuk sementara.')); return; }
     const d = r.filter((x) => (p.region === 'SEMUA' || x.territory === p.region) && (!p.tsh || x.tsh === p.tsh)).map((x) => {
       const o = { ero: x.ero, code: x.code, store: x.store, territory: x.territory, dev: x[pre + 'dev'] || 0, isat: x[pre + 'qty_isat'] || 0, tsel: x[pre + 'qty_tsel'] || 0, xl: x[pre + 'qty_xl'] || 0, qty: x[pre + 'qty_' + s] || 0, val: x[pre + 'rev_' + s] || 0,
-        cq: x['qty_' + s] || 0, cd: x.dev || 0 };
+        cq: x['qty_' + s] || 0, cd: x.dev || 0, inc: x['inc_' + s] || 0 };
       ms.forEach((m) => { o[m.k + 'q'] = x[m.k + '_qty_' + s] || 0; o[m.k + 'd'] = x[m.k + '_dev'] || 0; }); return o; })
       .sort((a, b) => b.val - a.val || b.qty - a.qty || (b.cd ? b.cq / b.cd : 0) - (a.cd ? a.cq / a.cd : 0) || a.ero.localeCompare(b.ero));
     el.replaceChildren();
     const t = OP.el('table', 'bv-tbl op-erost'); t.setAttribute('data-source', 'ero'); t.setAttribute('data-row-key', 'code,ero');
     const hr = t.createTHead().insertRow();
     [['#', ''], ['ERO · ' + (day ? OP.dshort(i.ero_day || i.cutoff) : 'MTD'), 'l'], ['HP/iPhone', ''], ['ISAT', 'op-hi'], ['TSEL', 'op-ht'], ['XL', 'op-hx'], ['Qty', ''], ['Value', ''],
-      ...ms.map((m) => ['AR ' + monS(m.month), '']), ['AR ' + cm + ' MTD', ''], ['Status', '']].forEach(([l, c]) => hr.append(OP.el('th', c || null, l)));
+      ...ms.map((m) => ['AR ' + monS(m.month), '']), ['AR ' + cm + ' MTD', ''], ['Status', ''], ['Est. insentif MTD', '']].forEach(([l, c]) => hr.append(OP.el('th', c || null, l)));
     const tb = t.createTBody(); const arOf = (q, dv) => (dv ? q / dv : q ? null : 0);
     const line = (x, rank, label, cls) => { const tr = tb.insertRow(); if (cls) tr.className = cls; tr.setAttribute('data-key', x.code ? x.code + ',' + x.ero : ',' + label);
       const add = (v, c) => { const td = tr.insertCell(); if (c) td.className = c; if (v instanceof Node) td.append(v); else td.textContent = v; return td; };
@@ -762,8 +762,9 @@
       ms.forEach((m) => add(m.have ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
       const cur = arOf(x.cq, x.cd); add(OP.el('b', null, OP.pct(cur, 0)));
       const pm1 = ms[1]; const stv = saleStatus(cur, arOf(x.pm1q, x.pm1d), pm1.have);
-      add(stv ? OP.el('span', 'bv-chip ' + (stv === 'IMPROVE' ? 'ok' : 'bad'), stv) : '—', stv ? '' : 'mute'); };
-    const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); }); return S; };
+      add(stv ? OP.el('span', 'bv-chip ' + (stv === 'IMPROVE' ? 'ok' : 'bad'), stv) : '—', stv ? '' : 'mute');
+      add(OP.el('b', x.inc > 0 ? null : 'mute', OP.rp(x.inc))); };
+    const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d', 'inc'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); }); return S; };
     const groups = terrGroups(d, (x) => x.territory);
     for (const [T, grp] of groups) { grp.forEach((x, k) => line(x, k + 1)); if (T != null) line(tot(grp), null, T, 'tot op-subtot'); }
     if (d.length) line(tot(d), null, 'Total ' + terrLabel() + ' (' + d.length + ' ERO)', 'tot');
