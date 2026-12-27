@@ -732,12 +732,12 @@
   document.querySelectorAll('.op-iop[data-sop]').forEach((b) => b.addEventListener('click', () => { OP.st.sop = b.dataset.sop; sRedraw(); }));
   document.querySelectorAll('.op-iop[data-smode]').forEach((b) => b.addEventListener('click', () => { OP.st.smode = b.dataset.smode; sRedraw(); }));
   document.querySelectorAll('#f-op').forEach((s) => s.addEventListener('change', () => { OP.st.sop = null; }));
-  const saleMonths = (i) => { const pm = (i && i.ero_pm) || {}; return [['pm2', pm.pm2], ['pm1', pm.pm1]].map(([k, v]) => ({ k, month: v ? v.month : null, have: !!(v && v.days) })); };
+  const saleMonths = (i) => { const pm = (i && i.ero_pm) || {}; return [['pm2', pm.pm2], ['pm1', pm.pm1]].map(([k, v]) => ({ k, month: v ? v.month : null, have: !!(v && v.days), stores: v && v.stores ? new Set(v.stores) : null })); };
   const saleStatus = (cur, prev, have) => (!have ? null : (cur || 0) > (prev || 0) ? 'IMPROVE' : 'GAGAL');
   dash.draw('erossub', (el) => { const i = info(); if (!i) { el.textContent = '—'; return; } sopMark();
     const ms = saleMonths(i), miss = ms.filter((m) => !m.have).map((m) => monS(m.month)), day = i.ero_day || i.cutoff, op = saleP().op;
     el.textContent = (OP.st.smode === 'day' ? 'qty & value tanggal ' + OP.dshort(day) : 'qty & value MTD s/d ' + OP.dshort(i.cutoff)) + ' · ' + (op === 'SEMUA' ? 'semua provider' : op) + ' · urut value'
-      + (miss.length ? ' · AR ' + miss.join(' & ') + ' per ERO belum ada datanya' : ' · status: AR ' + monS(i.month) + ' MTD vs ' + monS(ms[1].month)) + (i.inc_avg ? ' · insentif paket tanpa skema = rata-rata ERO' : ''); });
+      + (miss.length ? ' · AR ' + miss.join(' & ') + ' per ERO belum ada datanya' : ' · status: AR ' + monS(i.month) + ' MTD vs ' + monS(ms[1].month) + (ms[1].stores ? ' (data ' + monS(ms[1].month) + ' baru ' + ms[1].stores.size + ' store)' : '')) + (i.inc_avg ? ' · insentif paket tanpa skema = rata-rata ERO' : ''); });
   dash.draw('erosale', (el) => {
     sopMark(); const r = OP.rows('ero'), i = info(); if (!r || !i) return OP.wait(el, 'ero');
     const p = saleP(), s = OP.sfx(p.op), day = OP.st.smode === 'day', pre = day ? 'd_' : '', ms = saleMonths(i), cm = monS(i.month);
@@ -745,7 +745,8 @@
     const d = r.filter((x) => (p.region === 'SEMUA' || x.territory === p.region) && (!p.tsh || x.tsh === p.tsh)).map((x) => {
       const o = { ero: x.ero, code: x.code, store: x.store, territory: x.territory, dev: x[pre + 'dev'] || 0, isat: x[pre + 'qty_isat'] || 0, tsel: x[pre + 'qty_tsel'] || 0, xl: x[pre + 'qty_xl'] || 0, qty: x[pre + 'qty_' + s] || 0, val: x[pre + 'rev_' + s] || 0,
         cq: x['qty_' + s] || 0, cd: x.dev || 0, inc: x['inc_' + s] || 0, last: x['last_' + s] || null };
-      ms.forEach((m) => { o[m.k + 'q'] = x[m.k + '_qty_' + s] || 0; o[m.k + 'd'] = x[m.k + '_dev'] || 0; }); return o; })
+      // AR bulan lalu hanya untuk store yang ada di file bulan itu (file bisa hanya sebagian area)
+      ms.forEach((m) => { o[m.k + 'q'] = x[m.k + '_qty_' + s] || 0; o[m.k + 'd'] = x[m.k + '_dev'] || 0; o[m.k + 'c'] = m.have && (!m.stores || m.stores.has(x.code)) && !!(o[m.k + 'q'] || o[m.k + 'd']); }); return o; })
       .sort((a, b) => b.val - a.val || b.qty - a.qty || (b.cd ? b.cq / b.cd : 0) - (a.cd ? a.cq / a.cd : 0) || a.ero.localeCompare(b.ero));
     // badge #1–#3 untuk AR bulan ini tertinggi di tampilan ini; urutan baris tetap menurut value
     const arRank = new Map(d.filter((x) => x.cd > 0).sort((a, b) => b.cq / b.cd - a.cq / a.cd || b.cq - a.cq).slice(0, 3).map((x, k) => [x, k + 1]));
@@ -765,14 +766,14 @@
       if (cls) add(x.act + '/' + x.n + ' aktif', 'mute');
       else { const ago = x.last ? Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) : null;
         add(ago != null && ago <= 0 ? OP.el('span', 'op-idb ok', 'Aktif') : ago === 1 ? '1 hari' : OP.el('span', 'op-idb ' + (ago == null || ago > 4 ? 'bad' : 'warn'), ago == null ? 'belum jual' : ago + ' hari')); }
-      ms.forEach((m) => add(m.have ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
+      ms.forEach((m) => add(x[m.k + 'c'] ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 0) : '—', 'mute'));
       const cur = arOf(x.cq, x.cd); const arc = OP.el('b', null, OP.pct(cur, 0)); const rk = !cls && arRank.get(x);
       if (rk) { const w = OP.el('span'); w.append(arc, ' ', OP.el('span', 'op-arb op-arb' + rk, '#' + rk)); w.title = 'AR tertinggi ke-' + rk; add(w); } else add(arc);
-      const pm1 = ms[1]; const stv = saleStatus(cur, arOf(x.pm1q, x.pm1d), pm1.have);
+      const pm1 = ms[1]; const stv = saleStatus(cur, arOf(x.pm1q, x.pm1d), x.pm1c);
       add(stv || '—', stv ? (stv === 'IMPROVE' ? 'op-st-ok' : 'op-st-bad') : 'mute');
       add(OP.el('b', x.inc > 0 ? null : 'mute', OP.rp(x.inc))); };
     const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d', 'inc'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); });
-      S.n = grp.length; S.act = grp.filter((x) => x.last && Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) <= 0).length; return S; };
+      S.pm1c = grp.every((x) => x.pm1c); S.pm2c = grp.every((x) => x.pm2c); S.n = grp.length; S.act = grp.filter((x) => x.last && Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) <= 0).length; return S; };
     const groups = terrGroups(d, (x) => x.territory);
     for (const [T, grp] of groups) { grp.forEach((x, k) => line(x, k + 1)); if (T != null) line(tot(grp), null, T, 'tot op-subtot'); }
     if (d.length) line(tot(d), null, 'Total ' + terrLabel() + ' (' + d.length + ' ERO)', 'tot');
