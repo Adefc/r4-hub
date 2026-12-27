@@ -264,8 +264,9 @@
     const NH = nl.length ? 34 + nl.reduce((h, l) => h + l.length * 14 + 5, 0) : 0;
     const GH = 24, NY = TOP + GH + RH * (list.length + 1) + 10;
     const SY = NY + (NH ? NH + 4 : 0), SH = sideT.length ? Math.max(...sideT.map(th)) : 0;
-    const BODY = Math.max(TOP + 6 + leftH, SH ? SY + SH + 6 : NY + NH, MAPI ? TOP + leftH + 262 : 0);  // peta min 262: zoom sama seperti sebelum kartu AR Operator ikut tampil (Adee 26 Des)
-    const H = BODY + 46;
+    const FY = (SH ? SY + SH : NY + NH) + 22;  // keterangan Standar di bawah kartu SOB CNP & Financing (Adee 27 Des)
+    const BODY = Math.max(TOP + 6 + leftH, FY + 20, MAPI ? TOP + leftH + 262 : 0);  // peta min 262: zoom sama seperti sebelum kartu AR Operator ikut tampil (Adee 26 Des)
+    const H = BODY + 12;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
     const c = cv.getContext('2d'); c.scale(S, S);
     const fmt = (v) => (v == null ? '–' : (v * 100).toFixed(1).replace('.', ',') + '%');
@@ -274,7 +275,8 @@
     const same = ka === ko && ko === kb;
     let hx = PAD;
     const hpart = (txt, color, f) => { c.fillStyle = color; c.font = f; c.fillText(txt, hx, 36); mc.font = f; hx += mc.measureText(txt).width + 12; };
-    hpart(`Data ${lab(same ? ka : (ka || ko || kb))}`, '#f8fafc', `700 19px ${font}`);
+    // tanggal data di ujung kanan atas (Adee 27 Des)
+    c.fillStyle = '#f8fafc'; c.font = `700 19px ${font}`; c.textAlign = 'right'; c.fillText(`Data ${lab(same ? ka : (ka || ko || kb))}`, W - PAD, 36); c.textAlign = 'left';
     hpart('REVIEW HARIAN · AR COVERAGE ADE FAJRI · 11 STORE', '#ff8c42', `700 11px ${font}`);
     hpart(same ? 'AR & SOB% Acc · AR Operator · AR Bolttech' : `Acc ${lab(ka)} · Operator ${lab(ko)} · Bolttech ${lab(kb)}`, '#94a3b8', `500 11px ${font}`);
     // kartu area
@@ -340,8 +342,8 @@
       nl.forEach((ls) => { ls.forEach((l, i) => { c.fillStyle = i ? '#cbd5e1' : '#e2e8f0'; c.font = `500 10.5px ${font}`; c.fillText((i ? '   ' : '• ') + l, TX + 14, ny); ny += 14; }); ny += 5; });
     }
     c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
-    c.fillText(`Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Financing vs avg harian tiap store${fDays.length ? ` (${lab(fDays[0])}–${lab(kf)})` : ''}, area ${finStd || '–'} · Trade-in 0 = merah`, PAD, H - 26);
-    c.fillText('Urutan store: paling banyak capai standar di atas · Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', PAD, H - 12);
+    c.fillText(`Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Financing vs avg harian tiap store${fDays.length ? ` (${lab(fDays[0])}–${lab(kf)})` : ''}, area ${finStd || '–'} · Trade-in 0 = merah`, TX + 4, FY, TW - 8);
+    c.fillText('Urutan store: paling banyak capai standar di atas · Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', TX + 4, FY + 14, TW - 8);
     if (window.r4ShowCapture) window.r4ShowCapture(cv, `review-harian-${ka || ko || kb}.png`, 'Review harian ' + lab(ka || ko || kb));
   }
 
