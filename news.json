@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-27",
-  "posted": "2026-12-27T06:40:00+08:00",
+  "date": "2026-12-28",
+  "posted": "2026-12-28T06:40:00+08:00",
   "source": "update-apple-daily-7am",
-  "headline": "Layar sentuh bakal menyebar ke MacBook lain, mulai dari MacBook Pro 14 inci versi dasar",
+  "headline": "iPhone 20 Pro dan Pro Max bakal sedikit lebih lebar dengan baterai lebih besar",
   "items": [
     {
-      "icon": "mac",
-      "title": "Layar sentuh menyebar ke MacBook lain",
-      "summary": "9to5Mac merangkum laporan Gurman: MacBook Pro 14 inci versi dasar duluan (redesign M7, paruh kedua 2027), lalu MacBook Air bareng OLED di 2028, MacBook Neo paling cepat 2029.",
-      "label": "Laporan kuat",
-      "url": "https://9to5mac.com/2026/12/26/apple-macbook-heres-when-the-rest-of-the-lineup-will-switch-to-touch/",
-      "published": "2026-12-26"
+      "icon": "iphone",
+      "title": "iPhone 20 Pro lebih lebar, baterai lebih gede",
+      "summary": "Leaker Fixed Focus Digital bilang kedua model Pro edisi ulang tahun ke-20 bakal sedikit lebih lebar, muat layar dan baterai lebih besar. Belum ada angka ukuran/kapasitas, rilis diperkirakan September 2027.",
+      "label": "Rumor",
+      "url": "https://www.macrumors.com/2026/12/27/iphone-20-pro-to-be-wider-with-bigger-battery/",
+      "published": "2026-12-27"
     },
     {
       "icon": "ios",
-      "title": "Progres download App Store di Dynamic Island",
-      "summary": "Kode Live Activity ditemukan di beta iOS 27.4, dengan tombol buka app saat download selesai; belum pasti dirilis.",
+      "title": "Live Activity buat download App Store",
+      "summary": "Kode di beta iOS 27.4 nunjukin progres download aplikasi bisa tampil sebagai Live Activity, dengan tombol buka app pas selesai. Belum pasti masuk rilis final.",
       "label": "Rumor",
       "url": "https://appleinsider.com/articles/26/12/26/live-activities-for-app-store-downloads-could-arrive-in-ios-274",
       "published": "2026-12-26"
