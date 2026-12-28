@@ -398,7 +398,13 @@
     'html.dash-lt .dash-bnav.big .dash-bnav-i,html.dash-lt .dash-bnav.big .dash-bnav-back{color:#4b5563}',
     'html.dash-lt .dash-sheet{background:#fff;border-color:rgba(30,24,28,.1)}html.dash-lt .dash-sheet h3{color:#1d1a1e}',
     'html.dash-lt .dash-sheet .dash-bnav-i{background:#f6f4f2;border-color:rgba(30,24,28,.08);color:#2b2730}',
-    'html.dash-lt .dash-bnav.big .dash-bnav-i.on,html.dash-lt .dash-sheet .dash-bnav-i.on{color:#fff}'
+    'html.dash-lt .dash-bnav.big .dash-bnav-i.on,html.dash-lt .dash-sheet .dash-bnav-i.on{color:#fff}',
+    /* bar geser: semua bagian berurutan, aktif ikut bergeser ke tengah; tombol Menu tetap di kiri */
+    '.dash-bnav.big.all .dash-bnav-track{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}',
+    '.dash-bnav.big.all .dash-bnav-track::-webkit-scrollbar{display:none}',
+    '.dash-bnav.big.all .dash-bnav-i,.dash-bnav.big.all .dash-bnav-back{flex:0 0 80px;scroll-snap-align:center}',
+    '.dash-bnav.big.all .dash-bnav-back{position:sticky!important;left:0;z-index:1;background:#12161f!important;box-shadow:8px 0 12px -4px rgba(13,17,23,.9)!important}',
+    'html.dash-lt .dash-bnav.big.all .dash-bnav-back{background:#fff!important;box-shadow:8px 0 12px -4px rgba(255,255,255,.9)!important}'
   ].join('\n');
   function bigNav(root, L, bar, track, items, clones, back) {
     var src = root.querySelector(L.nav || L.side) || root.querySelector(L.side);
@@ -433,7 +439,8 @@
     clones.forEach(function (c, k) { if (main.indexOf(ids[k]) >= 0) mains.push(c); else grid.appendChild(c); });
     mains.sort(function (a, b) { return main.indexOf(ids[clones.indexOf(a)]) - main.indexOf(ids[clones.indexOf(b)]); });
     mains.forEach(function (c) { track.appendChild(c); });
-    track.appendChild(more);
+    // semua bagian ada di bar (data-main memuat semuanya): bar digeser sesuai urutan halaman, tanpa "Lainnya"
+    if (grid.children.length) track.appendChild(more); else bar.classList.add('all');
     document.body.append(sheetBg, sheet);
 
     function open(on) { document.documentElement.classList.toggle('dash-sheet-open', on); more.setAttribute('aria-expanded', on ? 'true' : 'false'); }
