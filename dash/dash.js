@@ -481,9 +481,13 @@
       c.type = 'button'; c.className = 'dash-bnav-i';
       Array.prototype.forEach.call(it.childNodes, function (n) { c.appendChild(n.cloneNode(true)); });
       c.addEventListener('click', function () {
-        it.click();
         var t = targetOf(it);
-        if (t) setTimeout(function () { var r = t.getBoundingClientRect(); if (Math.abs(r.top) > 40 && !it.href) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+        // tautan #id: jalankan handler halaman tanpa lompatan instan, lalu geser halus sendiri
+        if (it.href && t) { it.addEventListener('click', function (e) { e.preventDefault(); }, { once: true }); try { history.replaceState(null, '', '#' + t.id); } catch (e) {} }
+        it.click();
+        // header yang sedang menempel (position:fixed) tidak bisa dituju: tuju tempat aslinya (placeholder)
+        var go = t && getComputedStyle(t).position === 'fixed' && t.previousElementSibling && t.previousElementSibling.classList.contains('dash-hdr-ph') ? t.previousElementSibling : t;
+        if (go) setTimeout(function () { var r = go.getBoundingClientRect(); if (Math.abs(r.top) > 40 || go !== t) go.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
         setActive(clones.indexOf(c), true); hold = 1; clearTimeout(holdT); holdT = setTimeout(function () { hold = 2; }, 1200);
       });
       track.appendChild(c);
