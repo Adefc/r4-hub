@@ -152,6 +152,18 @@
     return { parts, name: base, total: body.length };
   }
 
+  // gabung beberapa gambar jadi satu PNG tinggi (untuk Simpan); diperkecil bila melewati batas kanvas HP
+  async function stack(parts) {
+    const ims = await Promise.all(parts.map((p) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = p.url; })));
+    const W = Math.max(...ims.map((im) => im.naturalWidth)), H = ims.reduce((t, im) => t + im.naturalHeight, 0);
+    const k = Math.min(1, 16000 / H, Math.sqrt(16e6 / (W * H)));
+    const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const g = cv.getContext('2d');
+    g.drawImage(ims[0], 0, 0, 1, 1, 0, 0, cv.width, cv.height); // latar = warna pojok gambar 1, untuk gambar yang lebih sempit
+    let y = 0; ims.forEach((im) => { const h = Math.round(im.naturalHeight * k); g.drawImage(im, 0, y, Math.round(im.naturalWidth * k), h); y += h; });
+    const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+    return blob ? { blob, name: parts[0].name.replace(/_1dari\d+\.png$/, '_semua.png') } : null;
+  }
+
   // ---------- jendela hasil
   const msg = (k) => { const b = box(); if (!b) return; b.querySelectorAll('[data-capmsg]').forEach((m) => { m.hidden = m.getAttribute('data-capmsg') !== k; }); };
   const acts = (on) => { const b = box(); if (!b) return {}; const f = cap.files;
@@ -161,14 +173,14 @@
     return can; };
   const open = () => { const b = box(); if (!b) return; b.hidden = false; if (typeof b.showPopover === 'function' && b.hasAttribute('popover')) { try { if (!b.matches(':popover-open')) b.showPopover(); } catch (e) { /* tampil biasa */ } } };
   const close = () => { const b = box(); if (!b) return; try { if (b.matches(':popover-open')) b.hidePopover(); } catch (e) { /* sudah tertutup */ } b.hidden = true; };
-  const release = () => { cap.parts = []; cap.files = []; };
+  const release = () => { cap.parts = []; cap.files = []; cap.whole = null; };
 
   dash.draw('gxcapview', (el) => {
     el.replaceChildren(); if (!cap.parts.length) { el.textContent = '—'; return; }
     cap.parts.forEach((p, i) => { const img = document.createElement('img'); img.src = p.url; img.alt = 'Pratinjau ' + p.name; el.append(img);
       if (cap.parts.length > 1) { const c = document.createElement('div'); c.className = 'gx-capn'; c.textContent = 'Bagian ' + (i + 1) + ' dari ' + cap.parts.length + ' · ' + p.rows + ' baris'; el.append(c); } });
   });
-  dash.draw('gxcapinfo', (el) => { el.textContent = cap.parts.length > 1 ? 'Tabel panjang (' + cap.total + ' baris) dipecah jadi ' + cap.parts.length + ' gambar supaya tetap tajam; judul dan header kolom ada di tiap gambar.' : 'Semua baris dan kolom ada dalam satu gambar.'; });
+  dash.draw('gxcapinfo', (el) => { el.textContent = cap.parts.length > 1 ? 'Tabel panjang (' + cap.total + ' baris) dipecah jadi ' + cap.parts.length + ' gambar supaya tetap tajam; judul dan header kolom ada di tiap gambar. Bagikan mengirim ' + cap.parts.length + ' gambar, Simpan PNG jadi 1 gambar gabungan.' : 'Semua baris dan kolom ada dalam satu gambar.'; });
 
   let busy = false;
   document.addEventListener('click', async (ev) => {
@@ -178,6 +190,7 @@
     try { const r = await render(btn); if (!r || !r.parts.length) throw new Error('kosong');
       cap.parts = r.parts; cap.total = r.total; cap.name = r.name;
       try { cap.files = r.parts.map((p) => new File([p.blob], p.name, { type: 'image/png' })); } catch (e) { cap.files = []; }
+      if (r.parts.length > 1) { try { cap.whole = await stack(r.parts); } catch (e) { cap.whole = null; } }
       dash.draw('gxcapview'); const can = acts(true); msg(can.share || can.copy || can.save ? 'ready' : 'hold'); dash.draw('gxcapinfo'); }
     catch (e) { console.error(e); msg('err'); }
     finally { busy = false; btn.removeAttribute('aria-busy'); }
@@ -190,9 +203,11 @@
       catch (e) { if (e && e.name === 'AbortError') return; msg('noshare'); a.hidden = true; } return; }
     if (k === 'copy') { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': cap.parts[0].blob })]); msg('copied'); }
       catch (e) { msg('nocopy'); a.hidden = true; } return; }
-    if (k === 'save' && !dl) { // di luar Claude (GitHub Pages): unduh biasa
-      try { for (const p of cap.parts) { const x = document.createElement('a'); x.href = p.url; x.rel = 'noopener'; x.download = p.name; x.click(); await new Promise((r) => setTimeout(r, 400)); } msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
-    if (k === 'save' && dl) { try { let ok = 0; for (const p of cap.parts) { const r = await dl.save({ filename: p.name, data: p.blob }); if (r && r.status === 'saved') ok++; } if (ok) msg('saved'); }
+    if (k === 'save') { // beberapa gambar disimpan sebagai 1 PNG gabungan: Chrome Android membuang unduhan beruntun
+      if (cap.parts.length > 1 && !cap.whole) { msg('nosave'); return; }
+      const w = cap.whole || cap.parts[0];
+      if (!dl) { try { const u = URL.createObjectURL(w.blob); const x = document.createElement('a'); x.href = u; x.rel = 'noopener'; x.download = w.name; x.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
+      try { const r = await dl.save({ filename: w.name, data: w.blob }); if (r === true || (r && r.status === 'saved')) msg('saved'); }
       catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') { msg('wait'); return; } msg('nosave'); a.hidden = true; } }
   });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
