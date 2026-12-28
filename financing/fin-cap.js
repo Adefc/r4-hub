@@ -187,6 +187,18 @@
     return { blob, url, name, w: cv.width, h: cv.height };
   }
 
+  // gabung beberapa gambar jadi satu PNG tinggi (untuk Simpan); diperkecil bila melewati batas kanvas HP
+  async function stack(parts) {
+    const ims = await Promise.all(parts.map((p) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = p.url; })));
+    const W = Math.max(...ims.map((im) => im.naturalWidth)), H = ims.reduce((t, im) => t + im.naturalHeight, 0);
+    const k = Math.min(1, 16000 / H, Math.sqrt(16e6 / (W * H)));
+    const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const g = cv.getContext('2d');
+    g.drawImage(ims[0], 0, 0, 1, 1, 0, 0, cv.width, cv.height); // latar = warna pojok gambar 1, untuk gambar yang lebih sempit
+    let y = 0; ims.forEach((im) => { const h = Math.round(im.naturalHeight * k); g.drawImage(im, 0, y, Math.round(im.naturalWidth * k), h); y += h; });
+    const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+    return blob ? { blob, name: parts[0].name.replace(/_1dari\d+\.png$/, '_semua.png') } : null;
+  }
+
   const msg = (k) => { const b = box(); if (!b) return; b.querySelectorAll('[data-capmsg]').forEach((m) => { m.hidden = m.getAttribute('data-capmsg') !== k; }); };
   const acts = (on) => { const b = box(); if (!b) return; const f = cap.file;
     const can = { share: !!(on && f && navigator.canShare && (() => { try { return navigator.canShare({ files: cap.files && cap.files.length ? cap.files : [f] }); } catch (e) { return false; } })()),
@@ -198,15 +210,16 @@
 
   dash.draw('capview', (el) => {
     el.replaceChildren(); if (!cap.url) { el.textContent = '—'; return; }
-    (cap.parts || [cap]).forEach((p, i, all) => { const img = document.createElement('img'); img.src = p.url; img.alt = 'Pratinjau ' + p.name; el.append(img); if (all.length > 1) { const c = document.createElement('div'); c.style.cssText = 'font-size:12px;opacity:.75;margin:4px 0 10px'; c.textContent = 'Gambar ' + (i + 1) + ' dari ' + all.length + (p.rows ? ' · ' + p.rows + ' baris' : '') + (i === 0 ? ' · Bagikan/Simpan mengirim semua gambar' : ''); el.append(c); } });
+    (cap.parts || [cap]).forEach((p, i, all) => { const img = document.createElement('img'); img.src = p.url; img.alt = 'Pratinjau ' + p.name; el.append(img); if (all.length > 1) { const c = document.createElement('div'); c.style.cssText = 'font-size:12px;opacity:.75;margin:4px 0 10px'; c.textContent = 'Gambar ' + (i + 1) + ' dari ' + all.length + (p.rows ? ' · ' + p.rows + ' baris' : '') + (i === 0 ? ' · Bagikan mengirim ' + all.length + ' gambar, Simpan PNG jadi 1 gambar gabungan' : ''); el.append(c); } });
   });
 
   let busy = false;
   document.addEventListener('click', async (ev) => {
     const btn = ev.target.closest && ev.target.closest('.fx-cbtn'); if (!btn || busy) return;
-    busy = true; btn.setAttribute('aria-busy', 'true'); cap.url = ''; cap.file = null; cap.parts = null; cap.files = []; open(); acts(false); msg('busy'); dash.draw('capview');
+    busy = true; btn.setAttribute('aria-busy', 'true'); cap.url = ''; cap.file = null; cap.parts = null; cap.files = []; cap.whole = null; open(); acts(false); msg('busy'); dash.draw('capview');
     try { const r = await render(btn); if (!r || !r.blob) throw new Error('kosong');
       Object.assign(cap, r); cap.files = (r.parts || [r]).map((p) => { try { return new File([p.blob], p.name, { type: 'image/png' }); } catch (e) { return null; } }).filter(Boolean); try { cap.file = new File([r.blob], r.name, { type: 'image/png' }); } catch (e) { cap.file = null; }
+      if (r.parts && r.parts.length > 1) { try { cap.whole = await stack(r.parts); } catch (e) { cap.whole = null; } }
       dash.draw('capview'); const can = acts(true); msg(can.share || can.copy || can.save ? 'ready' : 'hold'); }
     catch (e) { console.error(e); msg('err'); }
     finally { busy = false; btn.removeAttribute('aria-busy'); }
@@ -219,10 +232,11 @@
       catch (e) { if (e && e.name === 'AbortError') return; msg('noshare'); a.hidden = true; } return; }
     if (k === 'copy') { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': cap.blob })]); msg('copied'); }
       catch (e) { msg('nocopy'); a.hidden = true; } return; }
-    if (k === 'save' && cap.parts && cap.parts.length > 1) { try { let ok = 0; for (const p of cap.parts) { if (dl) { const r = await dl.save({ filename: p.name, data: p.blob }); if (r === true || (r && r.status === 'saved')) ok++; } else { const u = URL.createObjectURL(p.blob); const x = document.createElement('a'); x.href = u; x.download = p.name; x.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); ok++; await new Promise((res) => setTimeout(res, 400)); } } if (ok) msg('saved'); } catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') { msg('wait'); return; } msg('nosave'); a.hidden = true; } return; }
-    if (k === 'save' && !dl) {
-      try { const u = URL.createObjectURL(cap.blob); const x = document.createElement('a'); x.href = u; x.download = cap.name; x.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
-    if (k === 'save' && dl) { try { const r = await dl.save({ filename: cap.name, data: cap.blob }); if (r && r.status === 'saved') msg('saved'); }
+    if (k === 'save') { // beberapa gambar disimpan sebagai 1 PNG gabungan: Chrome Android membuang unduhan beruntun
+      if (cap.parts && cap.parts.length > 1 && !cap.whole) { msg('nosave'); return; }
+      const w = cap.whole || cap;
+      if (!dl) { try { const u = URL.createObjectURL(w.blob); const x = document.createElement('a'); x.href = u; x.download = w.name; x.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
+      try { const r = await dl.save({ filename: w.name, data: w.blob }); if (r === true || (r && r.status === 'saved')) msg('saved'); }
       catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') { msg('wait'); return; } msg('nosave'); a.hidden = true; } }
   });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
