@@ -197,14 +197,16 @@
   const acts = (on) => { const b = box(); if (!b) return; const f = cap.file;
     const can = { share: !!(on && f && navigator.canShare && (() => { try { return navigator.canShare({ files: cap.files && cap.files.length ? cap.files : [f] }); } catch (e) { return false; } })()),
       copy: !!(on && !(cap.parts && cap.parts.length > 1) && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write), save: !!(on && (dl || !(window.claude && window.claude.use))) };
-    b.querySelectorAll('[data-capact]').forEach((x) => { const a = x.getAttribute('data-capact'); if (a in can) x.hidden = !can[a]; });
+    b.querySelectorAll('[data-capact]').forEach((x) => { const a = x.getAttribute('data-capact').replace('save1', 'save'); if (a in can) x.hidden = !can[a]; });
     return can; };
   const open = () => { const b = box(); if (!b) return; b.hidden = false; if (typeof b.showPopover === 'function' && b.hasAttribute('popover')) { try { if (!b.matches(':popover-open')) b.showPopover(); } catch (e) { /* tampil biasa */ } } };
   const close = () => { const b = box(); if (!b) return; try { if (b.matches(':popover-open')) b.hidePopover(); } catch (e) { /* sudah tertutup */ } b.hidden = true; };
 
   dash.draw('capview', (el) => {
     el.replaceChildren(); if (!cap.url) { el.textContent = '—'; return; }
-    (cap.parts || [cap]).forEach((p, i, all) => { const img = document.createElement('img'); img.src = p.url; img.alt = 'Pratinjau ' + p.name; el.append(img); if (all.length > 1) { const c = document.createElement('div'); c.style.cssText = 'font-size:12px;opacity:.75;margin:4px 0 10px'; c.textContent = 'Gambar ' + (i + 1) + ' dari ' + all.length + (p.rows ? ' · ' + p.rows + ' baris' : '') + (i === 0 ? ' · Bagikan/Simpan mengirim semua gambar' : ''); el.append(c); } });
+    (cap.parts || [cap]).forEach((p, i, all) => { const img = document.createElement('img'); img.src = p.url; img.alt = 'Pratinjau ' + p.name; el.append(img); if (all.length > 1) { const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;margin:4px 0 10px'; const c = document.createElement('span'); c.style.cssText = 'flex:1;font-size:12px;opacity:.75'; c.textContent = 'Gambar ' + (i + 1) + ' dari ' + all.length + (p.rows ? ' · ' + p.rows + ' baris' : '') + (i === 0 ? ' · Bagikan/Simpan mengirim semua gambar' : '');
+      // tombol per gambar: satu ketukan = satu file, karena Chrome Android bisa membuang unduhan kedua dst. yang tidak lahir dari ketukan
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'op-capb'; b.style.cssText = 'flex:0 0 auto;padding:6px 12px;font-size:13px'; b.setAttribute('data-capact', 'save1'); b.setAttribute('data-i', i); b.textContent = 'Simpan gambar ' + (i + 1); row.append(c, b); el.append(row); } });
   });
 
   let busy = false;
@@ -225,8 +227,8 @@
       catch (e) { if (e && e.name === 'AbortError') return; msg('noshare'); a.hidden = true; } return; }
     if (k === 'copy') { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': cap.blob })]); msg('copied'); }
       catch (e) { msg('nocopy'); a.hidden = true; } return; }
-    if (k === 'save') { // tiap gambar diunduh satu per satu dengan jeda: Chrome Android membuang unduhan yang terlalu rapat
-      const all = cap.parts && cap.parts.length > 1 ? cap.parts : [cap];
+    if (k === 'save' || k === 'save1') { // Simpan PNG: tiap gambar diunduh satu per satu dengan jeda; save1: satu gambar dari tombolnya sendiri
+      const all = k === 'save1' ? [cap.parts[+a.getAttribute('data-i')]].filter(Boolean) : cap.parts && cap.parts.length > 1 ? cap.parts : [cap];
       if (!dl) { try { for (let i = 0; i < all.length; i++) { if (i) await new Promise((res) => setTimeout(res, 1200)); const u = URL.createObjectURL(all[i].blob); const x = document.createElement('a'); x.href = u; x.download = all[i].name; document.body.append(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
       try { let ok = 0; for (const p of all) { const r = await dl.save({ filename: p.name, data: p.blob }); if (r === true || (r && r.status === 'saved')) ok++; } if (ok) msg('saved'); }
       catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') { msg('wait'); return; } msg('nosave'); a.hidden = true; } }
