@@ -51,13 +51,35 @@
     if (btn.classList.contains('on')) { exitFs(); clearFull(); return; }
     exitFs(); clearFull();
     const host = bar.parentElement;
-    const target = host && (host.classList.contains('fx-card') || host.classList.contains('fx-tw')) ? host : box;
+    const target = host && (host.classList.contains('fx-card') || host.classList.contains('fx-tw') || host.classList.contains('fx-fsw')) ? host : box;
     const inPlace = () => { target.classList.remove('fx-fs'); box.classList.add('full'); btn.classList.add('on'); };
     const req = target.requestFullscreen || target.webkitRequestFullscreen;
     if (!req) { inPlace(); return; }
     target.classList.add('fx-fs'); btn.classList.add('on');
     try { const p = req.call(target); if (p && p.catch) p.catch(inPlace); } catch (e) { inPlace(); }
   }));
+  // laptop/mouse: tabel bisa digeser dengan klik-tahan lalu tarik (selain scrollbar, trackpad, Shift+roda)
+  let drag = null;
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const sc = e.target.closest && e.target.closest('.fx-scroll');
+    if (!sc || sc.scrollWidth <= sc.clientWidth + 2 || e.target.closest('input,select,button,a,textarea')) return;
+    drag = { sc, x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, on: false };
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on && Math.abs(dx) + Math.abs(dy) < 6) return;
+    if (!drag.on) { drag.on = true; drag.sc.classList.add('fx-drag'); drag.sc.style.scrollBehavior = 'auto'; }
+    drag.sc.scrollLeft = drag.l - dx; drag.sc.scrollTop = drag.t - dy;
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    if (drag.on) { const sc = drag.sc; sc.classList.remove('fx-drag'); sc.style.scrollBehavior = ''; const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; sc.addEventListener('click', eat, true); setTimeout(() => sc.removeEventListener('click', eat, true), 0); }
+    drag = null;
+  };
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
   const onFsChange = () => { if (!fsEl() && !document.querySelector('.fx-scroll.full')) clearFull(); };
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);

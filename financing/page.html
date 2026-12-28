@@ -236,6 +236,10 @@
 .fx-fbtn.on::after{content:'Tutup'}
 .fx-scroll.full{position:relative;max-height:none!important;box-shadow:0 0 0 3px #f08c2e;z-index:4}
 .fx-scroll.full .fx-tbl{font-size:15px}
+/* tabel tanpa kartu dibungkus .fx-fsw supaya layar penuh memuat tombol Tutup; padding layar penuh tidak boleh di wadah gulir (kolom menempel jadi bergeser) */
+.fx-fsw{min-width:0}
+.fx-scroll.fx-fs{padding:0!important}
+.fx-fs .fx-scroll{max-height:calc(100dvh - 150px)!important}
 @media print{.fx-fbar,.fx-pdfbtn,.fx-pdfmsg{display:none}}
 .fx-toolbar label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--color-fg-muted)}
 .fx-card{transition:transform .25s ease,box-shadow .25s ease}
@@ -513,6 +517,10 @@ body::before,body::after,html::before,html::after{background:none!important;box-
 .fx-btn{background:var(--pri-g);color:#220e02;border-radius:999px;font-weight:700;box-shadow:0 8px 20px -6px rgba(255,140,66,.55),inset 0 1px 0 rgba(255,255,255,.45)}
 .fx-card,.fx-scroll,.fx-intro{background-color:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--rim-low);box-shadow:var(--shadow-glass),inset 0 1px 0 var(--rim);border-radius:22px}
 .fx-scroll{border-radius:18px}
+/* wadah gulir tabel: tanpa blur kaca (di Mac/Safari tabel jadi tidak bisa digeser), latar solid, scrollbar terlihat di laptop */
+.fx-scroll{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:#161a24;overflow-x:auto;overscroll-behavior-x:contain}
+.fx-scroll.fx-drag{cursor:grabbing;user-select:none}
+@media (hover:hover) and (pointer:fine){.fx-scroll{cursor:grab;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}.fx-scroll::-webkit-scrollbar{width:10px;height:10px}.fx-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:99px;border:2px solid transparent;background-clip:padding-box}.fx-scroll::-webkit-scrollbar-track,.fx-scroll::-webkit-scrollbar-corner{background:transparent}}
 .fx-intro{border-left:4px solid var(--pri)}
 .fx-note{background:rgba(255,140,66,.12);border-color:rgba(255,140,66,.4);border-radius:14px}
 .fx-kpis>.fx-card:nth-child(4n+1){background-color:rgba(255,140,66,.14)}
@@ -683,11 +691,12 @@ body::before,body::after,html::before,html::after{background:none!important;box-
       <div class="fx-chart dash-skeleton" data-draw="trend" data-source="byday"></div>
       <div class="fx-legline"><span><i class="lm-sw"></i>Sales bulan lalu (tanggal sama)</span><span><i style="background:#79b8ff"></i>Sales bulan ini</span><span><i style="background:#f08c2e"></i>Tanggal review</span><span><i class="ln" style="background:var(--color-fg)"></i>FIN% bulan ini</span><span><i class="dash"></i>FIN% bulan lalu (tanggal sama)</span></div>
     </div>
-    <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Review harian per tanggal · nilai dalam juta" aria-label="Capture HD Review harian per tanggal, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="margin-top:var(--cds-gap-md);max-height:520px" id="tabel-harian">
+    <div class="fx-fsw"><div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Review harian per tanggal · nilai dalam juta" aria-label="Capture HD Review harian per tanggal, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="margin-top:var(--cds-gap-md);max-height:520px" id="tabel-harian">
       <table class="fx-tbl" data-source="byday" data-row-key="date" data-table="day">
         <thead><tr><th class="l" data-field="label">Tanggal</th><th data-field="sales">Sales (jt)</th><th data-field="fin_pct">FIN%</th><th data-field="fin">Total fin (jt)</th><th data-field="fin_trx">Qty fin</th><th data-field="vs_lm">Sales vs bln lalu</th><th data-field="nota">Nota</th><th data-field="f_hci">HCI</th><th data-field="f_ind">Indodana</th><th data-field="f_kdv">Kredivo</th><th data-field="f_akl">Akulaku</th><th data-field="f_spl">SPayLater</th><th data-field="f_fo">Fin lain</th></tr></thead>
         <tbody data-draw="daytable"></tbody>
       </table>
+    </div>
     </div>
 
     <div class="fx-sec" id="financing"><h2>Financing per financier</h2><p>MTD sampai tanggal review. MoM dibanding tanggal 1 s/d tanggal yang sama bulan lalu. WoW = <b data-draw="kv" data-source="period" data-field="w1_lab" data-row="0" data-fmt="text">—</b> vs <b data-draw="kv" data-source="period" data-field="w2" data-row="0" data-fmt="text">—</b> penuh (Senin–Minggu). <span data-draw="kv" data-source="period" data-field="w1_note" data-row="0" data-fmt="text">—</span>.</p></div>
@@ -969,7 +978,7 @@ body::before,body::after,html::before,html::after{background:none!important;box-
 
     <div class="fx-sec" id="bu"><h2>Review per BU</h2><p>Erafone = Erafone Multibrand, Megastore, &amp; More, Franchise dan XL Store · iBox = iBox + iBox APP · Samsung = Nasa/SES. Bar warna = porsi tiap financier dalam financing BU.</p></div>
     <div class="fx-bugrid" data-draw="bucards" data-source="bybu"></div>
-    <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Review per BU" aria-label="Capture HD Review per BU, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="margin-bottom:var(--cds-gap-md)">
+    <div class="fx-fsw"><div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Review per BU" aria-label="Capture HD Review per BU, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="margin-bottom:var(--cds-gap-md)">
       <table class="fx-tbl" data-source="bybu" data-row-key="bu" data-table="bu">
         <thead>
           <tr class="g"><th rowspan="2" class="l" data-field="bu" data-sort="bu">BU</th><th rowspan="2" data-field="active" data-sort="active">Store</th><th colspan="6">Financing MTD (juta)</th><th colspan="7" class="c-tot">Total</th><th colspan="10" class="c-kdv">% kontribusi payment method (dari sales)</th></tr>
@@ -978,17 +987,19 @@ body::before,body::after,html::before,html::after{background:none!important;box-
         <tbody data-draw="butable"></tbody>
       </table>
     </div>
+    </div>
 
     <div class="fx-sec" id="tsh"><h2>Scorecard per TSH</h2><p>Klik judul kolom untuk mengurutkan. Store = aktif / total store yang bertransaksi di data. Tanpa fin = store aktif yang belum ada financing bulan ini.</p></div>
-    <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Scorecard per TSH" aria-label="Capture HD Scorecard per TSH, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll">
+    <div class="fx-fsw"><div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Scorecard per TSH" aria-label="Capture HD Scorecard per TSH, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll">
       <table class="fx-tbl" data-source="bytsh" data-row-key="tsh" data-table="tsh">
         <thead><tr><th class="l" data-field="tsh" data-sort="tsh">TSH</th><th data-field="active" data-sort="active">Store</th><th data-field="nofin" data-sort="nofin">Tanpa fin</th><th data-field="f_hci" data-sort="f_hci">HCI</th><th data-field="f_ind" data-sort="f_ind">IND</th><th data-field="f_kdv" data-sort="f_kdv">KDV</th><th data-field="f_akl" data-sort="f_akl">AKL</th><th data-field="f_spl" data-sort="f_spl">SPL</th><th data-field="f_fo" data-sort="f_fo">Lain</th><th data-field="fin" data-sort="fin">Total fin</th><th data-field="fin_pct" data-sort="fin_pct">FIN%</th><th data-field="sales" data-sort="sales">Sales</th><th data-field="contr_fin" data-sort="contr_fin">Kontribusi fin</th><th data-field="mom_fin" data-sort="mom_fin">Fin MoM</th><th data-field="mom_sales" data-sort="mom_sales">Sales MoM</th><th data-field="wow_fin" data-sort="wow_fin">Fin WoW</th><th data-field="day_fin" data-sort="day_fin">Fin hari review</th><th data-field="day_pct" data-sort="day_pct">FIN% hari</th></tr></thead>
         <tbody data-draw="tshtable"></tbody>
       </table>
     </div>
+    </div>
 
     <div class="fx-sec" id="store"><h2>Per store — financing MTD</h2><p>Format seperti laporan manual: nilai per financier, total, qty, FIN%, sales, kontribusi tiap financier terhadap financing store, dan pembanding bulan lalu. Angka dalam juta. Klik judul kolom untuk mengurutkan.</p></div>
-    <div class="fx-toolbar"><input type="search" data-search="site" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="site" data-source="bysite" aria-label="Filter TSH tabel per store"></select></label><label>Tampilan <select class="dash-select" data-group="site" aria-label="Tampilan tabel per store"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="tshexpand" data-table="site" data-source="bysite" aria-label="Buka atau tutup semua TSH"></button><span class="fx-count" data-draw="sitecount" data-source="bysite"></span></div>
+    <div class="fx-fsw"><div class="fx-toolbar"><input type="search" data-search="site" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="site" data-source="bysite" aria-label="Filter TSH tabel per store"></select></label><label>Tampilan <select class="dash-select" data-group="site" aria-label="Tampilan tabel per store"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="tshexpand" data-table="site" data-source="bysite" aria-label="Buka atau tutup semua TSH"></button><span class="fx-count" data-draw="sitecount" data-source="bysite"></span></div>
     <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Per store: financing MTD" aria-label="Capture HD Per store: financing MTD, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll">
       <table class="fx-tbl" data-source="bysite" data-row-key="site" data-table="site">
         <thead>
@@ -997,6 +1008,7 @@ body::before,body::after,html::before,html::after{background:none!important;box-
         </thead>
         <tbody data-draw="sitetable"></tbody>
       </table>
+    </div>
     </div>
     <p class="fx-count" style="margin-top:6px">* Bulan lalu tanggal 1 s/d tanggal yang sama dengan tanggal review.</p>
 
@@ -1075,7 +1087,7 @@ body::before,body::after,html::before,html::after{background:none!important;box-
 <script src="fin-cust.js"></script>
 <script src="fin-ti.js"></script>
 <script src="fin-cmp.js"></script>
-<script src="fin-ui.js"></script>
+<script src="fin-ui.js?v=20261228"></script>
 <script src="fin-pdf.js"></script>
 <script src="fin-cap.js"></script>
 <script src="ux.js"></script>
