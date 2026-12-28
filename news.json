@@ -1,24 +1,24 @@
 {
-  "date": "2026-12-28",
-  "posted": "2026-12-28T06:40:00+08:00",
+  "date": "2026-12-29",
+  "posted": "2026-12-29T06:39:00+08:00",
   "source": "update-apple-daily-7am",
-  "headline": "iPhone 20 Pro dan Pro Max bakal sedikit lebih lebar dengan baterai lebih besar",
+  "headline": "Leaker dari Weibo makin yakin iPhone Duo 2 bakal pakai modul kamera belakang ala iPhone 18 Pro",
   "items": [
     {
       "icon": "iphone",
-      "title": "iPhone 20 Pro lebih lebar, baterai lebih gede",
-      "summary": "Leaker Fixed Focus Digital bilang kedua model Pro edisi ulang tahun ke-20 bakal sedikit lebih lebar, muat layar dan baterai lebih besar. Belum ada angka ukuran/kapasitas, rilis diperkirakan September 2027.",
+      "title": "iPhone Duo 2 kamera ala 18 Pro",
+      "summary": "Leaker Fixed Focus Digital bilang modul kamera belakang Duo 2 bakal mirip iPhone 18 Pro, plus engsel dimodifikasi dan fokus ke fotografi. Belum jelas soal Telephoto/LiDAR, rilis diperkirakan fall 2027.",
       "label": "Rumor",
-      "url": "https://www.macrumors.com/2026/12/27/iphone-20-pro-to-be-wider-with-bigger-battery/",
+      "url": "https://www.macrumors.com/2026/12/27/iphone-duo-2-will-get-iphone-18-pro-style-camera/",
       "published": "2026-12-27"
     },
     {
-      "icon": "ios",
-      "title": "Live Activity buat download App Store",
-      "summary": "Kode di beta iOS 27.4 nunjukin progres download aplikasi bisa tampil sebagai Live Activity, dengan tombol buka app pas selesai. Belum pasti masuk rilis final.",
-      "label": "Rumor",
-      "url": "https://appleinsider.com/articles/26/12/26/live-activities-for-app-store-downloads-could-arrive-in-ios-274",
-      "published": "2026-12-26"
+      "icon": "apple",
+      "title": "HomeView masih susah dicari",
+      "summary": "Smart display Apple $299 di Apple online US baru bisa dikirim 4–11 Februari, hampir semua Apple Store US kosong; belum ada info rilis Indonesia.",
+      "label": "Laporan kuat",
+      "url": "https://9to5mac.com/2026/12/28/apple-homeview-availability-after-christmas/",
+      "published": "2026-12-28"
     }
   ]
 }
