@@ -485,9 +485,9 @@
         // tautan #id: jalankan handler halaman tanpa lompatan instan, lalu geser halus sendiri
         if (it.href && t) { it.addEventListener('click', function (e) { e.preventDefault(); }, { once: true }); try { history.replaceState(null, '', '#' + t.id); } catch (e) {} }
         it.click();
-        // header yang sedang menempel (position:fixed) tidak bisa dituju: tuju tempat aslinya (placeholder)
-        var go = t && getComputedStyle(t).position === 'fixed' && t.previousElementSibling && t.previousElementSibling.classList.contains('dash-hdr-ph') ? t.previousElementSibling : t;
-        if (go) setTimeout(function () { var r = go.getBoundingClientRect(); if (Math.abs(r.top) > 40 || go !== t) go.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+        // header beku (Ringkasan) selalu tampak di layar, jadi tidak bisa dituju: kembali ke atas halaman
+        if (t && t.classList.contains('dash-hdr')) setTimeout(function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }, 30);
+        else if (t) setTimeout(function () { var r = t.getBoundingClientRect(); if (Math.abs(r.top) > 40) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
         setActive(clones.indexOf(c), true); hold = 1; clearTimeout(holdT); holdT = setTimeout(function () { hold = 2; }, 1200);
       });
       track.appendChild(c);
