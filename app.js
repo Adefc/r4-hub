@@ -796,8 +796,12 @@
         fcs.forEach((f, i) => { c.fillStyle = f.color; c.fillRect(x + (i * CW) / fcs.length, y + CH - 5, CW / fcs.length + 0.5, 5); });
         c.restore();
       }
-      c.fillStyle = '#f1f5f9'; c.font = `600 13px ${font}`;
-      c.fillText(String(day), x + CW / 2, y + CH / 2 + 4);
+      // hari ini ditandai di capture: cincin putih + label kecil (Adee 28 Des)
+      const isT = day === todayDate;
+      if (isT) { rr(x + 1, y + 1, CW - 2, CH - 2, 8); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke(); }
+      c.fillStyle = '#f1f5f9'; c.font = `${isT ? 800 : 600} 13px ${font}`;
+      c.fillText(String(day), x + CW / 2, y + CH / 2 + (isT ? 7 : 4));
+      if (isT) { c.fillStyle = '#ffffff'; c.font = `800 7.5px ${font}`; c.fillText('HARI INI', x + CW / 2, y + 12); }
     }
     c.textAlign = 'left';
     if (!list.length) { c.fillStyle = '#94a3b8'; c.font = `500 12px ${font}`; c.fillText('Belum ada fokus bulan ini.', PAD, listTop + 16); }
