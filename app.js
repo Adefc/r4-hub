@@ -735,10 +735,38 @@
     renderCalendar();
     showSelectedFocus(selectedDay);
   }
+  // Sinkron antar perangkat (Adee 28 Des): daftar fokus disimpan di Google Sheet "Fokus Kalender R4" lewat Apps Script.
+  // Alamat skrip ada di sync/data/sync.json (terkunci); kalau kosong atau gagal, tetap pakai simpanan perangkat ini.
+  const syncHint = document.getElementById('focusSyncHint');
+  let syncUrl = '';
+  const setHint = (t) => { if (syncHint) syncHint.textContent = t; };
+  const takeRemote = (j) => {
+    if (!j || !j.ok || !Array.isArray(j.list)) throw new Error('bad');
+    focusRanges = j.list.map(normFocus).filter(Boolean);
+    localStorage.setItem(FOCUS_KEY, JSON.stringify(focusRanges));
+    setHint('Tersinkron');
+    resetFocusForm();
+    refreshFocus();
+  };
+  const pushRemote = () => {
+    if (!syncUrl) return;
+    setHint('Menyinkronkan…');
+    // text/plain supaya tidak ada preflight CORS ke Apps Script
+    fetch(syncUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ list: focusRanges }) })
+      .then((r) => r.json()).then(takeRemote)
+      .catch(() => setHint('Belum tersinkron, tersimpan di perangkat ini'));
+  };
+  fetch('sync/data/sync.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).then((c) => {
+    syncUrl = c && /^https:\/\/script\.google\.com\//.test(c.url) ? c.url : '';
+    if (!syncUrl) return;
+    setHint('Menyinkronkan…');
+    return fetch(syncUrl, { cache: 'no-store' }).then((r) => r.json()).then(takeRemote);
+  }).catch(() => { if (syncUrl) setHint('Belum tersinkron, tersimpan di perangkat ini'); });
   function saveFocus() {
     localStorage.setItem(FOCUS_KEY, JSON.stringify(focusRanges));
     resetFocusForm();
     refreshFocus();
+    pushRemote();
   }
   if (focusOp) focusOp.addEventListener('change', syncCustomFields);
   if (focusForm) {
@@ -757,7 +785,7 @@
     fetch('focus.json', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : []))
       .then((j) => {
-        if (!Array.isArray(j) || localStorage.getItem(FOCUS_KEY)) return;
+        if (!Array.isArray(j) || localStorage.getItem(FOCUS_KEY) || syncUrl) return;
         focusRanges = j.map(normFocus).filter(Boolean);
         refreshFocus();
       })

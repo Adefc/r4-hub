@@ -493,7 +493,7 @@
           </div>
 
           <div class="focus-box" aria-label="Fokus per tanggal">
-            <div class="focus-head"><span class="todo-heading">Fokus Bulan Ini</span><span class="focus-hint">Tersimpan di HP ini</span></div>
+            <div class="focus-head"><span class="todo-heading">Fokus Bulan Ini</span><span class="focus-hint" id="focusSyncHint">Tersimpan di perangkat ini</span></div>
             <ul class="focus-list" id="focusList"></ul>
             <details class="focus-add">
             <summary class="btn-mini-pill focus-add__btn">+ Tambahkan <span class="focus-chev" aria-hidden="true">▾</span></summary>
@@ -596,7 +596,7 @@
     document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   </script>
-  <script src="app.js?v=31" defer></script>
+  <script src="app.js?v=32" defer></script>
   <script src="news.js?v=4" defer></script>
   <script src="ar-day.js?v=42" defer></script>
   <script>
