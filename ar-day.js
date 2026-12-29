@@ -379,13 +379,20 @@
       const kf = !fin[k] && k > top(fin) ? top(fin) : k;
       const b = bolt[kb], o = op[ko], a = acc[ka];  // trade-in & CNP hanya di Capture (kf)
       const tag = (x) => x === k ? '' : ` · data ${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
-      box.innerHTML = `<div class="ar-day__head"><div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store${tag(kb < ko ? kb : ko)}</div>
-        <button type="button" class="btn-mini-pill ar-day__capbtn r4-capbtn" aria-label="Capture HD" title="Capture HD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+      // panah kiri/kanan pindah tanggal data (Adee 30 Des): hanya tanggal yang punya data Bolttech/Operator/Acc
+      const days = [...new Set([...Object.keys(bolt), ...Object.keys(op), ...Object.keys(acc)])].sort();
+      const cur = [kb, ko, ka].sort()[2];
+      const prev = days.filter((x) => x < cur).pop(), next = days.find((x) => x > cur);
+      const dk = kb < ko ? kb : ko;
+      const arrow = (dir, to) => `<button type="button" class="btn-mini-pill ar-day__nav" data-to="${to || ''}" ${to ? '' : 'disabled'} aria-label="${dir < 0 ? 'Tanggal sebelumnya' : 'Tanggal berikutnya'}" title="${dir < 0 ? 'Tanggal sebelumnya' : 'Tanggal berikutnya'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+      box.innerHTML = `<div class="ar-day__head"><div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store · data ${+dk.slice(8)} ${MON[+dk.slice(5, 7) - 1]}</div>
+        <div class="ar-day__tools">${arrow(-1, prev)}${arrow(1, next)}<button type="button" class="btn-mini-pill ar-day__capbtn r4-capbtn" aria-label="Capture HD" title="Capture HD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div></div>
         <div class="ar-day__grid">
           ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt, mix(acc, kb))}
           ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
           ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
+      box.querySelectorAll('.ar-day__nav').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.to; if (t) show(new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8))); }));
       box.querySelector('.ar-day__capbtn').addEventListener('click', () => { data = load(); Promise.all([data, mapImg]).then(([N, M]) => window.r4ShowCapture && window.r4ShowCapture([capture(N, ka, ko, kb, kf, M), capture(N, ka, ko, kb, kf, M, 1)])); });  // 2 gambar: harian + MTD (Adee 27 Des)
     });
   }

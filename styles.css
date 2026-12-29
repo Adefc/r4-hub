@@ -1977,3 +1977,11 @@ html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transit
   .ar-acc-pair .ar-tile__s, .ar-acc-pair .ar-tile__m { font-size: 11px; line-height: 1.35; }
   .ar-acc-pair .ar-tile__m { margin-top: 4px; }
 }
+
+/* 30 Des: panah pindah tanggal data di samping tombol capture (kotak membulat, sama dengan tombol kamera) */
+.ar-day__tools { display: flex; gap: 6px; flex: none; }
+.ar-day__nav { width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; flex: none; }
+.ar-day__nav svg { width: 18px; height: 18px; }
+.ar-day__nav:disabled { opacity: .35; cursor: default; }
+@media (max-width: 380px) { .ar-day__nav, .ar-day__tools .ar-day__capbtn { width: 34px; height: 34px; } .ar-day__tools { gap: 4px; } }
+.ar-day__head .ar-day__cap { white-space: normal; overflow: visible; line-height: 1.35; }
