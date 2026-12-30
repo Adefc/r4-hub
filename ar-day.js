@@ -203,7 +203,7 @@
     // kolom nama selebar nama terpanjang, semua baris satu ukuran & gaya (tanpa dipadatkan)
     const mc = document.createElement('canvas').getContext('2d');
     mc.font = `800 12px ${font}`;
-    const NW = Math.max(150, ...list.map((r) => mc.measureText(r.n).width)) + 20;
+    const NW = Math.max(150, ...list.map((r) => mc.measureText(r.n).width)) + 42;  // + nomor peringkat
     // kiri: kartu analisis area (harian + MTD), kanan: tabel per store
     const pctN = (x, y) => (y ? x / y : null);
     const bd = pick(D.bolt, kb), bm = bd && mtd(D.bolt, kb, ['tec', 'dev']);
@@ -324,16 +324,19 @@
       c.fillStyle = '#26324a'; c.fillRect(gx + 2, y, gw - 4, GH - 4);
       c.fillStyle = '#ffb27a'; c.font = `800 11px ${font}`; c.textAlign = 'center'; c.fillText(g.toUpperCase(), gx + gw / 2, y + 14);
     });
+    // keterangan urutan di atas kolom Store (Adee 30 Des)
+    c.fillStyle = '#ffb27a'; c.font = `700 10.5px ${font}`; c.textAlign = 'left'; c.fillText('↓ Urut produktivitas (terbaik di atas)', TX + 8, y + 14, NW - 12);
     y += GH;
     const gTop = y;
     c.fillStyle = '#1e2636'; c.fillRect(TX, y, TW, RH);
-    c.fillStyle = '#cbd5e1'; c.font = `700 11.5px ${font}`; c.textAlign = 'left'; c.fillText('Store', TX + 8, y + 25);
+    c.fillStyle = '#cbd5e1'; c.font = `700 11.5px ${font}`; c.textAlign = 'left'; c.fillText('#  Store', TX + 8, y + 25);
     c.textAlign = 'center'; cols.forEach(([h], i) => c.fillText(h, TX + NW + CW * i + CW / 2, y + 25));
     list.forEach((r, j) => {
       y += RH;
       c.fillStyle = r.tot ? '#3a2a1c' : j % 2 ? '#161d2b' : '#111827'; c.fillRect(TX, y, TW, RH);
       c.textAlign = 'left'; c.fillStyle = r.tot ? '#ffb27a' : '#f1f5f9'; c.font = `${r.tot ? 800 : 600} 12px ${font}`;
-      c.fillText(r.n, TX + 8, y + 24);
+      if (!r.tot) { c.fillStyle = '#94a3b8'; c.font = `700 12px ${font}`; c.fillText(String(j + 1), TX + 8, y + 24); c.fillStyle = '#f1f5f9'; c.font = `600 12px ${font}`; }
+      c.fillText(r.n, TX + 30, y + 24);
       c.textAlign = 'center';
       cols.forEach(([, f], i) => {
         const [v, sub, sd] = f(r), x = TX + NW + CW * i + CW / 2;
@@ -354,7 +357,7 @@
     }
     c.fillStyle = '#64748b'; c.font = `500 10px ${font}`;
     c.fillText(`Standar: AR Acc 180% · SOB% Acc 8% · AR Operator 30% · AR Bolttech 35% · SOB CNP 3% · Financing vs avg harian tiap store${fDays.length ? ` (${lab(fDays[0])}–${lab(kf)})` : ''}, area ${finStd || '–'} · Trade-in 0 = merah`, TX + 4, FY, TW - 8);
-    c.fillText('Urutan store: paling banyak capai standar di atas · Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', TX + 4, FY + 14, TW - 8);
+    c.fillText('Urutan store (produktivitas): paling banyak capai standar di atas, seri = rata-rata capaian terhadap standar · Hijau = di atas/sama standar, merah = di bawah · Acc tanpa AirPods & Apple Watch · device = iPhone, iPad, Mac · Sales Review R4', TX + 4, FY + 14, TW - 8);
     const kk = ka || ko || kb;
     return { canvas: cv, name: `review-${mt ? 'mtd' : 'harian'}-${kk}.png`, title: `Review ${mt ? 'MTD' : 'harian'} ` + lab2(kk), label: mt ? 'MTD' : 'Harian' };
   }
