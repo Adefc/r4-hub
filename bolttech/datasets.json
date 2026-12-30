@@ -37,6 +37,12 @@
    "format": "json",
    "title": "Unit TecPro & device per minggu",
    "updated": "2026-12-29T23:30:00Z"
+  },
+  "arhist": {
+   "file": "arhist.json",
+   "format": "json",
+   "title": "AR Bolttech Okt–Des per store & ERO (TSH Ade)",
+   "updated": "2026-12-29T23:30:00Z"
   }
  }
 }
