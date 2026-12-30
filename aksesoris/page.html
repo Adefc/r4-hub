@@ -525,6 +525,7 @@ html:has(.bv.op-light),html:has(.bv.op-light) body{background:#e9e6e2;color-sche
 .ac-chart .ac-bok{fill:var(--ac-g)}.ac-chart .ac-bbad{fill:var(--ac-r)}
 .ac-chart rect.ac-on{stroke:var(--color-fg);stroke-width:1.5}
 .bv-chart[data-draw="trend"]{touch-action:pan-y;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.ac-warn{color:#f2c26b}.op-light .ac-warn{color:#a8741a}
 .ac-chart .ac-hl{fill:var(--color-fg);fill-opacity:.07;transition:opacity .15s}
 .ac-chart rect.ac-hov{opacity:1;stroke:var(--color-fg);stroke-width:1.5}
 .bv-list small.ac-note{display:block;font-size:12.5px;color:var(--color-fg-muted)}
@@ -585,6 +586,7 @@ html:has(.bv.op-light),html:has(.bv.op-light) body{background:#e9e6e2;color-sche
 
     <div class="bv-sec" id="store"><h2>Per store</h2><p>Ketuk judul kolom untuk mengurutkan.</p></div>
     <div class="bv-card ac-card" id="fw-store"><div class="ac-hd"><h2>AR &amp; SOB% Acc per store<small data-draw="storesub">—</small></h2><button type="button" class="op-cbtn" data-cap="fw-store" data-captitle="AR &amp; SOB% Acc per store" aria-label="Capture HD AR &amp; SOB% Acc per store, untuk dibagikan ke WhatsApp">Capture HD</button></div><div class="bv-scroll" data-draw="storetbl"></div></div>
+    <div class="bv-card ac-card" id="fw-own"><div class="ac-hd"><h2>Last day vs rata-rata store sendiri<small data-draw="ownsub">—</small></h2><button type="button" class="op-cbtn" data-cap="fw-own" data-captitle="Last day vs rata-rata store sendiri" aria-label="Capture HD Last day vs rata-rata store sendiri, untuk dibagikan ke WhatsApp">Capture HD</button></div><div class="bv-scroll" data-draw="owntbl"></div></div>
 
     <div class="bv-sec ac-sec" id="harian"><div><h2>Review harian per store</h2><p data-draw="mxsub">—</p></div><div class="op-iopf" data-draw="metricbtn"><span>Tampilkan</span><button type="button" class="op-iop" data-metric="ar" aria-pressed="true">AR Acc</button><button type="button" class="op-iop" data-metric="sob" aria-pressed="false">SOB% Acc</button></div></div>
     <div class="bv-card ac-card" id="fw-daily"><div class="ac-hd"><h2>Review harian per store<small>angka = per hari · MTD = 1 s/d last day</small></h2><button type="button" class="op-cbtn" data-cap="fw-daily" data-captitle="Review harian per store" aria-label="Capture HD Review harian per store, untuk dibagikan ke WhatsApp">Capture HD</button></div><div class="bv-scroll" style="max-height:620px" data-draw="daily"></div></div>

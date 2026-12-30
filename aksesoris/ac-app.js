@@ -162,6 +162,29 @@
       rs.map((r) => row(NAMES[r.c], r.m, r.t)).join('') + `</tbody>${rs.length > 1 ? `<tfoot>${row('Total Ade', T, Td, ' class="tot"')}</tfoot>` : ''}</table>`; });
   dash.draw('storesub', (el) => { const d = data(); if (!d) return; const p = P(); el.textContent = `MTD 1–${+p.day.slice(8)} ${BLN[+d.month.slice(5) - 1]} · last day = ${tgl(p.day)} · "Kurang acc" = tambahan acc agar AR MTD 180%`; });
 
+  // ---------- last day vs rata-rata store itu sendiri (1 s/d sehari sebelum last day), biar store yang kendor kelihatan tanpa nunggu akhir bulan
+  // rata-rata = total acc / total device (atau nilai / omset) hari-hari sebelumnya, bukan rata-rata persen per hari (hari sepi tidak menggelembungkan angka)
+  const OWN_DROP = 0.8; // merah bila last day < 80% rata-ratanya sendiri (turun >20%)
+  const ownCls = (t, a) => (t == null || a == null ? '' : t >= a ? 'ac-ok' : t < a * OWN_DROP ? 'ac-bad' : 'ac-warn');
+  const ownGap = (t, a, dec) => (t == null || a == null ? '–' : (t - a >= 0 ? '+' : '') + ((t - a) * 100).toFixed(dec).replace('.', ',') + ' poin');
+  const prevDay = (d, p) => d.dates.filter((x) => x < p.day).pop();
+  let ownSort = 'ar';
+  document.addEventListener('click', (ev) => { const th = ev.target.closest && ev.target.closest('[data-ownsort]'); if (th) { ownSort = th.getAttribute('data-ownsort'); dash.draw('owntbl'); } });
+  dash.draw('owntbl', (el) => { const d = data(); if (!d) return; const p = P(), pv = prevDay(d, p);
+    if (!pv) { el.innerHTML = '<p class="ac-empty">Belum ada hari sebelumnya untuk dibandingkan.</p>'; return; }
+    const rs = d.codes.filter((c) => inScope(c, p)).map((c) => ({ c, t: (d.by[p.day] || {})[c] || z(), a: sumRange(d, d.dates[0], pv, p, c) }));
+    const rel = (r, f) => { const t = f(r.t), a = f(r.a); return t == null || !a ? 9 : t / a; };
+    rs.sort((x, y) => rel(x, ownSort === 'sob' ? sob : ar) - rel(y, ownSort === 'sob' ? sob : ar));
+    const th = (label, key) => `<th class="sortable${ownSort === key ? ' sorted' : ''}" data-ownsort="${key}">${label}</th>`;
+    const row = (name, t, a, extra) => `<tr${extra || ''}><td class="l"><span class="bv-store" title="${esc(name)}">${esc(name)}</span></td><td>${int(t.dev)}</td>` +
+      `<td class="ac-b ${ownCls(ar(t), ar(a))}">${pct(ar(t), 0)}</td><td>${pct(ar(a), 0)}</td><td class="${ownCls(ar(t), ar(a))}">${ownGap(ar(t), ar(a), 0)}</td>` +
+      `<td class="ac-b ${ownCls(sob(t), sob(a))}">${pct(sob(t))}</td><td>${pct(sob(a))}</td><td class="${ownCls(sob(t), sob(a))}">${ownGap(sob(t), sob(a), 1)}</td></tr>`;
+    const T = rs.reduce((o, r) => add(o, r.t), z()), A = rs.reduce((o, r) => add(o, r.a), z());
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">Store</th><th>Device ${LD()}</th>${th('AR ' + LD(), 'ar')}<th>Rata-rata AR</th><th>Selisih AR</th>${th('SOB% ' + LD(), 'sob')}<th>Rata-rata SOB%</th><th>Selisih SOB%</th></tr></thead><tbody>` +
+      rs.map((r) => row(NAMES[r.c], r.t, r.a)).join('') + `</tbody>${rs.length > 1 ? `<tfoot>${row('Total Ade', T, A, ' class="tot"')}</tfoot>` : ''}</table>`; });
+  dash.draw('ownsub', (el) => { const d = data(); if (!d) return; const p = P(), pv = prevDay(d, p);
+    el.textContent = pv ? `last day ${tgl(p.day)} vs rata-rata 1–${tgl(pv)} store itu sendiri · hijau = di atas rata-ratanya · kuning = sedikit di bawah · merah = turun lebih dari 20%` : ''; });
+
   // ---------- review harian & mingguan per store (AR atau SOB%)
   const cell = (o, k) => { const v = (k === 'ar' ? ar : sob)(o); return v == null ? '<td class="ac-nil">–</td>' : `<td class="ac-c ${v >= STD[k] ? 'ac-cok' : 'ac-cbad'}">${pct(v, k === 'ar' ? 0 : 1)}</td>`; };
   const matrix = (el, cols, sumOf) => { const d = data(); if (!d) return; const p = P(); const k = p.metric;
