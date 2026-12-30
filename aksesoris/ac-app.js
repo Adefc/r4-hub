@@ -20,7 +20,8 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const z = () => ({ acc_q: 0, acc_v: 0, dev: 0, omset: 0, days: 0 });
   const add = (o, r) => { o.acc_q += r.acc_q || 0; o.acc_v += r.acc_v || 0; o.dev += r.dev || 0; o.omset += r.omset || 0; return o; };
-  const ar = (o) => div(o.acc_q, o.dev), sob = (o) => div(o.acc_v, o.omset);
+  const ar = (o) => div(o.acc_q, o.dev), sob = (o) => div(o.acc_v, o.omset), apd = (o) => div(o.acc_v, o.dev); // apd = nilai acc per device terjual
+  const MF = { ar, sob, apd };
 
   // ---------- data
   let D = null;
@@ -37,7 +38,7 @@
     return { month, dates, by, codes, last: dates[dates.length - 1], dim: new Date(y, m, 0).getDate(), label: BULAN[m - 1] + ' ' + y };
   };
   const data = () => (D = D || build());
-  const P = () => { const p = dash.params(), d = data(); return { store: p.store && NAMES[p.store] ? p.store : 'SEMUA', day: p.day && d && d.by[p.day] ? p.day : d && d.last, metric: p.metric === 'sob' ? 'sob' : 'ar' }; };
+  const P = () => { const p = dash.params(), d = data(); return { store: p.store && NAMES[p.store] ? p.store : 'SEMUA', day: p.day && d && d.by[p.day] ? p.day : d && d.last, metric: MF[p.metric] ? p.metric : 'ar' }; };
   const LD = () => `last day <small class="ac-wk">${tgl(P().day)}</small>`;
   const inScope = (c, p) => p.store === 'SEMUA' || p.store === c;
   // total per tanggal (ikut filter store); upto = s/d tanggal itu
@@ -90,7 +91,7 @@
       sob_mtd: () => `<span class="${cls(sob(m), 'sob')}">${pct(sob(m))}</span>`,
       sob_mtd_s: () => `<b>${rp(m.acc_v)}</b> ÷ omset <b>${rp(m.omset)}</b> · standar 8%`,
       val: () => rp(m.acc_v),
-      val_s: () => `rata-rata <b>${rp(div(m.acc_v, m.days))}</b>/hari · <b>${int(m.acc_q)}</b> acc`,
+      val_s: () => `rata-rata <b>${rp(div(m.acc_v, m.days))}</b>/hari · <b>${apd(m) == null ? '–' : rp(apd(m))}</b>/device`,
       ar_day: () => `<span class="${cls(ar(t), 'ar')}">${pct(ar(t), 0)}</span>`,
       ar_day_s: () => `Last day · <b>${tgl(p.day)}</b> · <b>${int(t.acc_q)}</b>/<b>${int(t.dev)}</b> · ${delta(ar(t), y && ar(y), 'ar')}`,
       sob_day: () => `<span class="${cls(sob(t), 'sob')}">${pct(sob(t))}</span>`,
@@ -150,14 +151,14 @@
   let sortKey = 'ar';
   document.addEventListener('click', (ev) => { const th = ev.target.closest && ev.target.closest('[data-acsort]'); if (th) { sortKey = th.getAttribute('data-acsort'); dash.draw('storetbl'); } });
   dash.draw('storetbl', (el) => { const d = data(); if (!d) return; const p = P();
-    const rs = storeRows(d, p); const val = { ar: (r) => ar(r.m) ?? -1, sob: (r) => sob(r.m) ?? -1, acc_v: (r) => r.m.acc_v, dev: (r) => r.m.dev, ard: (r) => ar(r.t) ?? -1 };
+    const rs = storeRows(d, p); const val = { ar: (r) => ar(r.m) ?? -1, sob: (r) => sob(r.m) ?? -1, acc_v: (r) => r.m.acc_v, dev: (r) => r.m.dev, ard: (r) => ar(r.t) ?? -1, apd: (r) => apd(r.m) ?? -1 };
     rs.sort((a, b) => val[sortKey](b) - val[sortKey](a));
     const T = rs.reduce((o, r) => add(o, r.m), z()), Td = rs.reduce((o, r) => add(o, r.t), z());
     const row = (name, m, t, extra) => { const g = Math.max(0, Math.ceil(STD.ar * m.dev - m.acc_q));
       return `<tr${extra || ''}><td class="l"><span class="bv-store" title="${esc(name)}">${esc(name)}</span></td><td>${int(m.dev)}</td><td>${int(m.acc_q)}</td><td class="ac-b ${cls(ar(m), 'ar')}">${pct(ar(m), 0)}</td>` +
-        `<td>${rp(m.acc_v)}</td><td>${rp(m.omset)}</td><td class="ac-b ${cls(sob(m), 'sob')}">${pct(sob(m))}</td>` +
+        `<td>${rp(m.acc_v)}</td><td>${rp(m.omset)}</td><td class="ac-b ${cls(sob(m), 'sob')}">${pct(sob(m))}</td><td>${apd(m) == null ? '–' : rp(apd(m))}</td>` +
         `<td class="${cls(ar(t), 'ar')}">${pct(ar(t), 0)}</td><td class="${cls(sob(t), 'sob')}">${pct(sob(t))}</td><td>${g ? '+' + int(g) : '<span class="ac-ok">✓</span>'}</td></tr>`; };
-    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">Store</th>${thSort('Device', 'dev', sortKey)}<th>Acc</th>${thSort('AR Acc', 'ar', sortKey)}${thSort('Nilai Acc', 'acc_v', sortKey)}<th>Omset</th>${thSort('SOB%', 'sob', sortKey)}` +
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">Store</th>${thSort('Device', 'dev', sortKey)}<th>Acc</th>${thSort('AR Acc', 'ar', sortKey)}${thSort('Nilai Acc', 'acc_v', sortKey)}<th>Omset</th>${thSort('SOB%', 'sob', sortKey)}${thSort('Acc/device', 'apd', sortKey)}` +
       `${thSort('AR ' + LD(), 'ard', sortKey)}<th>SOB ${LD()}</th><th>Kurang acc</th></tr></thead><tbody>` +
       rs.map((r) => row(NAMES[r.c], r.m, r.t)).join('') + `</tbody>${rs.length > 1 ? `<tfoot>${row('Total Ade', T, Td, ' class="tot"')}</tfoot>` : ''}</table>`; });
   dash.draw('storesub', (el) => { const d = data(); if (!d) return; const p = P(); el.textContent = `MTD 1–${+p.day.slice(8)} ${BLN[+d.month.slice(5) - 1]} · last day = ${tgl(p.day)} · "Kurang acc" = tambahan acc agar AR MTD 180%`; });
@@ -186,12 +187,15 @@
     el.textContent = pv ? `last day ${tgl(p.day)} vs rata-rata 1–${tgl(pv)} store itu sendiri · hijau = di atas rata-ratanya · kuning = sedikit di bawah · merah = turun lebih dari 20%` : ''; });
 
   // ---------- review harian & mingguan per store (AR atau SOB%)
-  const cell = (o, k) => { const v = (k === 'ar' ? ar : sob)(o); return v == null ? '<td class="ac-nil">–</td>' : `<td class="ac-c ${v >= STD[k] ? 'ac-cok' : 'ac-cbad'}">${pct(v, k === 'ar' ? 0 : 1)}</td>`; };
+  // apd tidak punya standar: hijau/merah dibanding rata-rata MTD store (baris) itu sendiri; kolom MTD tanpa warna
+  const cell = (o, k, ref) => { const v = MF[k](o); if (v == null) return '<td class="ac-nil">–</td>';
+    if (k === 'apd') return `<td class="ac-c${ref == null ? '' : v >= ref ? ' ac-cok' : ' ac-cbad'}">${rp(v)}</td>`;
+    return `<td class="ac-c ${v >= STD[k] ? 'ac-cok' : 'ac-cbad'}">${pct(v, k === 'ar' ? 0 : 1)}</td>`; };
   const matrix = (el, cols, sumOf) => { const d = data(); if (!d) return; const p = P(); const k = p.metric;
-    const f = k === 'ar' ? ar : sob, codes = d.codes.filter((c) => inScope(c, p)).sort((a, b) => (f(mtd(d, p, b)) ?? -1) - (f(mtd(d, p, a)) ?? -1));
+    const f = MF[k], codes = d.codes.filter((c) => inScope(c, p)).sort((a, b) => (f(mtd(d, p, b)) ?? -1) - (f(mtd(d, p, a)) ?? -1));
     const head = `<tr><th class="l">Store</th>${cols.map((c) => `<th>${c.label}</th>`).join('')}<th>MTD</th></tr>`;
-    const body = codes.map((c) => `<tr><td class="l"><span class="bv-store" title="${esc(NAMES[c])}">${esc(NAMES[c])}</span></td>${cols.map((col) => cell(sumOf(col, c), k)).join('')}${cell(mtd(d, p, c), k)}</tr>`).join('');
-    const tot = codes.length > 1 ? `<tfoot><tr class="tot"><td class="l">Total Ade</td>${cols.map((col) => cell(codes.reduce((o, c) => add(o, sumOf(col, c)), z()), k)).join('')}${cell(mtd(d, p), k)}</tr></tfoot>` : '';
+    const body = codes.map((c) => `<tr><td class="l"><span class="bv-store" title="${esc(NAMES[c])}">${esc(NAMES[c])}</span></td>${cols.map((col) => cell(sumOf(col, c), k, f(mtd(d, p, c)))).join('')}${cell(mtd(d, p, c), k)}</tr>`).join('');
+    const tot = codes.length > 1 ? `<tfoot><tr class="tot"><td class="l">Total Ade</td>${cols.map((col) => cell(codes.reduce((o, c) => add(o, sumOf(col, c)), z()), k, f(mtd(d, p)))).join('')}${cell(mtd(d, p), k)}</tr></tfoot>` : '';
     el.innerHTML = `<table class="bv-tbl ac-mx"><thead>${head}</thead><tbody>${body}</tbody>${tot}</table>`; };
   dash.draw('daily', (el) => { const d = data(); if (!d) return; const p = P();
     matrix(el, d.dates.filter((x) => x <= p.day).map((x) => ({ label: +x.slice(8), x })), (col, c) => add(z(), (d.by[col.x] || {})[c] || z())); });
@@ -203,7 +207,8 @@
       if (c && c.w === w) c.to = x; else cols.push({ w, from: x, to: x }); });
     cols.forEach((c) => { c.label = `W${c.w}<small class="ac-wk">${+c.from.slice(8)}–${+c.to.slice(8)}</small>`; });
     matrix(el, cols, (col, c) => sumRange(d, col.from, col.to, p, c)); });
-  dash.draw('mxsub', (el) => { const p = P(); el.textContent = (p.metric === 'ar' ? 'AR Acc (standar 180%)' : 'SOB% Acc (standar 8%)') + ' · hijau = di atas standar, merah = di bawah'; });
+  dash.draw('mxsub', (el) => { const p = P(); el.textContent = p.metric === 'apd' ? 'Nilai acc per device terjual (nilai acc ÷ device iPhone, iPad, Mac) · hijau = di atas rata-rata MTD store itu, merah = di bawah'
+    : (p.metric === 'ar' ? 'AR Acc (standar 180%)' : 'SOB% Acc (standar 8%)') + ' · hijau = di atas standar, merah = di bawah'; });
 
   // ---------- sorotan
   dash.draw('list', (el) => { const d = data(); if (!d) return; const p = P(); const kind = el.getAttribute('data-kind');
