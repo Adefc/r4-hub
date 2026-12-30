@@ -21,6 +21,10 @@ Kategori dari kode item_group (4 huruf awal) + item_group_desc:
                   accd/devq = qty acc & device di struk device, dvo_v/gold_v = nilai struk device saja / golden. VAS = TecPro + operator (ET18).
                   ERO struk = sales_name baris bernilai terbesar.
     OUT_sku.json  {rows: [{date, code, cat, sku, q, v}]}  aksesori per SKU (article_description)
+    OUT_model.json {rows: [{date, code, model, ip, trx, case, tg, chg, pb}]}  per model iPhone: ip = qty iPhone, trx = struk,
+                  case/tg/chg/pb = qty acc kategori itu di struk yang sama (struk dengan >1 model: acc ke model terbanyak)
+    OUT_pair.json {rows: [{date, code, a, b, n}]}  pasangan barang dalam satu struk (kategori acc + iPhone/iPad/Mac/AirPods/Apple Watch),
+                  n = jumlah struk berisi keduanya
   t12/t24/t36 = qty TecPro (brand Tecprotec / Samsung Care Plus) per durasi, aturan dur() sama dengan Bolttech
   (mix 24 bulan = t24 / (t12+t24+t36)).
 """
@@ -107,6 +111,23 @@ def dji_line(art):
     return 'DJI lainnya'
 
 
+def model(art):
+    """'IPHONE 18 PRO MAX 256GB BURGUNDY' -> 'iPhone 18 Pro Max'."""
+    m = re.search(r'(IPHONE.*?)\s+\d+\s*(GB|TB)', art.upper())  # 'PO IPHONE DUO 256GB', 'APPLE IPHONE 17 PRO 256GB' juga
+    w = (m.group(1) if m else art.upper()[:20]).split()
+    return ' '.join('iPhone' if x == 'IPHONE' else x.title() if x.isalpha() else x if x.isdigit() else x.lower() for x in w)
+
+
+def item(group, desc, art, k):
+    """Barang untuk analisis pasangan dalam satu struk."""
+    g = group[:4]
+    if k == 'dev': return {'ET01': 'iPhone', 'ET03': 'iPad', 'ET05': 'Mac'}.get(g)
+    if desc == 'True Wireless-Aple' and 'DEMO' not in art.upper(): return 'AirPods'
+    if desc == 'Smart Watch-Aple' and 'CHARGER' not in art.upper(): return 'Apple Watch'
+    if k == 'acc': return cat(desc, art)
+    return None
+
+
 def kind(code, desc, art):
     if code in DEVICE:
         return None if 'DEMO' in (desc + art).upper() else 'dev'
@@ -139,7 +160,7 @@ def read(path):
         name = (r.get('sales_name') or '').strip() or '(tanpa nama)'
         e = ero.setdefault((d, code, name), {'date': d, 'code': code, 'ero': name, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0})
         o['omset'] += v; e['omset'] += v
-        t = pos.setdefault((d, code, (r.get('pos_number') or '').strip()), {'ero': {}, 'dev': 0, 'acc': 0, 'vas': 0, 'v': 0})
+        t = pos.setdefault((d, code, (r.get('pos_number') or '').strip()), {'ero': {}, 'dev': 0, 'acc': 0, 'vas': 0, 'v': 0, 'models': {}, 'cats': {}, 'items': set()})
         t['v'] += v; t['ero'][name] = t['ero'].get(name, 0) + v
         if (r.get('item_group') or '')[:4] in ('ET10', 'ET18'): t['vas'] += q
         if (r.get('brand_name') or '').strip() in ('Tecprotec', 'Samsung Care Plus'):
@@ -148,8 +169,13 @@ def read(path):
             continue
         desc = (r.get('item_group_desc') or '').strip()
         k = kind((r.get('item_group') or '')[:4], desc, r.get('article_description') or '')
+        art = r.get('article_description') or ''
+        if q > 0:
+            it = item(r.get('item_group') or '', desc, art, k)
+            if it: t['items'].add(it)
         if k == 'dev':
             o['dev'] += q; e['dev'] += q; t['dev'] += q
+            if (r.get('item_group') or '')[:4] == 'ET01': mo = model(art); t['models'][mo] = t['models'].get(mo, 0) + q
         elif k == 'acc':
             o['acc_q'] += q; o['acc_v'] += v; e['acc_q'] += q; e['acc_v'] += v; t['acc'] += q
             b = (r.get('brand_name') or '').strip() or 'Lainnya'
@@ -157,10 +183,23 @@ def read(path):
             if c == 'DJI': b = dji_line(r.get('article_description') or '')
             m = mix.setdefault((d, code, c, b), {'date': d, 'code': code, 'cat': c, 'brand': b, 'q': 0, 'v': 0})
             m['q'] += q; m['v'] += v
+            ck = {'c_ori': 'case', 'c_oth': 'case', 'tg': 'tg', 'pb': 'pb'}.get(pk) or ('chg' if desc.startswith('Mobile-Chrgr') or (c == 'Charger' and desc == 'Mobile Accessories') else None)
+            if ck: t['cats'][ck] = t['cats'].get(ck, 0) + q  # acc iPhone untuk penetrasi per model
             a = (r.get('article_description') or '').strip()
             u = sku.setdefault((d, code, c, a), {'date': d, 'code': code, 'cat': c, 'sku': a, 'q': 0, 'v': 0})
             u['q'] += q; u['v'] += v
-    return out, ero, mix, trx_rows(pos), sku
+    mod, pair = {}, {}
+    for (d, code, _), t in pos.items():
+        if t['models']:
+            mo = max(t['models'], key=t['models'].get)
+            x = mod.setdefault((d, code, mo), {'date': d, 'code': code, 'model': mo, 'ip': 0, 'trx': 0, 'case': 0, 'tg': 0, 'chg': 0, 'pb': 0})
+            x['trx'] += 1; x['ip'] += sum(t['models'].values())
+            for kk, qq in t['cats'].items(): x[kk] += qq
+        its = sorted(t['items'])
+        for i in range(len(its)):
+            for j in range(i + 1, len(its)):
+                y = pair.setdefault((d, code, its[i], its[j]), {'date': d, 'code': code, 'a': its[i], 'b': its[j], 'n': 0}); y['n'] += 1
+    return out, ero, mix, trx_rows(pos), sku, mod, pair
 
 
 TRX = ('trx', 'td', 'dvo', 'ao', 'd12', 'd3', 'dva', 'vo', 'gold', 'accd', 'devq', 'dvo_v', 'gold_v')
@@ -201,7 +240,7 @@ def save(path, rows, keys):
 def main(a):
     out = a.pop(0)
     side = lambda base, sfx: base[:-5] + sfx + '.json' if base.endswith('.json') else base + sfx
-    KEYS = {'': ('date', 'code'), '_ero': ('date', 'code', 'ero'), '_mix': ('date', 'code', 'cat', 'brand'), '_trx': ('date', 'code', 'ero'), '_sku': ('date', 'code', 'cat', 'sku')}
+    KEYS = {'': ('date', 'code'), '_ero': ('date', 'code', 'ero'), '_mix': ('date', 'code', 'cat', 'brand'), '_trx': ('date', 'code', 'ero'), '_sku': ('date', 'code', 'cat', 'sku'), '_model': ('date', 'code', 'model'), '_pair': ('date', 'code', 'a', 'b')}
     sets = {sfx: {} for sfx in KEYS}
     if a and a[0] == '--seed':
         a.pop(0); seed = a.pop(0)
@@ -228,5 +267,7 @@ if __name__ == '__main__':
     assert _t[('d', 'X', 'B')]['gold'] == 1 and _t[('d', 'X', 'B')]['d3'] == 1 and _t[('d', 'X', 'B')]['dvo'] == 1 and _t[('d', 'X', 'B')]['td'] == 2
     assert dji_line('DJI POCKET 3') == 'DJI Osmo Pocket' and dji_line('DJI OSMO POCKET 4P VLOG COMBO') == 'DJI Osmo Pocket' and dji_line('DJI MIC MINI 2S (2TX1RX)') == 'DJI Mic'
     assert dji_line('DJI MINI 4K (GL)') == 'DJI Drone' and dji_line('DJI OSMO MOBILE 8') == 'DJI Osmo Mobile & gimbal' and dji_line('DJI OSMO ACTION 6 ADV COMBO') == 'DJI Osmo Action'
+    assert model('IPHONE 18 PRO MAX 256GB BURGUNDY') == 'iPhone 18 Pro Max' and model('IPHONE DUO 512GB NIGHT SKY') == 'iPhone Duo' and model('IPHONE 15 128GB PINK') == 'iPhone 15' and model('PO IPHONE DUO 256GB X') == 'iPhone Duo' and model('IPHONE 17E 256GB') == 'iPhone 17e'
+    assert item('ET0102', 'Smartphone-Aple', 'x', 'dev') == 'iPhone' and item('ET09', 'True Wireless-Aple', 'AIRPODS 4', None) == 'AirPods'
     assert kind('ET10', 'RepCont-TecProtec', '') is None and kind('ET06', 'Com-Soft-Microsoft', '') is None
     main(sys.argv[1:])

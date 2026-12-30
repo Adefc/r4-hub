@@ -273,4 +273,64 @@
       keys.slice(0, 20).map((k, i) => `<tr><td class="l"><span class="bv-store ac-sku" title="${esc(k)}">${i + 1}. ${esc(k)}</span></td><td>${int(g[k].q)}</td><td>${rp(g[k].v)}</td><td class="ac-b">${pct(div(g[k].v, tot))}</td><td>${int((T[k] || {}).q)}</td></tr>`).join('') +
       `</tbody><tfoot><tr class="tot"><td class="l">Total ${esc(c)} (${keys.length} SKU)</td><td>${int(keys.reduce((t, k) => t + g[k].q, 0))}</td><td>${rp(tot)}</td><td>100%</td><td>${int(Object.values(T).reduce((t, x) => t + x.q, 0))}</td></tr></tfoot></table>`; });
   dash.draw('skutitle', (el) => { el.firstChild.textContent = 'SKU terlaris: ' + curCat(); });
+  // ---------- struk device tanpa Acc per ERO (bahan coaching), per store, urut jumlah device only
+  dash.draw('dvo', (el) => { const d = data(); if (!d) return; const p = P();
+    const rows = (dash.data('trx').data || []).filter((r) => r.date.startsWith(d.month) && r.date <= p.day && inScope(r.code, p) && NAMES[r.code]);
+    const G = {}; rows.forEach((r) => { const g = (G[r.code] = G[r.code] || { o: {}, e: {} }); [g.o, (g.e[r.ero] = g.e[r.ero] || {})].forEach((o) => ['td', 'dvo', 'd12', 'd3', 'gold'].forEach((k) => { o[k] = (o[k] || 0) + (r[k] || 0); })); });
+    const groups = Object.entries(G).filter(([, g]) => g.o.td > 0).sort((a, b) => b[1].o.dvo - a[1].o.dvo);
+    if (!groups.length) { el.innerHTML = '<p class="ac-empty">Belum ada struk device.</p>'; return; }
+    const row = (lead, o, c_) => { const r = div(o.dvo, o.td); return `<tr${c_ ? ` class="${c_}"` : ''}><td class="l">${lead}</td><td>${int(o.td)}</td><td class="ac-tdvo">${int(o.dvo)}</td><td class="ac-b">${pct(r, 0)}</td><td>${int((o.d12 || 0) + (o.d3 || 0))}</td><td class="ac-tgold">${int(o.gold)}</td></tr>`; };
+    const T = {}; groups.forEach(([, g]) => ['td', 'dvo', 'd12', 'd3', 'gold'].forEach((k) => { T[k] = (T[k] || 0) + g.o[k]; }));
+    el.innerHTML = '<table class="bv-tbl"><thead><tr><th class="l">Store / ERO</th><th>Struk device</th><th>Device only</th><th>% device only</th><th>Device + Acc</th><th>Golden</th></tr></thead><tbody>' +
+      groups.map(([c, g]) => row(`<span class="bv-store">${esc(NAMES[c])}</span>`, g.o, 'op-subtot') + Object.entries(g.e).filter(([, o]) => o.td > 0).sort((a, b) => b[1].dvo - a[1].dvo || b[1].td - a[1].td)
+        .map(([n, o], i) => row(`<span class="bv-store ac-ero" title="${esc(n)}">${i + 1}. ${esc(n)}</span>`, o)).join('')).join('') +
+      `</tbody>${groups.length > 1 ? `<tfoot>${row(`Total (${groups.length} toko)`, T, 'tot')}</tfoot>` : ''}</table>`; });
+
+  // ---------- bulan ini vs bulan lalu (periode sama: tanggal 1 s/d last day)
+  const prevMonth = (m) => { const y = +m.slice(0, 4), mo = +m.slice(5, 7); return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, '0')}`; };
+  const momDays = (d, p) => { const pm = prevMonth(d.month); return { pm, to: pm + p.day.slice(7) }; };
+  dash.draw('mom', (el) => { const d = data(); if (!d) return; const p = P(); const { pm, to } = momDays(d, p);
+    const prev = (dash.data('acc').data || []).filter((r) => r.date.startsWith(pm) && r.date <= to && NAMES[r.code]);
+    if (!prev.length) { el.innerHTML = `<p class="ac-empty">Data Acc ${BULAN[+pm.slice(5) - 1]} belum ada (data Acc mulai 1 Des 2026). Perbandingan ini terisi otomatis mulai Januari 2027.</p>`; return; }
+    const codes = d.codes.filter((c) => inScope(c, p)); const P0 = (c) => prev.filter((r) => (c ? r.code === c : inScope(r.code, p))).reduce((o, r) => add(o, r), z());
+    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x >= 0 ? 'ac-ok' : 'ac-bad'}">${x >= 0 ? '+' : ''}${x.toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
+    const row = (lead, m, o, c_) => `<tr${c_ ? ` class="${c_}"` : ''}><td class="l">${lead}</td><td class="${cls(ar(m), 'ar')}">${pct(ar(m), 0)}</td><td>${pct(ar(o), 0)}</td>${dl(ar(m), ar(o), 'ar')}<td class="${cls(sob(m), 'sob')}">${pct(sob(m))}</td><td>${pct(sob(o))}</td>${dl(sob(m), sob(o), 'sob')}<td>${rp(m.acc_v)}</td><td>${rp(o.acc_v)}</td></tr>`;
+    const rs = codes.map((c) => ({ c, m: mtd(d, p, c), o: P0(c) })).sort((a, b) => (ar(b.m) ?? -1) - (ar(a.m) ?? -1));
+    const bl = BLN[+d.month.slice(5) - 1], pl = BLN[+pm.slice(5) - 1];
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">Store</th><th>AR ${bl}</th><th>AR ${pl}</th><th>Δ poin</th><th>SOB ${bl}</th><th>SOB ${pl}</th><th>Δ poin</th><th>Nilai ${bl}</th><th>Nilai ${pl}</th></tr></thead><tbody>` +
+      rs.map((r) => row(`<span class="bv-store">${esc(NAMES[r.c])}</span>`, r.m, r.o)).join('') + `</tbody>${rs.length > 1 ? `<tfoot>${row('Total Ade', mtd(d, p), P0(), 'tot')}</tfoot>` : ''}</table>`; });
+  dash.draw('momcat', (el) => { const d = data(); if (!d) return; const p = P(); const { pm, to } = momDays(d, p);
+    const prev = (dash.data('mix').data || []).filter((r) => r.date.startsWith(pm) && r.date <= to && inScope(r.code, p) && NAMES[r.code]);
+    if (!prev.length) { el.innerHTML = ''; return; }
+    const A = group(mixRows(d, p, d.dates[0], p.day), 'cat'), B = group(prev, 'cat'), ks = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort((a, b) => ((A[b] || {}).v || 0) - ((A[a] || {}).v || 0));
+    el.innerHTML = '<table class="bv-tbl"><thead><tr><th class="l">Kategori</th><th>Nilai bulan ini</th><th>Nilai bulan lalu</th><th>Tumbuh</th><th>Qty ini</th><th>Qty lalu</th></tr></thead><tbody>' +
+      ks.map((k) => { const a = A[k] || { q: 0, v: 0 }, b = B[k] || { q: 0, v: 0 }, g = b.v ? a.v / b.v - 1 : null;
+        return `<tr><td class="l">${esc(k)}</td><td>${rp(a.v)}</td><td>${rp(b.v)}</td><td class="ac-b ${g == null ? '' : g >= 0 ? 'ac-ok' : 'ac-bad'}">${g == null ? '–' : (g >= 0 ? '+' : '') + pct(g, 0)}</td><td>${int(a.q)}</td><td>${int(b.q)}</td></tr>`; }).join('') + '</tbody></table>'; });
+
+  // ---------- penetrasi per model iPhone (acc di struk yang sama), urut AR
+  dash.draw('model', (el) => { const d = data(); if (!d) return; const p = P(); const M = {};
+    (dash.data('model').data || []).forEach((r) => { if (!r.date.startsWith(d.month) || r.date > p.day || !inScope(r.code, p) || !NAMES[r.code]) return;
+      const o = (M[r.model] = M[r.model] || { ip: 0, case: 0, tg: 0, chg: 0, pb: 0 }); ['ip', 'case', 'tg', 'chg', 'pb'].forEach((k) => { o[k] += r[k] || 0; }); });
+    const arm = (o) => div(o.case + o.tg + o.chg + o.pb, o.ip);
+    const key = (o) => (o.ip >= 5 ? 0 : -10) + (arm(o) ?? -1); // model dengan <5 iPhone di bawah, supaya AR 1 unit tidak memimpin
+    const rs = Object.entries(M).filter(([, o]) => o.ip > 0).sort((a, b) => key(b[1]) - key(a[1]));
+    if (!rs.length) { el.innerHTML = '<p class="ac-empty">Belum ada penjualan iPhone.</p>'; return; }
+    const T = rs.reduce((t, [, o]) => { ['ip', 'case', 'tg', 'chg', 'pb'].forEach((k) => { t[k] += o[k]; }); return t; }, { ip: 0, case: 0, tg: 0, chg: 0, pb: 0 });
+    const c2 = (o, k) => `<td>${int(o[k])} <small class="ac-mut">(${pct(div(o[k], o.ip), 0)})</small></td>`;
+    const row = (lead, o, c_) => `<tr${c_ ? ` class="${c_}"` : ''}><td class="l">${lead}</td><td>${int(o.ip)}</td>${c2(o, 'case')}${c2(o, 'tg')}${c2(o, 'chg')}${c2(o, 'pb')}<td class="ac-b">${pct(arm(o), 0)}</td></tr>`;
+    el.innerHTML = '<table class="bv-tbl"><thead><tr><th class="l">Model</th><th>iPhone</th><th>Case</th><th>TG</th><th>Charger</th><th>Powerbank</th><th>AR 4 kategori</th></tr></thead><tbody>' +
+      rs.map(([k, o]) => row(esc(k), o)).join('') + `</tbody><tfoot>${row('Total iPhone', T, 'tot')}</tfoot></table>`; });
+
+  // ---------- pasangan produk dalam satu struk
+  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-pairf]'); if (b) dash.setParams({ pairf: b.getAttribute('data-pairf') }); });
+  dash.draw('pairchips', (el) => { const f = dash.params().pairf || 'Semua';
+    el.innerHTML = '<span>Berisi</span>' + ['Semua', 'iPhone', 'iPad', 'Mac', 'AirPods', 'Apple Watch', 'Acc saja'].map((k) => `<button type="button" class="op-iop" data-pairf="${k}" aria-pressed="${k === f}">${k}</button>`).join(''); });
+  dash.draw('pair', (el) => { const d = data(); if (!d) return; const p = P(); const f = dash.params().pairf || 'Semua', DEV = ['iPhone', 'iPad', 'Mac', 'AirPods', 'Apple Watch'];
+    const N = {}; (dash.data('pair').data || []).forEach((r) => { if (!r.date.startsWith(d.month) || r.date > p.day || !inScope(r.code, p) || !NAMES[r.code]) return;
+      if (f === 'Acc saja' ? DEV.includes(r.a) || DEV.includes(r.b) : f !== 'Semua' && r.a !== f && r.b !== f) return;
+      const k = r.a + ' + ' + r.b; N[k] = (N[k] || 0) + r.n; });
+    const trx = (dash.data('trx').data || []).filter((r) => r.date.startsWith(d.month) && r.date <= p.day && inScope(r.code, p) && NAMES[r.code]).reduce((t, r) => t + r.trx, 0);
+    const ks = Object.keys(N).sort((a, b) => N[b] - N[a]).slice(0, 20);
+    el.innerHTML = ks.length ? '<table class="bv-tbl"><thead><tr><th class="l">Pasangan</th><th>Struk</th><th>% dari semua struk</th></tr></thead><tbody>' +
+      ks.map((k, i) => `<tr><td class="l">${i + 1}. ${esc(k)}</td><td>${int(N[k])}</td><td>${pct(div(N[k], trx))}</td></tr>`).join('') + '</tbody></table>' : '<p class="ac-empty">Belum ada pasangan untuk pilihan ini.</p>'; });
 })();
