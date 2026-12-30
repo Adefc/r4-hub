@@ -224,8 +224,8 @@
   dash.draw('catchips', (el) => { const d = data(); if (!d) return; const p = P(); const g = group(mixRows(d, p, d.dates[0], p.day), 'cat'), cur = curCat();
     el.innerHTML = '<span>Kategori</span>' + Object.keys(g).sort((a, b) => g[b].v - g[a].v).map((k) => `<button type="button" class="op-iop" data-cat="${esc(k)}" aria-pressed="${k === cur}">${esc(k)}</button>`).join(''); });
   dash.draw('brand', (el) => { const d = data(); if (!d) return; const p = P(); const c = curCat(); const m = mixRows(d, p, d.dates[0], p.day).filter((r) => r.cat === c);
-    el.innerHTML = m.length ? mixTable('Brand', group(m, 'brand'), group(m.filter((r) => r.date === p.day), 'brand'), 'Total ' + esc(c)) : '<p class="ac-empty">Belum ada penjualan kategori ini.</p>'; });
-  dash.draw('brandtitle', (el) => { el.firstChild.textContent = 'Brand: ' + curCat(); });
+    el.innerHTML = m.length ? mixTable(c === 'DJI' ? 'Lini produk' : 'Brand', group(m, 'brand'), group(m.filter((r) => r.date === p.day), 'brand'), 'Total ' + esc(c)) : '<p class="ac-empty">Belum ada penjualan kategori ini.</p>'; });
+  dash.draw('brandtitle', (el) => { el.firstChild.textContent = (curCat() === 'DJI' ? 'Lini produk: ' : 'Brand: ') + curCat(); });
   dash.draw('catstore', (el) => { const d = data(); if (!d) return; const p = P(); const m = mixRows(d, p, d.dates[0], p.day);
     const cats = Object.entries(group(m, 'cat')).sort((a, b) => b[1].v - a[1].v).map((x) => x[0]), codes = d.codes.filter((c) => inScope(c, p));
     const cellv = (rows) => { const v = rows.reduce((t, r) => t + r.v, 0); return `<td>${v ? rp(v) : '–'}</td>`; };

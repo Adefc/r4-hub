@@ -96,6 +96,17 @@ def pen(group, desc, art, brand):
     return None
 
 
+def dji_line(art):
+    """Lini produk DJI dari nama artikel (permintaan Adee 30 Des); dipakai sebagai 'brand' di kategori DJI."""
+    a = art.upper()
+    if 'POCKET' in a: return 'DJI Osmo Pocket'
+    if 'ACTION' in a: return 'DJI Osmo Action'
+    if 'OSMO MOBILE' in a or 'GIMBAL' in a or ' RS ' in a: return 'DJI Osmo Mobile & gimbal'
+    if 'MIC' in a: return 'DJI Mic'
+    if any(k in a for k in ('DRONE', 'MINI', 'AIR', 'AVATA', 'FLIP', 'NEO', 'MAVIC', 'FLY MORE')): return 'DJI Drone'
+    return 'DJI lainnya'
+
+
 def kind(code, desc, art):
     if code in DEVICE:
         return None if 'DEMO' in (desc + art).upper() else 'dev'
@@ -143,6 +154,7 @@ def read(path):
             o['acc_q'] += q; o['acc_v'] += v; e['acc_q'] += q; e['acc_v'] += v; t['acc'] += q
             b = (r.get('brand_name') or '').strip() or 'Lainnya'
             c = cat(desc, r.get('article_description') or '')
+            if c == 'DJI': b = dji_line(r.get('article_description') or '')
             m = mix.setdefault((d, code, c, b), {'date': d, 'code': code, 'cat': c, 'brand': b, 'q': 0, 'v': 0})
             m['q'] += q; m['v'] += v
             a = (r.get('article_description') or '').strip()
@@ -214,5 +226,7 @@ if __name__ == '__main__':
     assert pen('ET07', 'Smart Watch-Aple', 'APP APPLE WATCH MAG FAST CHARGER USBC 1M', 'APPLE') is None and pen('ET09', 'Speaker-Mhl', 'x', 'Marshall') == 'mhl' and pen('ET01', 'Smartphone-Aple', 'IPHONE DEMO', 'APPLE') is None
     _t = trx_rows({('d', 'X', '1'): {'ero': {'A': 5, 'B': 9}, 'dev': 1, 'acc': 3, 'vas': 1, 'v': 9}, ('d', 'X', '2'): {'ero': {'B': 1}, 'dev': 1, 'acc': 0, 'vas': 0, 'v': 1}})
     assert _t[('d', 'X', 'B')]['gold'] == 1 and _t[('d', 'X', 'B')]['d3'] == 1 and _t[('d', 'X', 'B')]['dvo'] == 1 and _t[('d', 'X', 'B')]['td'] == 2
+    assert dji_line('DJI POCKET 3') == 'DJI Osmo Pocket' and dji_line('DJI OSMO POCKET 4P VLOG COMBO') == 'DJI Osmo Pocket' and dji_line('DJI MIC MINI 2S (2TX1RX)') == 'DJI Mic'
+    assert dji_line('DJI MINI 4K (GL)') == 'DJI Drone' and dji_line('DJI OSMO MOBILE 8') == 'DJI Osmo Mobile & gimbal' and dji_line('DJI OSMO ACTION 6 ADV COMBO') == 'DJI Osmo Action'
     assert kind('ET10', 'RepCont-TecProtec', '') is None and kind('ET06', 'Com-Soft-Microsoft', '') is None
     main(sys.argv[1:])
