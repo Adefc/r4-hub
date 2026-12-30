@@ -38,6 +38,7 @@
   };
   const data = () => (D = D || build());
   const P = () => { const p = dash.params(), d = data(); return { store: p.store && NAMES[p.store] ? p.store : 'SEMUA', day: p.day && d && d.by[p.day] ? p.day : d && d.last, metric: p.metric === 'sob' ? 'sob' : 'ar' }; };
+  const LD = () => `last day <small class="ac-wk">${tgl(P().day)}</small>`;
   const inScope = (c, p) => p.store === 'SEMUA' || p.store === c;
   // total per tanggal (ikut filter store); upto = s/d tanggal itu
   const dayTot = (d, date, p) => { const o = z(); d.codes.forEach((c) => { if (inScope(c, p) && d.by[date] && d.by[date][c]) add(o, d.by[date][c]); }); return o; };
@@ -74,7 +75,7 @@
     const st = d.codes.filter((c) => inScope(c, p)).map((c) => ({ c, m: mtd(d, p, c) }));
     const okAr = st.filter((x) => (ar(x.m) || 0) >= STD.ar).length, okSob = st.filter((x) => (sob(x.m) || 0) >= STD.sob).length;
     el.innerHTML = `MTD s/d ${tgl(p.day)}: AR Acc <b class="${cls(a, 'ar')}">${pct(a, 0)}</b> (standar 180%) dan SOB% Acc <b class="${cls(s, 'sob')}">${pct(s)}</b> (standar 8%). ` +
-      `Tanggal ${tgl(p.day)}: AR <b class="${cls(ar(t), 'ar')}">${pct(ar(t), 0)}</b>, SOB% <b class="${cls(sob(t), 'sob')}">${pct(sob(t))}</b>. ` +
+      `Last day · ${tgl(p.day)}: AR <b class="${cls(ar(t), 'ar')}">${pct(ar(t), 0)}</b>, SOB% <b class="${cls(sob(t), 'sob')}">${pct(sob(t))}</b>. ` +
       (st.length > 1 ? `${okAr} dari ${st.length} store di atas standar AR, ${okSob} di atas standar SOB%. ` : '') +
       (needQ ? `Supaya AR MTD 180%, butuh tambahan ${int(needQ)} acc dengan device yang sama. ` : '') +
       (needV ? `Supaya SOB% MTD 8%, butuh tambahan nilai acc ${rp(needV)}.` : ''); });
@@ -91,9 +92,9 @@
       val: () => rp(m.acc_v),
       val_s: () => `rata-rata <b>${rp(div(m.acc_v, m.days))}</b>/hari · <b>${int(m.acc_q)}</b> acc`,
       ar_day: () => `<span class="${cls(ar(t), 'ar')}">${pct(ar(t), 0)}</span>`,
-      ar_day_s: () => `<b>${int(t.acc_q)}</b>/<b>${int(t.dev)}</b> · ${delta(ar(t), y && ar(y), 'ar')}`,
+      ar_day_s: () => `Last day · <b>${tgl(p.day)}</b> · <b>${int(t.acc_q)}</b>/<b>${int(t.dev)}</b> · ${delta(ar(t), y && ar(y), 'ar')}`,
       sob_day: () => `<span class="${cls(sob(t), 'sob')}">${pct(sob(t))}</span>`,
-      sob_day_s: () => `<b>${rp(t.acc_v)}</b> · ${delta(sob(t), y && sob(y), 'sob')}`,
+      sob_day_s: () => `Last day · <b>${tgl(p.day)}</b> · <b>${rp(t.acc_v)}</b> · ${delta(sob(t), y && sob(y), 'sob')}`,
       gap: () => { const n = Math.max(0, Math.ceil(STD.ar * m.dev - m.acc_q)); return n ? '+' + int(n) + ' acc' : '<span class="ac-ok">Tercapai</span>'; },
       gap_s: () => { const v = Math.max(0, STD.sob * m.omset - m.acc_v); return v ? `nilai acc kurang <b>${rp(v)}</b> untuk SOB 8%` : '<b class="ac-ok">SOB% sudah di atas 8%</b>'; },
     };
@@ -136,9 +137,9 @@
         `<td>${rp(m.acc_v)}</td><td>${rp(m.omset)}</td><td class="ac-b ${cls(sob(m), 'sob')}">${pct(sob(m))}</td>` +
         `<td class="${cls(ar(t), 'ar')}">${pct(ar(t), 0)}</td><td class="${cls(sob(t), 'sob')}">${pct(sob(t))}</td><td>${g ? '+' + int(g) : '<span class="ac-ok">✓</span>'}</td></tr>`; };
     el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">Store</th>${thSort('Device', 'dev', sortKey)}<th>Acc</th>${thSort('AR Acc', 'ar', sortKey)}${thSort('Nilai Acc', 'acc_v', sortKey)}<th>Omset</th>${thSort('SOB%', 'sob', sortKey)}` +
-      `${thSort('AR ' + tgl(p.day), 'ard', sortKey)}<th>SOB ${tgl(p.day)}</th><th>Kurang acc</th></tr></thead><tbody>` +
+      `${thSort('AR ' + LD(), 'ard', sortKey)}<th>SOB ${LD()}</th><th>Kurang acc</th></tr></thead><tbody>` +
       rs.map((r) => row(NAMES[r.c], r.m, r.t)).join('') + `</tbody>${rs.length > 1 ? `<tfoot>${row('Total Ade', T, Td, ' class="tot"')}</tfoot>` : ''}</table>`; });
-  dash.draw('storesub', (el) => { const d = data(); if (!d) return; const p = P(); el.textContent = `MTD 1–${+p.day.slice(8)} ${BLN[+d.month.slice(5) - 1]} · kolom tanggal = ${tgl(p.day)} · "Kurang acc" = tambahan acc agar AR MTD 180%`; });
+  dash.draw('storesub', (el) => { const d = data(); if (!d) return; const p = P(); el.textContent = `MTD 1–${+p.day.slice(8)} ${BLN[+d.month.slice(5) - 1]} · last day = ${tgl(p.day)} · "Kurang acc" = tambahan acc agar AR MTD 180%`; });
 
   // ---------- review harian & mingguan per store (AR atau SOB%)
   const cell = (o, k) => { const v = (k === 'ar' ? ar : sob)(o); return v == null ? '<td class="ac-nil">–</td>' : `<td class="ac-c ${v >= STD[k] ? 'ac-cok' : 'ac-cbad'}">${pct(v, k === 'ar' ? 0 : 1)}</td>`; };
@@ -204,7 +205,7 @@
     rs.sort((a, b) => val[eroSort](b) - val[eroSort](a));
     const th = (l, k) => `<th class="sortable${eroSort === k ? ' sorted' : ''}" data-erosort="${k}">${l}</th>`;
     if (!rs.length) { el.innerHTML = '<p class="ac-empty">Data ERO belum ada untuk periode ini.</p>'; return; }
-    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">ERO</th><th class="l">Store</th>${th('Device', 'dev')}${th('Acc', 'acc_q')}${th('AR Acc', 'ar')}${th('Nilai Acc', 'acc_v')}${th('SOB%', 'sob')}${th('Acc ' + tgl(p.day), 'tv')}<th>AR ${tgl(p.day)}</th></tr></thead><tbody>` +
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">ERO</th><th class="l">Store</th>${th('Device', 'dev')}${th('Acc', 'acc_q')}${th('AR Acc', 'ar')}${th('Nilai Acc', 'acc_v')}${th('SOB%', 'sob')}${th('Acc ' + LD(), 'tv')}<th>AR ${LD()}</th></tr></thead><tbody>` +
       rs.map((o, i) => `<tr><td class="l"><span class="bv-store" title="${esc(o.ero)}">${i + 1}. ${esc(o.ero)}</span></td><td class="l">${esc(NAMES[o.code])}</td><td>${int(o.m.dev)}</td><td>${int(o.m.acc_q)}</td>` +
         `<td class="ac-b ${cls(ar(o.m), 'ar')}">${pct(ar(o.m), 0)}</td><td>${rp(o.m.acc_v)}</td><td class="ac-b ${cls(sob(o.m), 'sob')}">${pct(sob(o.m))}</td><td>${o.t.acc_v ? rp(o.t.acc_v) : '–'}</td><td class="${cls(ar(o.t), 'ar')}">${pct(ar(o.t), 0)}</td></tr>`).join('') + '</tbody></table>'; });
 
@@ -215,7 +216,7 @@
   document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-cat]'); if (b) dash.setParams({ cat: b.getAttribute('data-cat') }); });
   const mixTable = (label, M, T, tot) => { const keys = Object.keys(M).sort((a, b) => M[b].v - M[a].v);
     const sum = keys.reduce((o, k) => ({ q: o.q + M[k].q, v: o.v + M[k].v }), { q: 0, v: 0 }), st = keys.reduce((o, k) => ({ q: o.q + ((T[k] || {}).q || 0), v: o.v + ((T[k] || {}).v || 0) }), { q: 0, v: 0 });
-    return `<table class="bv-tbl"><thead><tr><th class="l">${label}</th><th>Qty</th><th>Nilai</th><th>Kontribusi</th><th>Qty tgl</th><th>Nilai tgl</th></tr></thead><tbody>` +
+    return `<table class="bv-tbl"><thead><tr><th class="l">${label}</th><th>Qty</th><th>Nilai</th><th>Kontribusi</th><th>Qty ${LD()}</th><th>Nilai ${LD()}</th></tr></thead><tbody>` +
       keys.map((k) => `<tr${label === 'Kategori' ? ` data-cat="${esc(k)}" class="ac-click${k === curCat() ? ' ac-sel' : ''}"` : ''}><td class="l">${esc(k)}</td><td>${int(M[k].q)}</td><td>${rp(M[k].v)}</td><td class="ac-b">${pct(div(M[k].v, sum.v))}</td><td>${int((T[k] || {}).q)}</td><td>${(T[k] || {}).v ? rp(T[k].v) : '–'}</td></tr>`).join('') +
       `</tbody><tfoot><tr class="tot"><td class="l">${tot}</td><td>${int(sum.q)}</td><td>${rp(sum.v)}</td><td>100%</td><td>${int(st.q)}</td><td>${st.v ? rp(st.v) : '–'}</td></tr></tfoot></table>`; };
   dash.draw('cat', (el) => { const d = data(); if (!d) return; const p = P(); const m = mixRows(d, p, d.dates[0], p.day);
@@ -262,7 +263,7 @@
     const m = (dash.data('sku').data || []).filter((r) => r.cat === c && r.date.startsWith(d.month) && r.date <= p.day && inScope(r.code, p) && NAMES[r.code]);
     if (!m.length) { el.innerHTML = '<p class="ac-empty">Belum ada penjualan kategori ini.</p>'; return; }
     const g = group(m, 'sku'), T = group(m.filter((r) => r.date === p.day), 'sku'), keys = Object.keys(g).sort((a, b) => g[b].v - g[a].v), tot = keys.reduce((t, k) => t + g[k].v, 0);
-    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">SKU</th><th>Qty</th><th>Nilai</th><th>Kontribusi</th><th>Qty tgl</th></tr></thead><tbody>` +
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">SKU</th><th>Qty</th><th>Nilai</th><th>Kontribusi</th><th>Qty ${LD()}</th></tr></thead><tbody>` +
       keys.slice(0, 20).map((k, i) => `<tr><td class="l"><span class="bv-store ac-sku" title="${esc(k)}">${i + 1}. ${esc(k)}</span></td><td>${int(g[k].q)}</td><td>${rp(g[k].v)}</td><td class="ac-b">${pct(div(g[k].v, tot))}</td><td>${int((T[k] || {}).q)}</td></tr>`).join('') +
       `</tbody><tfoot><tr class="tot"><td class="l">Total ${esc(c)} (${keys.length} SKU)</td><td>${int(keys.reduce((t, k) => t + g[k].q, 0))}</td><td>${rp(tot)}</td><td>100%</td><td>${int(Object.values(T).reduce((t, x) => t + x.q, 0))}</td></tr></tfoot></table>`; });
   dash.draw('skutitle', (el) => { el.firstChild.textContent = 'SKU terlaris: ' + curCat(); });
