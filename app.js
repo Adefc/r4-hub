@@ -1128,6 +1128,7 @@
       'bolttech': () => get('bolttech/data/info.json', 'json').then((j) => ((j.rows || j)[0] || {}).cutoff),
       'financing': () => get('financing/datasets.json', 'json').then((j) => j.cutoff),  // trx.csv is sorted by site, so its last line is not the newest date
       'learning': () => get('learning/data/learning.json', 'json').then((j) => (j.updated || '').slice(0, 10)),
+      'aksesoris': () => get('acc/data/acc.json', 'json').then((j) => (j.rows || []).map((r) => r.date).sort().pop()),
     };
     const today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
     Object.keys(SRC).forEach((k) => {
@@ -1175,6 +1176,12 @@
         return `Rank #${now}/${all.length}` + (!prev ? '' : d > 0 ? ` ▲ ${d} vs kemarin` : d < 0 ? ` ▼ ${-d} vs kemarin` : ` · tetap vs kemarin`);  // panah seperti kartu Financing
       }),
       // Highlight kemarin, dihitung tiap update harian oleh tools/kpi.py (CSV Financing terlalu besar untuk dibaca di HP)
+      'aksesoris': () => get('acc/data/acc.json', 1).then((j) => {
+        // MTD bulan data terakhir, 11 store Ade (acc.json sudah khusus coverage Ade); rumus sama dengan dashboard Aksesoris
+        const rs = rowsOf(j), m = (rs.map((r) => r.date).sort().pop() || '').slice(0, 7), t = { q: 0, d: 0, v: 0, o: 0 };
+        rs.filter((r) => r.date.startsWith(m)).forEach((r) => { t.q += r.acc_q || 0; t.d += r.dev || 0; t.v += r.acc_v || 0; t.o += r.omset || 0; });
+        return t.d ? `AR Acc ${(t.q / t.d * 100).toFixed(0)}% · SOB% ${pct(t.o ? t.v / t.o : null)}` : '';
+      }),
       'financing': () => get('financing/data/kpi.json', 1).then((j) => (j.lines || []).join('\n')),
       'learning': () => get('learning/data/learning.json', 1).then((j) => {
         const L = (j.people || []).filter((p) => p.tsh === RA_TSH), ok = L.filter((p) => p.st === 'P').length;
