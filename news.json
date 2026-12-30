@@ -1,23 +1,31 @@
 {
-  "date": "2026-12-29",
-  "posted": "2026-12-29T06:39:00+08:00",
+  "date": "2026-12-31",
+  "posted": "2026-12-31T06:39:00+08:00",
   "source": "update-apple-daily-7am",
-  "headline": "Leaker dari Weibo makin yakin iPhone Duo 2 bakal pakai modul kamera belakang ala iPhone 18 Pro",
+  "headline": "Bocoran baru bilang iPhone 18, iPhone 18e dan iPhone Air 2 bakal diumumkan 3 Maret 2027",
   "items": [
     {
       "icon": "iphone",
-      "title": "iPhone Duo 2 kamera ala 18 Pro",
-      "summary": "Leaker Fixed Focus Digital bilang modul kamera belakang Duo 2 bakal mirip iPhone 18 Pro, plus engsel dimodifikasi dan fokus ke fotografi. Belum jelas soal Telephoto/LiDAR, rilis diperkirakan fall 2027.",
+      "title": "iPhone 18, 18e dan Air 2 diumumkan 3 Maret 2027",
+      "summary": "Leaker @earlyappleleaks bilang iPhone 18 sampai ke pembeli 10 Maret, jadi AppleInsider memperkirakan pengumumannya 3 Maret 2027. Track record leakernya belum panjang; stok trio baru bisa datang sekitar Q1, jadwal Indonesia belum ada.",
       "label": "Rumor",
-      "url": "https://www.macrumors.com/2026/12/27/iphone-duo-2-will-get-iphone-18-pro-style-camera/",
-      "published": "2026-12-27"
+      "url": "https://appleinsider.com/articles/26/12/29/iphone-18-rumored-to-launch-on-march-3",
+      "published": "2026-12-29"
     },
     {
-      "icon": "apple",
-      "title": "HomeView masih susah dicari",
-      "summary": "Smart display Apple $299 di Apple online US baru bisa dikirim 4–11 Februari, hampir semua Apple Store US kosong; belum ada info rilis Indonesia.",
+      "icon": "siri",
+      "title": "Siri punya app sendiri di iOS 27",
+      "summary": "Siri muncul sebagai app di Home Screen dengan riwayat chat, sinkron iCloud, dan bisa terima foto atau file buat dianalisis. Cuma jalan di iPhone 15 Pro ke atas, bisa jadi alasan upgrade buat customer iPhone lama.",
+      "label": "Resmi",
+      "url": "https://9to5mac.com/2026/12/30/ios-27-adds-an-all-new-app-to-your-iphones-home-screen/",
+      "published": "2026-12-30"
+    },
+    {
+      "icon": "airpods",
+      "title": "Bug AirPods Pro 3 makan storage iPhone",
+      "summary": "Firmware 9B47 bikin iPhone terus download ulang file update 18MB, System Data ada yang tembus 130GB. Belum ada fix; sementara Forget AirPods di Settings > Bluetooth, tapi balik lagi kalau dipasang ulang.",
       "label": "Laporan kuat",
-      "url": "https://9to5mac.com/2026/12/28/apple-homeview-availability-after-christmas/",
+      "url": "https://www.macrumors.com/2026/12/28/airpods-pro-3-storage-bug/",
       "published": "2026-12-28"
     }
   ]
