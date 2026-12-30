@@ -404,7 +404,10 @@
     '.dash-bnav.big.all .dash-bnav-track::-webkit-scrollbar{display:none}',
     '.dash-bnav.big.all .dash-bnav-i,.dash-bnav.big.all .dash-bnav-back{flex:0 0 80px;scroll-snap-align:center}',
     '.dash-bnav.big.all .dash-bnav-back{position:sticky!important;left:0;z-index:1;background:#12161f!important;box-shadow:8px 0 12px -4px rgba(13,17,23,.9)!important}',
-    'html.dash-lt .dash-bnav.big.all .dash-bnav-back{background:#fff!important;box-shadow:8px 0 12px -4px rgba(255,255,255,.9)!important}'
+    'html.dash-lt .dash-bnav.big.all .dash-bnav-back{background:#fff!important;box-shadow:8px 0 12px -4px rgba(255,255,255,.9)!important}',
+    /* layar lebar (laptop/tablet): tombol Menu di ujung kiri layar, bagian lain tetap di tengah (permintaan Adee 30 Des) */
+    '@media (min-width:760px){.dash-bnav.big .dash-bnav-track{padding-left:96px;padding-right:96px;max-width:none}.dash-bnav.big:not(.all) .dash-bnav-track{max-width:692px;grid-template-columns:repeat(4,minmax(0,1fr))}' +
+    '.dash-bnav.big .dash-bnav-back{position:fixed!important;left:12px;bottom:calc(8px + env(safe-area-inset-bottom));width:80px;z-index:61;box-shadow:none!important}}'
   ].join('\n');
   function bigNav(root, L, bar, track, items, clones, back) {
     var src = root.querySelector(L.nav || L.side) || root.querySelector(L.side);
