@@ -12,6 +12,15 @@ Kategori dari kode item_group (4 huruf awal) + item_group_desc:
   aksesori= ET02..ET16 selain device, ET10 RepCont (TecPro/ACPP), Com-Soft (software),
             True Wireless-Aple & Headphone-Aple (AirPods), Smart Watch-Aple (Apple Watch)
   omset   = semua baris store itu.
+  Ikut ditulis di folder OUT (menu Aksesoris, sejak 30 Des 2026; seed = file bernama sama di folder --seed):
+    OUT_ero.json  {rows: [{date, code, ero, acc_q, acc_v, dev, omset}]}  per ERO (kolom sales_name)
+    OUT_mix.json  {rows: [{date, code, cat, brand, q, v}]}  aksesori per kategori (dari item_group_desc) & brand
+    OUT_trx.json  {rows: [{date, code, ero, trx, td, dvo, ao, d12, d3, dva, vo, gold, accd, devq, dvo_v, gold_v}]}  per struk (pos_number):
+                  trx = struk, td = struk berisi iPhone/iPad/Mac, dvo = device saja, ao = acc tanpa device, d12/d3 = device + 1-2 / >2 acc
+                  (dengan atau tanpa VAS), dva = device + VAS tanpa acc, vo = VAS tanpa device & acc, gold = device + acc + VAS,
+                  accd/devq = qty acc & device di struk device, dvo_v/gold_v = nilai struk device saja / golden. VAS = TecPro + operator (ET18).
+                  ERO struk = sales_name baris bernilai terbesar.
+    OUT_sku.json  {rows: [{date, code, cat, sku, q, v}]}  aksesori per SKU (article_description)
   t12/t24/t36 = qty TecPro (brand Tecprotec / Samsung Care Plus) per durasi, aturan dur() sama dengan Bolttech
   (mix 24 bulan = t24 / (t12+t24+t36)).
 """
@@ -34,6 +43,59 @@ def dur(desc):  # sama dengan update_day.py channel Bolttech
     return int(m.group(1)) if m else 12
 
 
+CATS = [('Tempered glass', ('Skin', 'Skn')), ('Charger', ('Chrgr',)), ('Kabel & adaptor', ('Cable', 'Adptr')), ('Powerbank', ('Pwrbnk',)),
+        ('Case & cover', ('Cas&Cov', 'Sleeve', 'Case')), ('Audio', ('Earphone', 'Audio', 'AUDIO', 'Speaker', 'Wireless', 'Headphone')),
+        ('DJI', ('DJI',)), ('Keyboard, mouse & periferal', ('Mous', 'Prphal')), ('Strap', ('Straps',)), ('Storage', ('Storage',))]
+
+
+def cat(desc, art=''):
+    a = art.upper()
+    if desc in ('Mobile Accessories', 'Tablet Accessories'):  # grup campuran: pakai nama artikel
+        if 'BANK' in a: return 'Powerbank'
+        if 'CABLE' in a: return 'Kabel & adaptor'
+        if any(k in a for k in ('GAN', 'ADAPTOR', 'WIRELESS', 'CHARG', 'CPD')): return 'Charger'
+        if any(k in a for k in ('FOLIO', 'COMBO TOUCH', 'CASE')): return 'Case & cover'
+    for name, keys in CATS:
+        if any(k in desc for k in keys): return name
+    return 'Lainnya'
+
+
+PEN = ('ip', 'ap', 'aw', 'mac', 'ipad', 'c_ori', 'c_oth', 'pb', 'tg', 'ap_case', 'aw_band', 'aw_case', 'm_slv', 'm_mct', 'm_hub', 'm_case', 'm_tg',
+       'i_pen', 'i_kyb', 'i_case', 'i_tg', 'mhl', 'hk', 'jbl', 'dji_q', 'dji_v')
+
+
+def pen(group, desc, art, brand):
+    """Kolom tabel Penetrasi Acc (contoh Adee 30 Des) untuk satu baris -> nama kolom atau None. Unit demo tidak dihitung."""
+    a, b = art.upper(), brand.upper()
+    if 'DEMO' in a: return None
+    if group == 'ET01': return 'ip'
+    if group == 'ET03': return 'ipad'
+    if group == 'ET05': return 'mac'
+    if desc == 'True Wireless-Aple': return 'ap'
+    if desc == 'Smart Watch-Aple': return None if 'CHARGER' in a else 'aw'
+    if b == 'MARSHALL': return 'mhl'
+    if b == 'HARMAN KARDON': return 'hk'
+    if b == 'JBL': return 'jbl'
+    if 'DJI' in desc or b == 'DJI': return 'dji_q'
+    if 'Cas&Cov' in desc and 'AIRPOD' in a: return 'ap_case'
+    if 'Cas&Cov' in desc and re.search(r'\bAW\b|WATCH', a): return 'aw_case'
+    if desc.startswith('Wear-Straps'): return 'aw_band'
+    if desc == 'Mobile-Cas&Cov-Aple': return 'c_ori'
+    if desc.startswith('Mobile-Cas&Cov'): return 'c_oth'
+    if 'Pwrbnk' in desc or (desc == 'Mobile Accessories' and 'BANK' in a): return 'pb'
+    if desc.startswith('Mobile-Skin'): return 'tg'
+    if 'SLEEVE' in a: return 'm_slv'
+    if desc == 'ComMous-Keyrd-Aple': return 'm_mct'
+    if desc == 'Com-Chrgr-Aple' or desc.startswith('Com-Prphal') or desc == 'ComCable-Adptr-Oth' or 'MAGSAFE 3' in a: return 'm_hub'
+    if desc.startswith('CompLaptp-Case'): return 'm_case'
+    if desc.startswith('Computer Acc-Skn'): return 'm_tg'
+    if 'PENCIL' in a: return 'i_pen'
+    if ('KEYBOARD' in a and 'IPAD' in a) or 'COMBO TOUCH' in a: return 'i_kyb'
+    if desc.startswith('Tablet-Cas&Cov') or 'FOLIO' in a: return 'i_case'
+    if desc.startswith('Tablet-Skin'): return 'i_tg'
+    return None
+
+
 def kind(code, desc, art):
     if code in DEVICE:
         return None if 'DEMO' in (desc + art).upper() else 'dev'
@@ -43,10 +105,11 @@ def kind(code, desc, art):
 
 
 def read(path):
+    """-> (per store, per ERO, per kategori & brand), kunci diawali (tanggal, store)."""
     op = gzip.open if path.endswith('.gz') else open
     lines = op(path, 'rt', encoding='utf-8', errors='replace').read().splitlines()
     start = next(i for i, l in enumerate(lines) if l.startswith('sales_org'))
-    out = {}
+    out, ero, mix, pos, sku = {}, {}, {}, {}, {}
     for r in csv.DictReader(lines[start:], delimiter='\t' if '\t' in lines[start] else ','):
         code = (r.get('site_code') or '').strip()
         if code not in STORES:
@@ -56,39 +119,100 @@ def read(path):
             v = float(r['total_nett_amount_exc_tax'] or 0) if 'total_nett_amount_exc_tax' in r else float(r.get('total_nett_amount_with_tax') or 0) / 1.11
         except ValueError:
             continue
-        o = out.setdefault((r['order_date'], code), {'date': r['order_date'], 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0, 't12': 0, 't24': 0, 't36': 0})
-        o['omset'] += v
+        d = r['order_date']
+        o = out.setdefault((d, code), dict({'date': d, 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0, 't12': 0, 't24': 0, 't36': 0}, **{k: 0 for k in PEN}))
+        pk = pen((r.get('item_group') or '')[:4], (r.get('item_group_desc') or '').strip(), r.get('article_description') or '', r.get('brand_name') or '')
+        if pk:
+            o[pk] += q
+            if pk == 'dji_q': o['dji_v'] += v
+        name = (r.get('sales_name') or '').strip() or '(tanpa nama)'
+        e = ero.setdefault((d, code, name), {'date': d, 'code': code, 'ero': name, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0})
+        o['omset'] += v; e['omset'] += v
+        t = pos.setdefault((d, code, (r.get('pos_number') or '').strip()), {'ero': {}, 'dev': 0, 'acc': 0, 'vas': 0, 'v': 0})
+        t['v'] += v; t['ero'][name] = t['ero'].get(name, 0) + v
+        if (r.get('item_group') or '')[:4] in ('ET10', 'ET18'): t['vas'] += q
         if (r.get('brand_name') or '').strip() in ('Tecprotec', 'Samsung Care Plus'):
             du = dur(r.get('article_description'))
             if du in (12, 24, 36): o['t%d' % du] += q
             continue
-        k = kind((r.get('item_group') or '')[:4], (r.get('item_group_desc') or '').strip(), r.get('article_description') or '')
+        desc = (r.get('item_group_desc') or '').strip()
+        k = kind((r.get('item_group') or '')[:4], desc, r.get('article_description') or '')
         if k == 'dev':
-            o['dev'] += q
+            o['dev'] += q; e['dev'] += q; t['dev'] += q
         elif k == 'acc':
-            o['acc_q'] += q; o['acc_v'] += v
-    return out
+            o['acc_q'] += q; o['acc_v'] += v; e['acc_q'] += q; e['acc_v'] += v; t['acc'] += q
+            b = (r.get('brand_name') or '').strip() or 'Lainnya'
+            c = cat(desc, r.get('article_description') or '')
+            m = mix.setdefault((d, code, c, b), {'date': d, 'code': code, 'cat': c, 'brand': b, 'q': 0, 'v': 0})
+            m['q'] += q; m['v'] += v
+            a = (r.get('article_description') or '').strip()
+            u = sku.setdefault((d, code, c, a), {'date': d, 'code': code, 'cat': c, 'sku': a, 'q': 0, 'v': 0})
+            u['q'] += q; u['v'] += v
+    return out, ero, mix, trx_rows(pos), sku
+
+
+TRX = ('trx', 'td', 'dvo', 'ao', 'd12', 'd3', 'dva', 'vo', 'gold', 'accd', 'devq', 'dvo_v', 'gold_v')
+
+
+def trx_rows(pos):
+    res = {}
+    for (d, code, _), t in pos.items():
+        name = max(t['ero'], key=t['ero'].get)
+        o = res.setdefault((d, code, name), dict({'date': d, 'code': code, 'ero': name}, **{k: 0 for k in TRX}))
+        D, A, V = t['dev'] > 0, t['acc'], t['vas'] > 0
+        o['trx'] += 1
+        if D:
+            o['td'] += 1; o['accd'] += max(A, 0); o['devq'] += t['dev']
+            if A <= 0 and not V: o['dvo'] += 1; o['dvo_v'] += t['v']
+            elif A <= 0: o['dva'] += 1
+            else:
+                o['d12' if A <= 2 else 'd3'] += 1
+                if V: o['gold'] += 1; o['gold_v'] += t['v']
+        elif A > 0: o['ao'] += 1
+        elif V: o['vo'] += 1
+    return res
+
+
+def merge(old, day):
+    for d in {k[0] for k in day}:  # file menimpa seluruh hari itu
+        old = {k: v for k, v in old.items() if k[0] != d}
+    old.update(day)
+    return old
+
+
+def save(path, rows, keys):
+    res = sorted(({k: (round(v) if isinstance(v, float) else v) for k, v in r.items()} for r in rows.values()), key=lambda r: tuple(r[k] for k in keys))
+    json.dump({'rows': res, 'meta': []}, open(path, 'w'), separators=(',', ':'))
+    return res
 
 
 def main(a):
     out = a.pop(0)
-    rows = {}
+    side = lambda base, sfx: base[:-5] + sfx + '.json' if base.endswith('.json') else base + sfx
+    KEYS = {'': ('date', 'code'), '_ero': ('date', 'code', 'ero'), '_mix': ('date', 'code', 'cat', 'brand'), '_trx': ('date', 'code', 'ero'), '_sku': ('date', 'code', 'cat', 'sku')}
+    sets = {sfx: {} for sfx in KEYS}
     if a and a[0] == '--seed':
-        a.pop(0)
-        rows = {(r['date'], r['code']): r for r in json.load(open(a.pop(0)))['rows']}
+        a.pop(0); seed = a.pop(0)
+        for sfx, ks in KEYS.items():
+            try: sets[sfx] = {tuple(r[k] for k in ks): r for r in json.load(open(side(seed, sfx)))['rows']}
+            except FileNotFoundError: pass  # seed lama tanpa file _ero/_mix: hari yang tidak ada di file baru jadi kosong
     for f in a:
-        day = read(f)
-        for d in {k[0] for k in day}:  # file menimpa seluruh hari itu
-            rows = {k: v for k, v in rows.items() if k[0] != d}
-        rows.update(day)
-    res = sorted(({k: (round(v) if isinstance(v, float) else v) for k, v in r.items()} for r in rows.values()), key=lambda r: (r['date'], r['code']))
-    json.dump({'rows': res, 'meta': []}, open(out, 'w'), separators=(',', ':'))
-    print('hari:', sorted({r['date'] for r in res}), 'baris:', len(res))
+        for sfx, day in zip(KEYS, read(f)):
+            sets[sfx] = merge(sets[sfx], day)
+    for sfx, ks in KEYS.items():
+        res = save(side(out, sfx), sets[sfx], ks)
+        print(side(out, sfx), 'hari:', len({r['date'] for r in res}), 'baris:', len(res))
 
 
 if __name__ == '__main__':
     assert kind('ET02', 'Mobile-Skin-Lamina', '') == 'acc' and kind('ET09', 'True Wireless-Aple', '') is None
     assert kind('ET07', 'Smart Watch-Aple', '') is None and kind('ET05', 'Laptop-Aple', 'MB AIR') == 'dev'
     assert dur('PR3-ADLD24-APPLE-06') == 24 and dur('ACS-TECPRO-2YR-7999K-20P') == 24 and dur('ACS-TECPRO-1YR-2599K') == 12
+    assert cat('Mobile-Skin-Lamina') == 'Tempered glass' and cat('Mobile-Pwrbnk-IT') == 'Powerbank' and cat('Speaker-Mhl') == 'Audio' and cat('CamVid-Act-Cam-DJI') == 'DJI'
+    assert cat('Mobile-Chrgr-Aple') == 'Charger' and cat('ComCable-Adptr-Aple') == 'Kabel & adaptor' and cat('Mobile Accessories', 'ACM MAGBANK MW10') == 'Powerbank' and cat('Mobile-Storage-Oth') == 'Storage'
+    assert pen('ET02', 'Mobile Accessories', 'ACM MAGBANK MW10 MAG.WIRELESS P.BANK BLK', 'ACMIC') == 'pb' and pen('ET02', 'Mobile-Cas&Cov-Oth', 'UNQ CLYDE AIRPODS PRO 3 PINK', 'UNIQ') == 'ap_case'
+    assert pen('ET07', 'Smart Watch-Aple', 'APP APPLE WATCH MAG FAST CHARGER USBC 1M', 'APPLE') is None and pen('ET09', 'Speaker-Mhl', 'x', 'Marshall') == 'mhl' and pen('ET01', 'Smartphone-Aple', 'IPHONE DEMO', 'APPLE') is None
+    _t = trx_rows({('d', 'X', '1'): {'ero': {'A': 5, 'B': 9}, 'dev': 1, 'acc': 3, 'vas': 1, 'v': 9}, ('d', 'X', '2'): {'ero': {'B': 1}, 'dev': 1, 'acc': 0, 'vas': 0, 'v': 1}})
+    assert _t[('d', 'X', 'B')]['gold'] == 1 and _t[('d', 'X', 'B')]['d3'] == 1 and _t[('d', 'X', 'B')]['dvo'] == 1 and _t[('d', 'X', 'B')]['td'] == 2
     assert kind('ET10', 'RepCont-TecProtec', '') is None and kind('ET06', 'Com-Soft-Microsoft', '') is None
     main(sys.argv[1:])
