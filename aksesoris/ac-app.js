@@ -24,12 +24,12 @@
   const MF = { ar, sob, apd };
 
   // ---------- data
-  let D = null;
-  const build = () => {
-    const raw = (dash.data('acc').data || []).filter((r) => r && r.date && NAMES[r.code]);
-    if (!raw.length) return null;
-    const month = raw.map((r) => r.date).sort().pop().slice(0, 7);
-    const rows = raw.filter((r) => r.date.startsWith(month));
+  // data semua bulan (histori Okt–Nov dari SLS-007 histori); bulan tampil = bulan dari last day yang dipilih
+  let B = null; const DM = {};
+  const base = () => { if (B) return B; const raw = (dash.data('acc').data || []).filter((r) => r && r.date && NAMES[r.code]);
+    const dates = [...new Set(raw.map((r) => r.date))].sort(); return (B = raw.length ? { raw, dates, last: dates[dates.length - 1] } : null); };
+  const build = (month) => {
+    const rows = base().raw.filter((r) => r.date.startsWith(month));
     const dates = [...new Set(rows.map((r) => r.date))].sort();
     const by = {}; // by[date][code]
     rows.forEach((r) => { (by[r.date] = by[r.date] || {})[r.code] = r; });
@@ -37,7 +37,7 @@
     const y = +month.slice(0, 4), m = +month.slice(5, 7);
     return { month, dates, by, codes, last: dates[dates.length - 1], dim: new Date(y, m, 0).getDate(), label: BULAN[m - 1] + ' ' + y };
   };
-  const data = () => (D = D || build());
+  const data = () => { const b = base(); if (!b) return null; const p = dash.params(), day = p.day && b.dates.includes(p.day) ? p.day : b.last, m = day.slice(0, 7); return (DM[m] = DM[m] || build(m)); };
   const P = () => { const p = dash.params(), d = data(); return { store: p.store && NAMES[p.store] ? p.store : 'SEMUA', day: p.day && d && d.by[p.day] ? p.day : d && d.last, metric: MF[p.metric] ? p.metric : 'ar' }; };
   const LD = () => `last day <small class="ac-wk">${tgl(P().day)}</small>`;
   const inScope = (c, p) => p.store === 'SEMUA' || p.store === c;
@@ -59,7 +59,7 @@
     el.innerHTML = '<option value="SEMUA">Semua (11 store)</option>' + Object.keys(NAMES).map((c) => `<option value="${c}">${esc(NAMES[c])}</option>`).join('');
     el.value = p.store; el.onchange = () => dash.setParams({ store: el.value }); });
   dash.draw('f-day', (el) => { const d = data(); if (!d) return; const p = P();
-    el.innerHTML = d.dates.slice().reverse().map((dt) => `<option value="${dt}">${tgl(dt)}</option>`).join('');
+    el.innerHTML = base().dates.slice().reverse().map((dt) => `<option value="${dt}">${tgl(dt)}${dt.slice(0, 7) === base().last.slice(0, 7) ? '' : ' ' + dt.slice(0, 4)}</option>`).join('');
     el.value = p.day; el.onchange = () => dash.setParams({ day: el.value }); });
   document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-metric]'); if (b) dash.setParams({ metric: b.getAttribute('data-metric') }); });
   dash.draw('metricbtn', (el) => { const p = P(); el.querySelectorAll('[data-metric]').forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-metric') === p.metric ? 'true' : 'false')); });
@@ -68,7 +68,7 @@
   dash.draw('hdr', (el) => { const d = data(); if (!d) { el.textContent = 'Data aksesoris belum ada'; return; } const p = P();
     const k = el.getAttribute('data-k');
     el.textContent = k === 'month' ? d.label : k === 'scope' ? (p.store === 'SEMUA' ? 'TSH Ade Fajri · 11 store' : 'Store ' + NAMES[p.store])
-      : k === 'cutoff' ? tgl(d.last) : k === 'day' ? +p.day.slice(8) : k === 'dim' ? d.dim : ''; });
+      : k === 'cutoff' ? tgl(base().last) : k === 'day' ? +p.day.slice(8) : k === 'dim' ? d.dim : ''; });
 
   dash.draw('summary', (el) => { const d = data(); if (!d) { el.textContent = 'Data aksesoris belum tersedia.'; return; } const p = P();
     const m = mtd(d, p), t = dayTot(d, p.day, p), a = ar(m), s = sob(m);
@@ -340,7 +340,7 @@
   const momDays = (d, p) => { const pm = prevMonth(d.month); return { pm, to: pm + p.day.slice(7) }; };
   dash.draw('mom', (el) => { const d = data(); if (!d) return; const p = P(); const { pm, to } = momDays(d, p);
     const prev = (dash.data('acc').data || []).filter((r) => r.date.startsWith(pm) && r.date <= to && NAMES[r.code]);
-    if (!prev.length) { el.innerHTML = `<p class="ac-empty">Data Acc ${BULAN[+pm.slice(5) - 1]} belum ada (data Acc mulai 1 Des 2026). Perbandingan ini terisi otomatis mulai Januari 2027.</p>`; return; }
+    if (!prev.length) { el.innerHTML = `<p class="ac-empty">Data Acc ${BULAN[+pm.slice(5) - 1]} belum ada (data Acc mulai ${tgl(base().dates[0])} ${base().dates[0].slice(0, 4)}).</p>`; return; }
     const codes = d.codes.filter((c) => inScope(c, p)); const P0 = (c) => prev.filter((r) => (c ? r.code === c : inScope(r.code, p))).reduce((o, r) => add(o, r), z());
     const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x >= 0 ? 'ac-ok' : 'ac-bad'}">${x >= 0 ? '+' : ''}${x.toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
     const row = (lead, m, o, c_) => `<tr${c_ ? ` class="${c_}"` : ''}><td class="l">${lead}</td><td class="${cls(ar(m), 'ar')}">${pct(ar(m), 0)}</td><td>${pct(ar(o), 0)}</td>${dl(ar(m), ar(o), 'ar')}<td class="${cls(sob(m), 'sob')}">${pct(sob(m))}</td><td>${pct(sob(o))}</td>${dl(sob(m), sob(o), 'sob')}<td>${rp(m.acc_v)}</td><td>${rp(o.acc_v)}</td></tr>`;
@@ -394,4 +394,35 @@
     const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) reveal(en.target); else { const r = en.boundingClientRect, h = window.innerHeight || 800; if (r.bottom < 0 || r.top > h) reset(en.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     els.forEach((el) => io.observe(el));
   })();
+  // ---------- AR & SOB% per ERO, 3 bulan (2 bulan penuh sebelumnya + bulan last day s/d last day), per store
+  dash.draw('ero3', (el) => { const d = data(); if (!d) return; const p = P(); const m2 = d.month, m1 = prevMonth(m2), m0 = prevMonth(m1), MS = [m0, m1, m2];
+    const E = {}, S = {};
+    (dash.data('ero').data || []).forEach((r) => { const mi = MS.indexOf(r.date.slice(0, 7)); if (mi < 0 || (mi === 2 && r.date > p.day) || !inScope(r.code, p) || !NAMES[r.code]) return;
+      const k = r.ero + '|' + r.code, o = (E[k] = E[k] || { ero: r.ero, code: r.code, m: [z(), z(), z()] }); add(o.m[mi], r);
+      add(((S[r.code] = S[r.code] || [z(), z(), z()]))[mi], r); });
+    const rs = Object.values(E).filter((o) => o.m.some((x) => x.dev > 0 || x.omset > 0));
+    if (!rs.length) { el.innerHTML = '<p class="ac-empty">Data ERO belum ada.</p>'; return; }
+    const lb = MS.map((m) => BLN[+m.slice(5) - 1]);
+    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x >= 0 ? 'ac-ok' : 'ac-bad'}">${x >= 0 ? '▲' : '▼'} ${Math.abs(x).toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
+    const cells = (m) => m.map((x) => `<td class="${cls(ar(x), 'ar')}">${pct(ar(x), 0)}</td>`).join('') + dl(ar(m[2]), ar(m[1]), 'ar') +
+      m.map((x) => `<td class="${cls(sob(x), 'sob')}">${pct(sob(x))}</td>`).join('') + dl(sob(m[2]), sob(m[1]), 'sob');
+    const key = (m) => ar(m[2]) ?? -1;
+    const groups = Object.keys(S).sort((a, b) => key(S[b]) - key(S[a]));
+    const T = [z(), z(), z()]; groups.forEach((c) => S[c].forEach((x, i) => add(T[i], x)));
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l" rowspan="2">Store / ERO</th><th class="ac-grp" colspan="4">AR Acc</th><th class="ac-grp" colspan="4">SOB% Acc</th></tr><tr>${lb.map((l) => `<th>${l}</th>`).join('')}<th>Δ ${lb[2]}</th>${lb.map((l) => `<th>${l}</th>`).join('')}<th>Δ ${lb[2]}</th></tr></thead><tbody>` +
+      groups.map((c) => `<tr class="op-subtot"><td class="l"><span class="bv-store">${esc(NAMES[c])}</span></td>${cells(S[c])}</tr>` +
+        rs.filter((o) => o.code === c).sort((a, b) => key(b.m) - key(a.m)).map((o, i) => `<tr><td class="l"><span class="bv-store ac-ero" title="${esc(o.ero)}">${i + 1}. ${esc(o.ero)}</span></td>${cells(o.m)}</tr>`).join('')).join('') +
+      `</tbody>${groups.length > 1 ? `<tfoot><tr class="tot"><td class="l">Total (${groups.length} toko)</td>${cells(T)}</tr></tfoot>` : ''}</table>`; });
+  dash.draw('m3sub', (el) => { const d = data(); if (!d) return; const p = P(); const m1 = prevMonth(d.month), m0 = prevMonth(m1);
+    el.textContent = `${BULAN[+m0.slice(5) - 1]} dan ${BULAN[+m1.slice(5) - 1]} penuh, ${BULAN[+d.month.slice(5) - 1]} 1–${+p.day.slice(8)} · Δ = poin naik/turun vs bulan lalu · urut AR bulan ini`; });
+  // ---------- AR & SOB% per store, 3 bulan (sama dengan tabel ERO 3 bulan)
+  dash.draw('store3', (el) => { const d = data(); if (!d) return; const p = P(); const m2 = d.month, m1 = prevMonth(m2), m0 = prevMonth(m1), MS = [m0, m1, m2];
+    const S = {}; base().raw.forEach((r) => { const mi = MS.indexOf(r.date.slice(0, 7)); if (mi < 0 || (mi === 2 && r.date > p.day) || !inScope(r.code, p)) return; add((S[r.code] = S[r.code] || [z(), z(), z()])[mi], r); });
+    const lb = MS.map((m) => BLN[+m.slice(5) - 1]), key = (m) => ar(m[2]) ?? -1;
+    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x >= 0 ? 'ac-ok' : 'ac-bad'}">${x >= 0 ? '▲' : '▼'} ${Math.abs(x).toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
+    const cells = (m) => m.map((x) => `<td class="${cls(ar(x), 'ar')}">${pct(ar(x), 0)}</td>`).join('') + dl(ar(m[2]), ar(m[1]), 'ar') +
+      m.map((x) => `<td class="${cls(sob(x), 'sob')}">${pct(sob(x))}</td>`).join('') + dl(sob(m[2]), sob(m[1]), 'sob');
+    const cs = Object.keys(S).sort((a, b) => key(S[b]) - key(S[a])); const T = [z(), z(), z()]; cs.forEach((c) => S[c].forEach((x, i) => add(T[i], x)));
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l" rowspan="2">Store</th><th class="ac-grp" colspan="4">AR Acc</th><th class="ac-grp" colspan="4">SOB% Acc</th></tr><tr>${lb.map((l) => `<th>${l}</th>`).join('')}<th>Δ ${lb[2]}</th>${lb.map((l) => `<th>${l}</th>`).join('')}<th>Δ ${lb[2]}</th></tr></thead><tbody>` +
+      cs.map((c) => `<tr><td class="l"><span class="bv-store">${esc(NAMES[c])}</span></td>${cells(S[c])}</tr>`).join('') + `</tbody>${cs.length > 1 ? `<tfoot><tr class="tot"><td class="l">Total (${cs.length} toko)</td>${cells(T)}</tr></tfoot>` : ''}</table>`; });
 })();

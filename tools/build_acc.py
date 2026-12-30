@@ -136,6 +136,15 @@ def kind(code, desc, art):
     return None
 
 
+def iso(d):
+    """'11/1/2026' (file histori SLS-007, M/D/YYYY) -> '2026-11-01'; tanggal ISO dibiarkan."""
+    d = (d or '').strip()
+    if '/' in d:
+        m, dd, y = d.split('/')[:3]
+        return '%04d-%02d-%02d' % (int(y[:4]), int(m), int(dd))
+    return d[:10]
+
+
 def read(path):
     """-> (per store, per ERO, per kategori & brand), kunci diawali (tanggal, store)."""
     op = gzip.open if path.endswith('.gz') else open
@@ -151,7 +160,7 @@ def read(path):
             v = float(r['total_nett_amount_exc_tax'] or 0) if 'total_nett_amount_exc_tax' in r else float(r.get('total_nett_amount_with_tax') or 0) / 1.11
         except ValueError:
             continue
-        d = r['order_date']
+        d = iso(r['order_date'])
         o = out.setdefault((d, code), dict({'date': d, 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0, 't12': 0, 't24': 0, 't36': 0}, **{k: 0 for k in PEN}))
         pk = pen((r.get('item_group') or '')[:4], (r.get('item_group_desc') or '').strip(), r.get('article_description') or '', r.get('brand_name') or '')
         if pk:
@@ -269,5 +278,6 @@ if __name__ == '__main__':
     assert dji_line('DJI MINI 4K (GL)') == 'DJI Drone' and dji_line('DJI OSMO MOBILE 8') == 'DJI Osmo Mobile & gimbal' and dji_line('DJI OSMO ACTION 6 ADV COMBO') == 'DJI Osmo Action'
     assert model('IPHONE 18 PRO MAX 256GB BURGUNDY') == 'iPhone 18 Pro Max' and model('IPHONE DUO 512GB NIGHT SKY') == 'iPhone Duo' and model('IPHONE 15 128GB PINK') == 'iPhone 15' and model('PO IPHONE DUO 256GB X') == 'iPhone Duo' and model('IPHONE 17E 256GB') == 'iPhone 17e'
     assert item('ET0102', 'Smartphone-Aple', 'x', 'dev') == 'iPhone' and item('ET09', 'True Wireless-Aple', 'AIRPODS 4', None) == 'AirPods'
+    assert iso('11/1/2026') == '2026-11-01' and iso('2026-12-29') == '2026-12-29'
     assert kind('ET10', 'RepCont-TecProtec', '') is None and kind('ET06', 'Com-Soft-Microsoft', '') is None
     main(sys.argv[1:])
