@@ -144,7 +144,7 @@
   // ---------- review harian & mingguan per store (AR atau SOB%)
   const cell = (o, k) => { const v = (k === 'ar' ? ar : sob)(o); return v == null ? '<td class="ac-nil">–</td>' : `<td class="ac-c ${v >= STD[k] ? 'ac-cok' : 'ac-cbad'}">${pct(v, k === 'ar' ? 0 : 1)}</td>`; };
   const matrix = (el, cols, sumOf) => { const d = data(); if (!d) return; const p = P(); const k = p.metric;
-    const codes = d.codes.filter((c) => inScope(c, p));
+    const f = k === 'ar' ? ar : sob, codes = d.codes.filter((c) => inScope(c, p)).sort((a, b) => (f(mtd(d, p, b)) ?? -1) - (f(mtd(d, p, a)) ?? -1));
     const head = `<tr><th class="l">Store</th>${cols.map((c) => `<th>${c.label}</th>`).join('')}<th>MTD</th></tr>`;
     const body = codes.map((c) => `<tr><td class="l"><span class="bv-store" title="${esc(NAMES[c])}">${esc(NAMES[c])}</span></td>${cols.map((col) => cell(sumOf(col, c), k)).join('')}${cell(mtd(d, p, c), k)}</tr>`).join('');
     const tot = codes.length > 1 ? `<tfoot><tr class="tot"><td class="l">Total Ade</td>${cols.map((col) => cell(codes.reduce((o, c) => add(o, sumOf(col, c)), z()), k)).join('')}${cell(mtd(d, p), k)}</tr></tfoot>` : '';
@@ -187,7 +187,7 @@
       if (k === 'aud') return `<td class="ac-b">${int(n('mhl') + n('hk') + n('jbl'))}</td>`;
       if (k === 'dji_v') return `<td>${n('dji_v') ? rp(n('dji_v')) : '–'}</td>`;
       return `<td>${int(n(k))}</td>` + (base ? `<td class="ac-mut">${pct(div(n(k), n(base)), 0)}</td>` : ''); }).join('')).join(''); };
-  dash.draw('pen', (el) => { const d = data(); if (!d) return; const p = P(); const codes = d.codes.filter((c) => inScope(c, p)).sort((a, b) => (penSum(d, p, b).ip || 0) - (penSum(d, p, a).ip || 0));
+  dash.draw('pen', (el) => { const d = data(); if (!d) return; const p = P(); const arOf = (c) => ar(mtd(d, p, c)) ?? -1, codes = d.codes.filter((c) => inScope(c, p)).sort((a, b) => arOf(b) - arOf(a)); // urut AR Acc MTD (aturan Adee)
     const h1 = `<tr><th class="l" rowspan="2">Store</th>${PG.map(([g, cols]) => `<th class="ac-grp" colspan="${cols.reduce((t, c) => t + (c[2] ? 2 : 1), 0)}">${g}</th>`).join('')}</tr>`;
     const h2 = `<tr>${PG.map(([, cols]) => cols.map(([, l, base]) => `<th>${l}</th>` + (base ? '<th>%</th>' : '')).join('')).join('')}</tr>`;
     el.innerHTML = `<table class="bv-tbl ac-pen"><thead>${h1}${h2}</thead><tbody>${codes.map((c) => `<tr><td class="l"><span class="bv-store">${esc(NAMES[c])}</span></td>${penCells(penSum(d, p, c))}</tr>`).join('')}</tbody>` +
@@ -195,7 +195,7 @@
   dash.draw('pensub', (el) => { const d = data(); if (!d) return; const p = P(); el.textContent = `1–${+p.day.slice(8)} ${BLN[+d.month.slice(5) - 1]} · % = per qty iPhone · AR AirPods = AirPods ÷ iPhone (standar 12%) · AR lain = total acc device itu ÷ qty device`; });
 
   // ---------- Produktivitas ERO (MTD s/d tanggal terpilih)
-  let eroSort = 'acc_v';
+  let eroSort = 'ar';
   document.addEventListener('click', (ev) => { const th = ev.target.closest && ev.target.closest('[data-erosort]'); if (th) { eroSort = th.getAttribute('data-erosort'); dash.draw('ero'); } });
   dash.draw('ero', (el) => { const d = data(); if (!d) return; const p = P(); const E = {};
     (dash.data('ero').data || []).forEach((r) => { if (!r.date.startsWith(d.month) || r.date > p.day || !inScope(r.code, p) || !NAMES[r.code]) return;
