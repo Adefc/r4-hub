@@ -109,19 +109,40 @@
   dash.draw('spark', (el) => spark(el, el.getAttribute('data-k')));
 
   // ---------- tren harian (bar per hari, hijau di atas standar, merah di bawah, garis putus = standar)
+  // dinamis seperti menu lain: sentuh/geser/hover = tooltip angka hari itu + kolom disorot
   dash.draw('trend', (el) => { const d = data(); if (!d) return; const p = P(); const k = el.getAttribute('data-k');
-    const v = d.dates.map((x) => ({ x, v: (k === 'ar' ? ar : sob)(dayTot(d, x, p)) }));
+    const v = d.dates.map((x) => { const o = dayTot(d, x, p); return { x, o, v: (k === 'ar' ? ar : sob)(o) }; });
     const W = Math.max(320, el.clientWidth || 600), H = 220, L = 40, R = 8, T = 16, B = 26;
     const mx = Math.max(STD[k] * 1.3, ...v.map((o) => o.v || 0)), bw = (W - L - R) / d.dim;
     const Y = (x) => T + (H - T - B) * (1 - (x || 0) / mx);
     const ticks = [0, STD[k] / 2, STD[k], mx].filter((t, i, a) => i < 3 || t - a[2] > mx * 0.12);
     let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" class="ac-chart" role="img" aria-label="Tren ${k === 'ar' ? 'AR Acc' : 'SOB% Acc'} harian">`;
     ticks.forEach((t) => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="ac-grid"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end" class="ac-ax">${pct(t, 0)}</text>`; });
+    s += `<rect class="ac-hl" x="0" y="${T - 6}" width="${bw}" height="${H - B - T + 6}" rx="4" style="opacity:0"/>`;
     v.forEach((o) => { const i = +o.x.slice(8) - 1, x = L + i * bw + bw * 0.15, w = bw * 0.7, y = Y(o.v), on = o.x === p.day;
-      s += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, H - B - y)}" rx="2" class="${o.v == null ? '' : o.v >= STD[k] ? 'ac-bok' : 'ac-bbad'}${on ? ' ac-on' : ''}"><title>${tgl(o.x)}: ${pct(o.v, k === 'ar' ? 0 : 1)}</title></rect>`; });
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, H - B - y)}" rx="2" data-i="${i}" class="${o.v == null ? '' : o.v >= STD[k] ? 'ac-bok' : 'ac-bbad'}${on ? ' ac-on' : ''}"/>`; });
     for (let i = 0; i < d.dim; i += d.dim > 20 ? 3 : 1) s += `<text x="${L + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" class="ac-ax">${i + 1}</text>`;
-    s += `<line x1="${L}" x2="${W - R}" y1="${Y(STD[k])}" y2="${Y(STD[k])}" class="ac-std"/><text x="${W - R}" y="${Y(STD[k]) - 4}" text-anchor="end" class="ac-ax ac-stdt">standar ${pct(STD[k], 0)}</text></svg>`;
-    el.innerHTML = s; });
+    s += `<line x1="${L}" x2="${W - R}" y1="${Y(STD[k])}" y2="${Y(STD[k])}" class="ac-std"/><text x="${W - R}" y="${Y(STD[k]) - 4}" text-anchor="end" class="ac-ax ac-stdt">standar ${pct(STD[k], 0)}</text></svg><div class="bv-tip" hidden></div>`;
+    el.innerHTML = s;
+    el.__ac = { k, L, bw, W, p, rows: new Map(v.map((o) => [+o.x.slice(8) - 1, o])) };
+    if (!el.__acBound) { el.__acBound = true; trendTip(el); } });
+  function trendTip(el) {
+    const hide = () => { const t = el.querySelector('.bv-tip'), hl = el.querySelector('.ac-hl'); if (t) t.hidden = true; if (hl) hl.style.opacity = 0;
+      el.querySelectorAll('rect.ac-hov').forEach((r) => r.classList.remove('ac-hov')); };
+    const show = (ev) => { const m = el.__ac, svg = el.querySelector('svg'), t = el.querySelector('.bv-tip'); if (!m || !svg || !t) return;
+      const bx = svg.getBoundingClientRect(), sx = (ev.clientX - bx.left) * (m.W / bx.width), i = Math.floor((sx - m.L) / m.bw), o = m.rows.get(i);
+      if (!o || o.v == null) return hide();
+      const hl = el.querySelector('.ac-hl'); hl.setAttribute('x', m.L + i * m.bw); hl.style.opacity = 1;
+      el.querySelectorAll('rect.ac-hov').forEach((r) => r.classList.remove('ac-hov')); const bar = el.querySelector(`rect[data-i="${i}"]`); if (bar) bar.classList.add('ac-hov');
+      const gap = (o.v - STD[m.k]) * 100, a = m.k === 'ar';
+      const rows = a ? [['AR Acc', pct(o.v, 0)], ['Acc', int(o.o.acc_q)], ['Device', int(o.o.dev)]] : [['SOB% Acc', pct(o.v)], ['Nilai acc', rp(o.o.acc_v)], ['Omset', rp(o.o.omset)]];
+      rows.push(['vs standar', `<span class="${o.v >= STD[m.k] ? 'ac-ok' : 'ac-bad'}">${gap >= 0 ? '▲ +' : '▼ '}${gap.toFixed(a ? 0 : 1).replace('.', ',')} poin</span>`]);
+      t.innerHTML = `<b>${tgl(o.x)}${m.p.store !== 'SEMUA' ? ' · ' + esc(NAMES[m.p.store]) : ''}</b>` + rows.map(([kk, vv]) => `<div class="r"><span class="k">${kk}</span><span class="v w">${vv}</span></div>`).join('');
+      t.hidden = false; const eb = el.getBoundingClientRect(), px = ev.clientX - eb.left, py = ev.clientY - eb.top, tw = t.offsetWidth, th = t.offsetHeight;
+      t.style.left = Math.max(0, Math.min(el.clientWidth - tw, px + 12)) + 'px'; t.style.top = Math.max(0, py - th - 12) + 'px'; };
+    el.addEventListener('pointermove', show); el.addEventListener('pointerdown', show);
+    el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') hide(); });
+    document.addEventListener('pointerdown', (ev) => { if (!el.contains(ev.target)) hide(); }, true); }
 
   // ---------- tabel per store MTD
   const storeRows = (d, p) => d.codes.filter((c) => inScope(c, p)).map((c) => ({ c, m: mtd(d, p, c), t: (d.by[p.day] || {})[c] || z() }));
@@ -333,4 +354,16 @@
     const ks = Object.keys(N).sort((a, b) => N[b] - N[a]).slice(0, 20);
     el.innerHTML = ks.length ? '<table class="bv-tbl"><thead><tr><th class="l">Pasangan</th><th>Struk</th><th>% dari semua struk</th></tr></thead><tbody>' +
       ks.map((k, i) => `<tr><td class="l">${i + 1}. ${esc(k)}</td><td>${int(N[k])}</td><td>${pct(div(N[k], trx))}</td></tr>`).join('') + '</tbody></table>' : '<p class="ac-empty">Belum ada pasangan untuk pilihan ini.</p>'; });
+  // ---------- animasi saat terlihat di layar (sama dengan Operator): kartu naik, bar grafik tumbuh, sparkline tergambar; diputar ulang saat scroll balik
+  (() => {
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) || !('IntersectionObserver' in window)) return;
+    const sel = '.bv-kpis > .bv-card, .ac-r2 > .bv-card';
+    const els = Array.from(document.querySelectorAll(sel)); if (!els.length) return;
+    els.forEach((el) => { const sib = Array.from(el.parentElement.children).filter((x) => x.matches(sel)); const k = Math.max(0, sib.indexOf(el));
+      el.classList.add('bv-anim'); el.style.transitionDelay = Math.min(k, 6) * 70 + 'ms'; el.style.setProperty('--d', Math.min(k, 6) * 70 + 'ms'); });
+    const reveal = (el) => { if (el.classList.contains('in')) return; clearTimeout(el.__acT); el.classList.remove('done'); el.classList.add('in'); el.__acT = setTimeout(() => el.classList.add('done'), 2600); };
+    const reset = (el) => { if (!el.classList.contains('in')) return; clearTimeout(el.__acT); el.classList.remove('in', 'done'); };
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) reveal(en.target); else { const r = en.boundingClientRect, h = window.innerHeight || 800; if (r.bottom < 0 || r.top > h) reset(en.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    els.forEach((el) => io.observe(el));
+  })();
 })();

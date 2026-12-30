@@ -524,6 +524,9 @@ html:has(.bv.op-light),html:has(.bv.op-light) body{background:#e9e6e2;color-sche
 .ac-chart text.ac-stdt{fill:#ff8c42;font-weight:600}
 .ac-chart .ac-bok{fill:var(--ac-g)}.ac-chart .ac-bbad{fill:var(--ac-r)}
 .ac-chart rect.ac-on{stroke:var(--color-fg);stroke-width:1.5}
+.bv-chart[data-draw="trend"]{touch-action:pan-y;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.ac-chart .ac-hl{fill:var(--color-fg);fill-opacity:.07;transition:opacity .15s}
+.ac-chart rect.ac-hov{opacity:1;stroke:var(--color-fg);stroke-width:1.5}
 .bv-list small.ac-note{display:block;font-size:12.5px;color:var(--color-fg-muted)}
 .ac-sec{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
 .ac-card .bv-scroll{margin-top:4px}
