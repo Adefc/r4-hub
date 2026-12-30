@@ -202,12 +202,18 @@
       const k = r.ero + '|' + r.code, o = (E[k] = E[k] || { ero: r.ero, code: r.code, m: z(), t: z() }); add(o.m, r); if (r.date === p.day) add(o.t, r); });
     const rs = Object.values(E).filter((o) => o.m.omset > 0 || o.m.dev > 0);
     const val = { acc_v: (o) => o.m.acc_v, acc_q: (o) => o.m.acc_q, ar: (o) => ar(o.m) ?? -1, sob: (o) => sob(o.m) ?? -1, dev: (o) => o.m.dev, tv: (o) => o.t.acc_v };
-    rs.sort((a, b) => val[eroSort](b) - val[eroSort](a));
     const th = (l, k) => `<th class="sortable${eroSort === k ? ' sorted' : ''}" data-erosort="${k}">${l}</th>`;
     if (!rs.length) { el.innerHTML = '<p class="ac-empty">Data ERO belum ada untuk periode ini.</p>'; return; }
-    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">ERO</th><th class="l">Store</th>${th('Device', 'dev')}${th('Acc', 'acc_q')}${th('AR Acc', 'ar')}${th('Nilai Acc', 'acc_v')}${th('SOB%', 'sob')}${th('Acc ' + LD(), 'tv')}<th>AR ${LD()}</th></tr></thead><tbody>` +
-      rs.map((o, i) => `<tr><td class="l"><span class="bv-store" title="${esc(o.ero)}">${i + 1}. ${esc(o.ero)}</span></td><td class="l">${esc(NAMES[o.code])}</td><td>${int(o.m.dev)}</td><td>${int(o.m.acc_q)}</td>` +
-        `<td class="ac-b ${cls(ar(o.m), 'ar')}">${pct(ar(o.m), 0)}</td><td>${rp(o.m.acc_v)}</td><td class="ac-b ${cls(sob(o.m), 'sob')}">${pct(sob(o.m))}</td><td>${o.t.acc_v ? rp(o.t.acc_v) : '–'}</td><td class="${cls(ar(o.t), 'ar')}">${pct(ar(o.t), 0)}</td></tr>`).join('') + '</tbody></table>'; });
+    // dikelompokkan per store (permintaan Adee 30 Des): baris store = total store, ERO di bawahnya; store & ERO ikut urutan kolom terpilih
+    const G = {}; rs.forEach((o) => { (G[o.code] = G[o.code] || { m: z(), t: z(), e: [] }).e.push(o); add(G[o.code].m, o.m); add(G[o.code].t, o.t); });
+    const groups = Object.entries(G).sort((a, b) => val[eroSort](b[1]) - val[eroSort](a[1]));
+    const row = (lead, o, cls_) => `<tr${cls_ ? ` class="${cls_}"` : ''}><td class="l">${lead}</td><td>${int(o.m.dev)}</td><td>${int(o.m.acc_q)}</td>` +
+      `<td class="ac-b ${cls(ar(o.m), 'ar')}">${pct(ar(o.m), 0)}</td><td>${rp(o.m.acc_v)}</td><td class="ac-b ${cls(sob(o.m), 'sob')}">${pct(sob(o.m))}</td><td>${o.t.acc_v ? rp(o.t.acc_v) : '–'}</td><td class="${cls(ar(o.t), 'ar')}">${pct(ar(o.t), 0)}</td></tr>`;
+    const T = { m: z(), t: z() }; rs.forEach((o) => { add(T.m, o.m); add(T.t, o.t); });
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">Store / ERO</th>${th('Device', 'dev')}${th('Acc', 'acc_q')}${th('AR Acc', 'ar')}${th('Nilai Acc', 'acc_v')}${th('SOB%', 'sob')}${th('Acc ' + LD(), 'tv')}<th>AR ${LD()}</th></tr></thead><tbody>` +
+      groups.map(([c, g]) => row(`<span class="bv-store">${esc(NAMES[c])}</span>`, g, 'op-subtot') +
+        g.e.sort((a, b) => val[eroSort](b) - val[eroSort](a)).map((o, i) => row(`<span class="bv-store ac-ero" title="${esc(o.ero)}">${i + 1}. ${esc(o.ero)}</span>`, o)).join('')).join('') +
+      `</tbody>${groups.length > 1 ? `<tfoot>${row(`Total (${groups.length} toko)`, T, 'tot')}</tfoot>` : ''}</table>`; });
 
   // ---------- per kategori & brand
   const mixRows = (d, p, from, to) => (dash.data('mix').data || []).filter((r) => r.date >= from && r.date <= to && r.date.startsWith(d.month) && inScope(r.code, p) && NAMES[r.code]);
