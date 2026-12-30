@@ -405,9 +405,15 @@
     '.dash-bnav.big.all .dash-bnav-i,.dash-bnav.big.all .dash-bnav-back{flex:0 0 80px;scroll-snap-align:center}',
     '.dash-bnav.big.all .dash-bnav-back{position:sticky!important;left:0;z-index:1;background:#12161f!important;box-shadow:8px 0 12px -4px rgba(13,17,23,.9)!important}',
     'html.dash-lt .dash-bnav.big.all .dash-bnav-back{background:#fff!important;box-shadow:8px 0 12px -4px rgba(255,255,255,.9)!important}',
-    /* layar lebar (laptop/tablet): tombol Menu di ujung kiri layar, bagian lain tetap di tengah (permintaan Adee 30 Des) */
-    '@media (min-width:760px){.dash-bnav.big .dash-bnav-track{padding-left:96px;padding-right:96px;max-width:none}.dash-bnav.big:not(.all) .dash-bnav-track{max-width:692px;grid-template-columns:repeat(4,minmax(0,1fr))}' +
-    '.dash-bnav.big .dash-bnav-back{position:fixed!important;left:12px;bottom:calc(8px + env(safe-area-inset-bottom));width:80px;z-index:61;box-shadow:none!important}}'
+    /* tombol Menu = tombol sendiri, beda gaya + garis pemisah, terpisah dari deretan bagian halaman (permintaan Adee 30 Des) */
+    '.dash-bnav.big .dash-bnav-back{position:relative!important;margin-right:12px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:18px!important;color:#e6e9ef!important}',
+    '.dash-bnav.big .dash-bnav-back::after{content:"";position:absolute;right:-8px;top:12px;bottom:12px;width:1px;background:rgba(255,255,255,.22)}',
+    '.dash-bnav.big.all .dash-bnav-back{position:sticky!important;background:#1d2330!important}',
+    'html.dash-lt .dash-bnav.big .dash-bnav-back{background:#f1efed!important;border-color:rgba(30,24,28,.14)!important;color:#2b2730!important}html.dash-lt .dash-bnav.big .dash-bnav-back::after{background:rgba(30,24,28,.18)}',
+    /* layar lebar (laptop/tablet): tombol Menu di ujung kiri layar, bagian lain tetap di tengah */
+    '@media (min-width:760px){.dash-bnav.big .dash-bnav-track{padding-left:110px;padding-right:110px;max-width:none}.dash-bnav.big:not(.all) .dash-bnav-track{max-width:720px;grid-template-columns:repeat(4,minmax(0,1fr))}' +
+    '.dash-bnav.big .dash-bnav-back,.dash-bnav.big.all .dash-bnav-back{position:fixed!important;left:12px;bottom:calc(8px + env(safe-area-inset-bottom));width:84px;z-index:61;box-shadow:none!important}' +
+    '.dash-bnav.big .dash-bnav-back::after{right:-12px}}'
   ].join('\n');
   function bigNav(root, L, bar, track, items, clones, back) {
     var src = root.querySelector(L.nav || L.side) || root.querySelector(L.side);
