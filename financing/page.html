@@ -1012,6 +1012,19 @@ body::before,body::after,html::before,html::after{background:none!important;box-
     </div>
     <p class="fx-count" style="margin-top:6px">* Bulan lalu tanggal 1 s/d tanggal yang sama dengan tanggal review.</p>
 
+    <div class="fx-card fx-anim" id="store-3bln" style="margin-top:var(--cds-gap-md)">
+      <h3 class="t">Trade-in, CNP &amp; financing per store, 3 bulan<small>2 bulan penuh sebelumnya + bulan review s/d tanggal review · financing dalam juta (≥ 1.000 jt ditulis M) · warna % bulan review: naik/turun vs bulan lalu</small></h3>
+      <div class="fx-fbar"><button type="button" class="fx-cbtn" data-captitle="Trade-in, CNP &amp; financing per store, 3 bulan" aria-label="Capture HD Trade-in, CNP &amp; financing per store 3 bulan, untuk dibagikan ke WhatsApp">Capture HD</button><button type="button" class="fx-fbtn" data-full aria-label="Tampilkan tabel layar penuh"></button></div><div class="fx-scroll" style="max-height:560px">
+        <table class="fx-tbl" data-source="m3site" data-row-key="site" data-table="m3">
+          <thead>
+            <tr class="g"><th rowspan="2" class="l">Site desc.</th><th colspan="3">Trade-in (unit)</th><th colspan="3">CNP SOB%</th><th colspan="3" class="c-tot">Financing</th><th colspan="3">FIN%</th></tr>
+            <tr><th data-draw="m3mon" data-i="0">—</th><th data-draw="m3mon" data-i="1">—</th><th data-draw="m3mon" data-i="2">—</th><th data-draw="m3mon" data-i="0">—</th><th data-draw="m3mon" data-i="1">—</th><th data-draw="m3mon" data-i="2">—</th><th data-draw="m3mon" data-i="0">—</th><th data-draw="m3mon" data-i="1">—</th><th data-draw="m3mon" data-i="2">—</th><th data-draw="m3mon" data-i="0">—</th><th data-draw="m3mon" data-i="1">—</th><th data-draw="m3mon" data-i="2">—</th></tr>
+          </thead>
+          <tbody data-draw="m3table"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="fx-card fx-anim" id="store-pm" style="margin-top:var(--cds-gap-md)">
       <h3 class="t">Payment method per store<small>% dari sales MTD (trade-in = jumlah transaksi) · klik judul kolom untuk urutkan</small></h3>
       <div class="fx-toolbar"><input type="search" data-search="sitepm" placeholder="Cari store / kode / TSH…" aria-label="Cari store"><label>TSH <select class="dash-select" data-draw="tshpick" data-table="sitepm" data-source="bysite" aria-label="Filter TSH tabel payment method"></select></label><label>Tampilan <select class="dash-select" data-group="sitepm" aria-label="Tampilan tabel payment method"><option value="">Per TSH (klik untuk lihat store)</option><option value="tsh">Semua store tanpa kelompok</option></select></label><button type="button" class="fx-swapbtn" data-draw="tshexpand" data-table="sitepm" data-source="bysite" aria-label="Buka atau tutup semua TSH"></button></div>
@@ -1087,6 +1100,7 @@ body::before,body::after,html::before,html::after{background:none!important;box-
 <script src="fin-cust.js"></script>
 <script src="fin-ti.js"></script>
 <script src="fin-cmp.js"></script>
+<script src="fin-m3.js?v=20261230"></script>
 <script src="fin-ui.js?v=20261228"></script>
 <script src="fin-pdf.js"></script>
 <script src="fin-cap.js?v=20261228b"></script>
