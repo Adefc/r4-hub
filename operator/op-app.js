@@ -781,6 +781,36 @@
     if (!d.length) el.append(OP.el('p', 'bv-empty', 'Tidak ada ERO di filter ini.'));
   });
 
+  // AR operator per store: bulan-bulan lalu (dari SLS-007 di ledger) vs bulan ini MTD; hanya store yang punya data bulan lalu (permintaan user 30 Des)
+  const arsRows = () => { const d = storeBase(); return d && d.filter((x) => 'pm1_dev' in x || 'pm2_dev' in x); };
+  dash.draw('arssub', (el) => { const d = arsRows(), i = info(); if (!d || !i) { el.textContent = '—'; return; } const ms = saleMonths(i);
+    el.textContent = d.length + ' store · ' + (P().op === 'SEMUA' ? 'semua provider' : P().op) + ' · AR = qty operator ÷ unit HP/iPhone · status: AR ' + monS(i.month) + ' MTD vs ' + monS(ms[1].month) + ' · data s/d ' + OP.dshort(i.cutoff); });
+  dash.draw('arstore', (el) => {
+    const d = arsRows(), i = info(); if (!d || !i) return OP.wait(el, 'stores');
+    const ms = saleMonths(i), arOf = (q, dv) => (dv ? q / dv : null);
+    const rows = d.map((x) => ({ code: x.code, store: x.store, tsh: x.tsh, territory: x.territory, dev: x.dev || 0, qty: x.qty || 0, pm2q: x.pm2_qty || 0, pm2d: x.pm2_dev || 0, pm1q: x.pm1_qty || 0, pm1d: x.pm1_dev || 0 }))
+      .sort((a, b) => (arOf(b.qty, b.dev) || 0) - (arOf(a.qty, a.dev) || 0) || a.store.localeCompare(b.store));
+    el.replaceChildren();
+    const t = OP.el('table', 'bv-tbl'); t.setAttribute('data-source', 'stores'); t.setAttribute('data-row-key', 'code');
+    const hr = t.createTHead().insertRow();
+    [['#', ''], ['Store', 'l'], ['HP/iPhone MTD', ''], ['Qty operator MTD', ''], ...ms.map((m) => ['AR ' + monS(m.month), '']), ['AR ' + monS(i.month) + ' MTD', ''], ['Status', '']].forEach(([l, c]) => hr.append(OP.el('th', c || null, l)));
+    const tb = t.createTBody();
+    const line = (x, rank, label, cls) => { const tr = tb.insertRow(); if (cls) tr.className = cls; tr.setAttribute('data-key', x.code || ',' + label);
+      const add = (v, c) => { const td = tr.insertCell(); if (c) td.className = c; if (v instanceof Node) td.append(v); else td.textContent = v; return td; };
+      add(rank == null ? '' : String(rank), 'mute');
+      if (cls) add(label, 'l'); else { const nm = OP.el('div'); const sn = OP.el('span', 'bv-store', x.store); sn.title = x.code + ' ' + x.store; nm.append(sn, OP.el('span', 'bv-tag', x.code + ' · ' + x.tsh)); add(nm, 'l'); }
+      add(OP.num(x.dev)); add(OP.el('b', null, OP.num(x.qty)));
+      ms.forEach((m) => add(x[m.k + 'd'] ? OP.pct(arOf(x[m.k + 'q'], x[m.k + 'd']), 1) : '—', 'mute'));
+      const cur = arOf(x.qty, x.dev); add(OP.el('b', null, OP.pct(cur, 1)));
+      const stv = x.pm1d ? saleStatus(cur, arOf(x.pm1q, x.pm1d), true) : null;
+      add(stv || '—', stv ? (stv === 'IMPROVE' ? 'op-st-ok' : 'op-st-bad') : 'mute'); };
+    const tot = (grp) => { const S = {}; ['dev', 'qty', 'pm1q', 'pm1d', 'pm2q', 'pm2d'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); }); return S; };
+    for (const [T, grp] of terrGroups(rows, (x) => x.territory)) { grp.forEach((x, k) => line(x, k + 1)); if (T != null) line(tot(grp), null, T, 'tot op-subtot'); }
+    if (rows.length) line(tot(rows), null, 'Total ' + terrLabel() + ' (' + rows.length + ' store)', 'tot');
+    el.append(t);
+    if (!rows.length) el.append(OP.el('p', 'bv-empty', 'Data AR bulan lalu per store baru ada untuk 11 store TSH Ade. Pilih TSH Ade atau territory Bali Nusra.'));
+  });
+
   // ERO yang belum jual operator >= 3 hari (2 hari masih wajar: 1 hari off + 1 hari)
   OP.eroIdleList = (ero, p, i, tshOnly) => { const s = OP.sfx(p.op), cut = Date.parse(i.cutoff);
     return ero.filter((x) => (p.region === 'SEMUA' || x.territory === p.region) && (!(tshOnly || p.tsh) || x.tsh === (tshOnly || p.tsh)))

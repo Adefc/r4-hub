@@ -1654,7 +1654,37 @@ var low=all.filter(o=>o.l3<AR_THR[0]).length, sm=B.mk('div','bv-eronos-sum'), sp
 var t=mkTbl(['Store','Device L3M','TecPro L3M','AR L3M','AR MTD','MTD vs L3M','Gap ke AR '+B.pct(BENCH_AR)+' (unit/bulan)'],1);
 all.sort((a,b)=>(a.mt==null)-(b.mt==null)||(a.mt==null?0:(a.mt-a.l3)-(b.mt-b.l3))).slice(0,25).forEach(o=>{ var s=o.s;
 t.body.append(row([[stCell(s,s.tsh+' · '+chOf(s.store))],[B.f0(s.l3m_dev),'opt'],[B.f0(s.l3m_tec),'opt'],[B.mk('b',o.l3<AR_THR[0]?'bad':null,B.pct(o.l3,1))],[o.mt==null?'—':B.pct(o.mt,1)],[o.mt==null?'—':B.mk('span',o.mt-o.l3>=0?'ok':'bad',pp(o.mt-o.l3))],[o.gap?'+'+B.f0(o.gap):'tercapai']])); });
-if(!all.length) el.append(B.mk('div','bv-empty','Belum ada store dengan riwayat device cukup.')); else el.append(t.wrap); });
+if(!all.length) el.append(B.mk('div','bv-empty','Belum ada store dengan riwayat device cukup.')); else el.append(t.wrap); });/* ===== AR Bolttech Okt–Des per store & per ERO (30/12, permintaan Ade): data arhist.json, 11 store iBox TSH Ade. Status (seperti Operator): IMPROVE = AR Des MTD > AR Nov ===== */
+function arhRows(lvl){ var r=DD('arhist'); if(r.status!=='ok'||!Array.isArray(r.data)) return null; return r.data.filter(x=>x.lvl===lvl&&passF(x)); }
+function arhAR(v){ return v&&v[0]?v[1]/v[0]:null; }
+function arhCell(v,b){ var a=arhAR(v), td=B.mk('div'); if(a==null){ td.textContent='—'; td.className='mute'; return td; } td.append(B.mk(b?'b':'span',a<AR_THR[0]?'bad':null,B.pct(a,1))); td.title=B.f0(v[1])+' TecPro / '+B.f0(v[0])+' device'; return td; }
+function arhSt(x){ var c=arhAR(x.des), p=arhAR(x.nov); if(c==null||p==null) return ['—','mute']; return [B.mk('b',c>p?'ok':'bad',c>p?'IMPROVE':'GAGAL')]; }
+function arhDelta(x){ var c=arhAR(x.des), p=arhAR(x.nov); return c==null||p==null?['—','mute']:[B.mk('span',c-p>=0?'ok':'bad',pp(c-p))]; }
+function arhEmpty(el,d){ if(d==null){ el.append(B.mk('div','bv-empty','Data AR 3 bulan belum termuat.')); return true; }
+if(!d.length){ el.append(B.mk('div','bv-empty','Riwayat AR Okt–Des baru ada untuk TSH Ade (11 store iBox Bali). Pilih Semua Region 4, Bali Nusra atau TSH Ade.')); return true; } return false; }
+function arhSum(g){ var o={}; ['okt','nov','des'].forEach(k=>{ o[k]=[d3.sum(g,x=>x[k][0]),d3.sum(g,x=>x[k][1])]; }); return o; }
+var ARH_H=['AR Okt','AR Nov','AR Des MTD','vs Nov','Status'];
+function arhLine(t,x,first,cls){ t.body.append(row([[first],[arhCell(x.okt)],[arhCell(x.nov)],[arhCell(x.des,1)],arhDelta(x),arhSt(x),[B.f0(x.des[1]),'opt'],[B.f0(x.des[0]),'opt']],cls)); }
+DW('arhstore',el=>{ el.replaceChildren(); var d=arhRows('store'); if(arhEmpty(el,d)) return;
+var t=mkTbl(['Store'].concat(ARH_H,['TecPro Des','Device Des']),1), k=d.slice().sort((a,b)=>(arhAR(b.des)||0)-(arhAR(a.des)||0));
+k.forEach(x=>arhLine(t,x,stCell(x,'Des '+B.f0(x.des[1])+' TecPro / '+B.f0(x.des[0])+' device')));
+if(k.length>1) arhLine(t,arhSum(k),'Total TSH Ade ('+k.length+' store)','tot');
+var up=k.filter(x=>arhAR(x.des)>arhAR(x.nov)).length, sm=B.mk('div','bv-eronos-sum'), sp=B.mk('span',up*2>=k.length?'ok':'bad');
+sp.append(B.mk('b',null,String(up)),document.createTextNode(' dari '+k.length+' store AR Des MTD di atas Nov · urut AR Des MTD'));
+sm.append(sp); el.append(sm,t.wrap); });
+DW('arhero',el=>{ el.replaceChildren(); var d=arhRows('ero'), s=arhRows('store'); if(arhEmpty(el,d)) return;
+var act=d.filter(x=>x.des[0]||x.des[1]), gone=d.filter(x=>!(x.des[0]||x.des[1]));
+act.sort((a,b)=>b.des[1]-a.des[1]||(arhAR(b.des)||0)-(arhAR(a.des)||0)||a.ero.localeCompare(b.ero));
+gone.sort((a,b)=>b.nov[1]-a.nov[1]||b.okt[1]-a.okt[1]);
+var rk=new Map(act.filter(x=>x.des[1]>=10).sort((a,b)=>arhAR(b.des)-arhAR(a.des)||b.des[1]-a.des[1]).slice(0,3).map((x,n)=>[x,n+1]));
+var t=mkTbl(['ERO'].concat(ARH_H,['TecPro Des','Device Des']),1);
+function nm(x){ var c=B.mk('div'), a=B.mk('span','bv-store',x.ero); a.title=x.ero; c.append(a,B.mk('span','bv-tag',x.store)); return c; }
+act.forEach(x=>{ arhLine(t,x,nm(x)); var n=rk.get(x); if(n){ var c=t.body.lastChild.cells[3]; rkIn(c,n); } });
+if(gone.length){ var g=B.mk('tr','bv-arh-gap'), gc=B.mk('td','mute','Tidak ada transaksi di Des (pindah/keluar) · '+gone.length+' ERO'); gc.colSpan=8; g.append(gc); t.body.append(g); gone.forEach(x=>arhLine(t,x,nm(x))); }
+if(s&&s.length) arhLine(t,arhSum(s),'Total TSH Ade ('+act.length+' ERO aktif Des)','tot');
+var up=act.filter(x=>arhAR(x.nov)!=null&&arhAR(x.des)>arhAR(x.nov)).length, sm=B.mk('div','bv-eronos-sum'), sp=B.mk('span',null);
+sp.append(B.mk('b',null,String(up)),document.createTextNode(' dari '+act.length+' ERO aktif Des: AR Des MTD di atas Nov · urut TecPro Des · #1–#3 = AR Des tertinggi (min. 10 TecPro)'));
+sm.append(sp); el.append(sm,t.wrap); });
 })();
 /* ===== Capture HD (19/12): tiap tabel & daftar bisa dijadikan PNG tajam (maks 3x), semua baris dan kolom, dengan judul + filter + tanggal data, untuk dibagikan ke WhatsApp ===== */
 (function(){
