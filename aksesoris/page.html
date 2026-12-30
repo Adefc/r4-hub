@@ -525,6 +525,9 @@ html:has(.bv.op-light),html:has(.bv.op-light) body{background:#e9e6e2;color-sche
 .ac-chart .ac-bok{fill:var(--ac-g)}.ac-chart .ac-bbad{fill:var(--ac-r)}
 .ac-chart rect.ac-on{stroke:var(--color-fg);stroke-width:1.5}
 .bv-chart[data-draw="trend"]{touch-action:pan-y;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+/* vs bulan lalu (aturan Adee 30 Des, semua menu): naik = IMPROVE hijau soft, tidak naik = GAGAL pink soft */
+.bv-tbl td.ac-imp{background:rgba(143,207,166,.2);color:#b9e6c8}.bv-tbl td.ac-fail{background:rgba(244,164,196,.2);color:#f7b6cf}
+.op-light .bv-tbl td.ac-imp{background:#e2f4e8;color:#2f7a4f}.op-light .bv-tbl td.ac-fail{background:#fde4ee;color:#b0476f}
 .ac-warn{color:#f2c26b}.op-light .ac-warn{color:#a8741a}
 .ac-chart .ac-hl{fill:var(--color-fg);fill-opacity:.07;transition:opacity .15s}
 .ac-chart rect.ac-hov{opacity:1;stroke:var(--color-fg);stroke-width:1.5}

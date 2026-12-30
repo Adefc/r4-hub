@@ -342,7 +342,7 @@
     const prev = (dash.data('acc').data || []).filter((r) => r.date.startsWith(pm) && r.date <= to && NAMES[r.code]);
     if (!prev.length) { el.innerHTML = `<p class="ac-empty">Data Acc ${BULAN[+pm.slice(5) - 1]} belum ada (data Acc mulai ${tgl(base().dates[0])} ${base().dates[0].slice(0, 4)}).</p>`; return; }
     const codes = d.codes.filter((c) => inScope(c, p)); const P0 = (c) => prev.filter((r) => (c ? r.code === c : inScope(r.code, p))).reduce((o, r) => add(o, r), z());
-    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x >= 0 ? 'ac-ok' : 'ac-bad'}">${x >= 0 ? '+' : ''}${x.toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
+    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x > 0 ? 'ac-imp' : 'ac-fail'}">${x > 0 ? '+' : ''}${x.toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
     const row = (lead, m, o, c_) => `<tr${c_ ? ` class="${c_}"` : ''}><td class="l">${lead}</td><td class="${cls(ar(m), 'ar')}">${pct(ar(m), 0)}</td><td>${pct(ar(o), 0)}</td>${dl(ar(m), ar(o), 'ar')}<td class="${cls(sob(m), 'sob')}">${pct(sob(m))}</td><td>${pct(sob(o))}</td>${dl(sob(m), sob(o), 'sob')}<td>${rp(m.acc_v)}</td><td>${rp(o.acc_v)}</td></tr>`;
     const rs = codes.map((c) => ({ c, m: mtd(d, p, c), o: P0(c) })).sort((a, b) => (ar(b.m) ?? -1) - (ar(a.m) ?? -1));
     const bl = BLN[+d.month.slice(5) - 1], pl = BLN[+pm.slice(5) - 1];
@@ -354,7 +354,7 @@
     const A = group(mixRows(d, p, d.dates[0], p.day), 'cat'), B = group(prev, 'cat'), ks = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort((a, b) => ((A[b] || {}).v || 0) - ((A[a] || {}).v || 0));
     el.innerHTML = '<table class="bv-tbl"><thead><tr><th class="l">Kategori</th><th>Nilai bulan ini</th><th>Nilai bulan lalu</th><th>Tumbuh</th><th>Qty ini</th><th>Qty lalu</th></tr></thead><tbody>' +
       ks.map((k) => { const a = A[k] || { q: 0, v: 0 }, b = B[k] || { q: 0, v: 0 }, g = b.v ? a.v / b.v - 1 : null;
-        return `<tr><td class="l">${esc(k)}</td><td>${rp(a.v)}</td><td>${rp(b.v)}</td><td class="ac-b ${g == null ? '' : g >= 0 ? 'ac-ok' : 'ac-bad'}">${g == null ? '–' : (g >= 0 ? '+' : '') + pct(g, 0)}</td><td>${int(a.q)}</td><td>${int(b.q)}</td></tr>`; }).join('') + '</tbody></table>'; });
+        return `<tr><td class="l">${esc(k)}</td><td>${rp(a.v)}</td><td>${rp(b.v)}</td><td class="ac-b ${g == null ? '' : g > 0 ? 'ac-imp' : 'ac-fail'}">${g == null ? '–' : (g > 0 ? '+' : '') + pct(g, 0)}</td><td>${int(a.q)}</td><td>${int(b.q)}</td></tr>`; }).join('') + '</tbody></table>'; });
 
   // ---------- penetrasi per model iPhone (acc di struk yang sama), urut AR
   dash.draw('model', (el) => { const d = data(); if (!d) return; const p = P(); const M = {};
@@ -403,7 +403,7 @@
     const rs = Object.values(E).filter((o) => o.m.some((x) => x.dev > 0 || x.omset > 0));
     if (!rs.length) { el.innerHTML = '<p class="ac-empty">Data ERO belum ada.</p>'; return; }
     const lb = MS.map((m) => BLN[+m.slice(5) - 1]);
-    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x >= 0 ? 'ac-ok' : 'ac-bad'}">${x >= 0 ? '▲' : '▼'} ${Math.abs(x).toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
+    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x > 0 ? 'ac-imp' : 'ac-fail'}">${x > 0 ? '▲' : '▼'} ${Math.abs(x).toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
     const cells = (m) => m.map((x) => `<td class="${cls(ar(x), 'ar')}">${pct(ar(x), 0)}</td>`).join('') + dl(ar(m[2]), ar(m[1]), 'ar') +
       m.map((x) => `<td class="${cls(sob(x), 'sob')}">${pct(sob(x))}</td>`).join('') + dl(sob(m[2]), sob(m[1]), 'sob');
     const key = (m) => ar(m[2]) ?? -1;
@@ -419,7 +419,7 @@
   dash.draw('store3', (el) => { const d = data(); if (!d) return; const p = P(); const m2 = d.month, m1 = prevMonth(m2), m0 = prevMonth(m1), MS = [m0, m1, m2];
     const S = {}; base().raw.forEach((r) => { const mi = MS.indexOf(r.date.slice(0, 7)); if (mi < 0 || (mi === 2 && r.date > p.day) || !inScope(r.code, p)) return; add((S[r.code] = S[r.code] || [z(), z(), z()])[mi], r); });
     const lb = MS.map((m) => BLN[+m.slice(5) - 1]), key = (m) => ar(m[2]) ?? -1;
-    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x >= 0 ? 'ac-ok' : 'ac-bad'}">${x >= 0 ? '▲' : '▼'} ${Math.abs(x).toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
+    const dl = (a, b, k) => { if (a == null || b == null) return '<td>–</td>'; const x = (a - b) * 100; return `<td class="ac-b ${x > 0 ? 'ac-imp' : 'ac-fail'}">${x > 0 ? '▲' : '▼'} ${Math.abs(x).toFixed(k === 'ar' ? 0 : 1).replace('.', ',')}</td>`; };
     const cells = (m) => m.map((x) => `<td class="${cls(ar(x), 'ar')}">${pct(ar(x), 0)}</td>`).join('') + dl(ar(m[2]), ar(m[1]), 'ar') +
       m.map((x) => `<td class="${cls(sob(x), 'sob')}">${pct(sob(x))}</td>`).join('') + dl(sob(m[2]), sob(m[1]), 'sob');
     const cs = Object.keys(S).sort((a, b) => key(S[b]) - key(S[a])); const T = [z(), z(), z()]; cs.forEach((c) => S[c].forEach((x, i) => add(T[i], x)));
