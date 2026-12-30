@@ -791,7 +791,7 @@
     const rows = d.map((x) => ({ code: x.code, store: x.store, tsh: x.tsh, territory: x.territory, dev: x.dev || 0, qty: x.qty || 0, pm2q: x.pm2_qty || 0, pm2d: x.pm2_dev || 0, pm1q: x.pm1_qty || 0, pm1d: x.pm1_dev || 0 }))
       .sort((a, b) => (arOf(b.qty, b.dev) || 0) - (arOf(a.qty, a.dev) || 0) || a.store.localeCompare(b.store));
     el.replaceChildren();
-    const t = OP.el('table', 'bv-tbl'); t.setAttribute('data-source', 'stores'); t.setAttribute('data-row-key', 'code');
+    const t = OP.el('table', 'bv-tbl op-erost'); t.setAttribute('data-source', 'stores'); t.setAttribute('data-row-key', 'code');
     const hr = t.createTHead().insertRow();
     [['#', ''], ['Store', 'l'], ['HP/iPhone MTD', ''], ['Qty operator MTD', ''], ...ms.map((m) => ['AR ' + monS(m.month), '']), ['AR ' + monS(i.month) + ' MTD', ''], ['Status', '']].forEach(([l, c]) => hr.append(OP.el('th', c || null, l)));
     const tb = t.createTBody();

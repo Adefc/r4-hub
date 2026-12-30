@@ -1658,7 +1658,7 @@ if(!all.length) el.append(B.mk('div','bv-empty','Belum ada store dengan riwayat 
 function arhRows(lvl){ var r=DD('arhist'); if(r.status!=='ok'||!Array.isArray(r.data)) return null; return r.data.filter(x=>x.lvl===lvl&&passF(x)); }
 function arhAR(v){ return v&&v[0]?v[1]/v[0]:null; }
 function arhCell(v,b){ var a=arhAR(v), td=B.mk('div'); if(a==null){ td.textContent='—'; td.className='mute'; return td; } td.append(B.mk(b?'b':'span',a<AR_THR[0]?'bad':null,B.pct(a,1))); td.title=B.f0(v[1])+' TecPro / '+B.f0(v[0])+' device'; return td; }
-function arhSt(x){ var c=arhAR(x.des), p=arhAR(x.nov); if(c==null||p==null) return ['—','mute']; return [B.mk('b',c>p?'ok':'bad',c>p?'IMPROVE':'GAGAL')]; }
+function arhSt(x){ var c=arhAR(x.des), p=arhAR(x.nov); if(c==null||p==null) return ['—','mute']; return c>p?['IMPROVE','bv-st-up']:['GAGAL','bv-st-dn']; } /* warna di td supaya ikut Capture HD (30/12) */
 function arhDelta(x){ var c=arhAR(x.des), p=arhAR(x.nov); return c==null||p==null?['—','mute']:[B.mk('span',c-p>=0?'ok':'bad',pp(c-p))]; }
 function arhEmpty(el,d){ if(d==null){ el.append(B.mk('div','bv-empty','Data AR 3 bulan belum termuat.')); return true; }
 if(!d.length){ el.append(B.mk('div','bv-empty','Riwayat AR Okt–Des baru ada untuk TSH Ade (11 store iBox Bali). Pilih Semua Region 4, Bali Nusra atau TSH Ade.')); return true; } return false; }
