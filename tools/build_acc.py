@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """AR & SOB% Aksesori harian untuk kartu kalender menu (coverage TSH Ade Fajri, 11 store iBox Bali).
 
-  python3 -I tools/build_acc.py OUT.json [--seed OLD.json] SLS-007_hari1.tsv [SLS-007_hari2.tsv ...]
+  python3 -I tools/build_acc.py OUT.json [--stores PETA.json] [--seed OLD.json] SLS-007_hari1.tsv [SLS-007_hari2.tsv ...]
+
+--stores (sejak 31 Des, filter TSH & territory menu Aksesoris): semua store R4 dari PETA.json
+  ({"tsh": {nama TSH: [territory, LOB, "kode kode ..."]}}), bukan cuma 11 store Ade; ikut ditulis OUT_stores.json
+  {rows: [{code, name, ter, lob, tsh}]}. Dipakai untuk acc/data/acc_r4*.json (file SLS-007 semua org).
 
 OUT = {"rows": [{date, code, acc_q, acc_v, dev, omset}], "meta": []}, nilai excl. tax (permintaan Adee 26 Des,
 sama dengan tabel review hariannya). Masukan: SLS-007 (TSV, kolom total_nett_amount_exc_tax) atau ledger operator
@@ -32,6 +36,7 @@ import csv, gzip, json, re, sys
 
 # shortcut: daftar 11 store Ade ditulis tetap; ubah bila STO berubah.
 STORES = {'X008', 'X009', 'X061', 'X103', 'X109', 'X113', 'X130', 'X136', 'X140', 'X162', 'X181'}
+SITE = {}  # kode store -> site_desc dari file yang dibaca
 DEVICE = {'ET01', 'ET03', 'ET05'}
 NOT_ACC = ('Com-Soft', 'True Wireless-Aple', 'Headphone-Aple', 'Smart Watch-Aple')
 
@@ -155,6 +160,7 @@ def read(path):
         code = (r.get('site_code') or '').strip()
         if code not in STORES:
             continue
+        SITE[code] = (r.get('site_desc') or '').strip()
         try:
             q = float(r.get('quantity') or 0)
             v = float(r['total_nett_amount_exc_tax'] or 0) if 'total_nett_amount_exc_tax' in r else float(r.get('total_nett_amount_with_tax') or 0) / 1.11
@@ -184,7 +190,7 @@ def read(path):
             if it: t['items'].add(it)
         if k == 'dev':
             o['dev'] += q; e['dev'] += q; t['dev'] += q
-            if (r.get('item_group') or '')[:4] == 'ET01': mo = model(art); t['models'][mo] = t['models'].get(mo, 0) + q
+            if (r.get('item_group') or '')[:4] == 'ET01' and 'IPHONE' in art.upper(): mo = model(art); t['models'][mo] = t['models'].get(mo, 0) + q  # per model iPhone saja (store Erafone jual Android)
         elif k == 'acc':
             o['acc_q'] += q; o['acc_v'] += v; e['acc_q'] += q; e['acc_v'] += v; t['acc'] += q
             b = (r.get('brand_name') or '').strip() or 'Lainnya'
@@ -251,6 +257,10 @@ def main(a):
     side = lambda base, sfx: base[:-5] + sfx + '.json' if base.endswith('.json') else base + sfx
     KEYS = {'': ('date', 'code'), '_ero': ('date', 'code', 'ero'), '_mix': ('date', 'code', 'cat', 'brand'), '_trx': ('date', 'code', 'ero'), '_sku': ('date', 'code', 'cat', 'sku'), '_model': ('date', 'code', 'model'), '_pair': ('date', 'code', 'a', 'b')}
     sets = {sfx: {} for sfx in KEYS}
+    peta = None
+    if a and a[0] == '--stores':
+        a.pop(0); peta = json.load(open(a.pop(0)))['tsh']
+        STORES.clear(); STORES.update(c for v in peta.values() for c in v[2].split())
     if a and a[0] == '--seed':
         a.pop(0); seed = a.pop(0)
         for sfx, ks in KEYS.items():
@@ -262,6 +272,10 @@ def main(a):
     for sfx, ks in KEYS.items():
         res = save(side(out, sfx), sets[sfx], ks)
         print(side(out, sfx), 'hari:', len({r['date'] for r in res}), 'baris:', len(res))
+    if peta:
+        rows = [{'code': c, 'name': SITE.get(c, c), 'ter': v[0], 'lob': v[1], 'tsh': t} for t, v in peta.items() for c in v[2].split()]
+        json.dump({'rows': rows, 'meta': []}, open(side(out, '_stores'), 'w'), separators=(',', ':'))
+        print(side(out, '_stores'), 'store:', len(rows))
 
 
 if __name__ == '__main__':

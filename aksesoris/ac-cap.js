@@ -143,7 +143,7 @@
     const tsh = tshSel && tshSel.selectedOptions[0] ? tshSel.selectedOptions[0].text : '';
     const title = btn.getAttribute('data-captitle') || secs[0].title || 'Tabel';
     const sSel = document.getElementById('f-store'), dSel = document.getElementById('f-day');
-    const filt = ['TSH Ade Fajri', sSel && sSel.selectedOptions[0] ? sSel.selectedOptions[0].text : '', dSel && dSel.selectedOptions[0] ? 'Data s/d ' + dSel.selectedOptions[0].text : ''].filter(Boolean).join('  ·  ');
+    const filt = [terr, tsh, sSel && !sSel.disabled && sSel.value !== 'SEMUA' && sSel.selectedOptions[0] ? sSel.selectedOptions[0].text : '', dSel && dSel.selectedOptions[0] ? 'Data s/d ' + dSel.selectedOptions[0].text : ''].filter(Boolean).join('  ·  ');
     const filtLine = filt + (!secs.some((x) => x.sub) && defSub ? '  ·  ' + defSub : '');
     const now = new Date(); const stamp = 'Dashboard Aksesoris R4  ·  dibuat ' + now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     const PAD = 24, HH = 78, SH = 50, GAP = 26;
