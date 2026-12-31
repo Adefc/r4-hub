@@ -48,7 +48,10 @@
   const RC = {};
   const RS = (id) => { const u = SC().unit, k = id + u; if (RC[k]) return RC[k]; const m = meta(); if (!m) return [];
     const own = dash.data(id).data || [], have = new Set(own.map((r) => r.date + '|' + r.code));
-    let rs = own.concat((dash.data(id + '_r4').data || []).filter((r) => r && !have.has(r.date + '|' + r.code))).filter((r) => r && r.date && m[r.code]);
+    const r4 = dash.data(id + '_r4').data || [], ix = id === 'acc' ? new Map(r4.map((r) => [r.date + '|' + r.code, r])) : null;
+    // acc.json lama tidak punya kolom penetrasi (ip, c_ori, …) sebelum 30 Des: kolom yang tidak ada diisi dari acc_r4 tanggal & store yang sama
+    let rs = own.map((r) => (ix && r && ix.has(r.date + '|' + r.code) ? Object.assign({}, ix.get(r.date + '|' + r.code), r) : r))
+      .concat(r4.filter((r) => r && !have.has(r.date + '|' + r.code))).filter((r) => r && r.date && m[r.code]);
     if (u === 'T') rs = rs.map((r) => Object.assign({}, r, { code: 'T:' + m[r.code].tsh }));
     if (u === 'T' && id === 'acc') { const g = {}; rs.forEach((r) => { const o = (g[r.date + '|' + r.code] = g[r.date + '|' + r.code] || { date: r.date, code: r.code });
       Object.keys(r).forEach((f) => { if (typeof r[f] === 'number') o[f] = (o[f] || 0) + r[f]; }); }); rs = Object.values(g); }

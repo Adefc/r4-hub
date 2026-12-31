@@ -85,7 +85,20 @@ PEN = ('ip', 'ap', 'aw', 'mac', 'ipad', 'c_ori', 'c_oth', 'pb', 'tg', 'ap_case',
        'i_pen', 'i_kyb', 'i_case', 'i_tg', 'mhl', 'hk', 'jbl', 'dji_q', 'dji_v')
 
 
-def pen(group, desc, art, brand):
+# Store non-iBox (Erafone, SES, dll) juga jual device & acc merek lain: kolom penetrasi hanya untuk device Apple dan acc yang jelas untuk device itu
+APL = {'ip': r'IPHONE|\bIP ?\d', 'mac': r'MACBOOK|\bMB ?(AIR|PRO)|\bMAC\b|IMAC', 'ipad': r'IPAD', 'aw': r'\bAW\b|APPLE WATCH|\bAPP WATCH'}
+FAM = {'ip': 'ip', 'c_ori': 'ip', 'c_oth': 'ip', 'tg': 'ip', 'mac': 'mac', 'm_slv': 'mac', 'm_mct': 'mac', 'm_hub': 'mac', 'm_case': 'mac', 'm_tg': 'mac',
+       'ipad': 'ipad', 'i_pen': 'ipad', 'i_kyb': 'ipad', 'i_case': 'ipad', 'i_tg': 'ipad', 'aw_band': 'aw', 'aw_case': 'aw'}
+
+
+def pen(group, desc, art, brand, ibox=True):
+    """pen_() untuk store iBox; store lain: kolom device/acc Apple hanya bila item group -Aple atau nama artikel menyebut device itu."""
+    k = pen_(group, desc, art, brand)
+    if ibox or k not in FAM: return k
+    return k if desc.endswith(('-Aple', '-Apple')) or re.search(APL[FAM[k]], art.upper()) else None
+
+
+def pen_(group, desc, art, brand):
     """Kolom tabel Penetrasi Acc (contoh Adee 30 Des) untuk satu baris -> nama kolom atau None. Unit demo tidak dihitung."""
     a, b = art.upper(), brand.upper()
     if 'DEMO' in a: return None
@@ -182,7 +195,7 @@ def read(path):
         if not allowed(code, d):
             continue
         o = out.setdefault((d, code), dict({'date': d, 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0, 't12': 0, 't24': 0, 't36': 0}, **{k: 0 for k in PEN}))
-        pk = pen((r.get('item_group') or '')[:4], (r.get('item_group_desc') or '').strip(), r.get('article_description') or '', r.get('brand_name') or '')
+        pk = pen((r.get('item_group') or '')[:4], (r.get('item_group_desc') or '').strip(), r.get('article_description') or '', r.get('brand_name') or '', code.startswith('X'))
         if pk:
             o[pk] += q
             if pk == 'dji_q': o['dji_v'] += v
@@ -324,6 +337,9 @@ if __name__ == '__main__':
     assert cat('Mobile-Skin-Lamina') == 'Tempered glass' and cat('Mobile-Pwrbnk-IT') == 'Powerbank' and cat('Speaker-Mhl') == 'Audio' and cat('CamVid-Act-Cam-DJI') == 'DJI'
     assert cat('Mobile-Chrgr-Aple') == 'Charger' and cat('ComCable-Adptr-Aple') == 'Kabel & adaptor' and cat('Mobile Accessories', 'ACM MAGBANK MW10') == 'Powerbank' and cat('Mobile-Storage-Oth') == 'Storage'
     assert pen('ET02', 'Mobile Accessories', 'ACM MAGBANK MW10 MAG.WIRELESS P.BANK BLK', 'ACMIC') == 'pb' and pen('ET02', 'Mobile-Cas&Cov-Oth', 'UNQ CLYDE AIRPODS PRO 3 PINK', 'UNIQ') == 'ap_case'
+    assert pen('ET01', 'Smartphone-Smsng', 'SAMSUNG GALAXY A57', 'SAMSUNG', False) is None and pen('ET01', 'Smartphone-Aple', 'IPHONE 17 256GB', 'APPLE', False) == 'ip'
+    assert pen('ET02', 'Mobile-Skin-Lamina', 'LMA NEOFLEX FLEXGUARD FILM - CLR', 'Lamina', False) is None and pen('ET02', 'Mobile-Skin-Lamina', 'LMA TEMPERED GLASS IPHONE 15 + APP', 'Lamina', False) == 'tg'
+    assert pen('ET07', 'Wear-Straps-Smsng', 'SAM WATCH9 METAL BAND', 'SAMSUNG', False) is None and pen('ET02', 'Mobile-Cas&Cov-Oth', 'ACM CASE IP18 PM UNION GREY', 'ACMIC', False) == 'c_oth'
     assert pen('ET07', 'Smart Watch-Aple', 'APP APPLE WATCH MAG FAST CHARGER USBC 1M', 'APPLE') is None and pen('ET09', 'Speaker-Mhl', 'x', 'Marshall') == 'mhl' and pen('ET01', 'Smartphone-Aple', 'IPHONE DEMO', 'APPLE') is None
     _t = trx_rows({('d', 'X', '1'): {'ero': {'A': 5, 'B': 9}, 'dev': 1, 'acc': 3, 'vas': 1, 'v': 9}, ('d', 'X', '2'): {'ero': {'B': 1}, 'dev': 1, 'acc': 0, 'vas': 0, 'v': 1}})
     assert _t[('d', 'X', 'B')]['gold'] == 1 and _t[('d', 'X', 'B')]['d3'] == 1 and _t[('d', 'X', 'B')]['dvo'] == 1 and _t[('d', 'X', 'B')]['td'] == 2
