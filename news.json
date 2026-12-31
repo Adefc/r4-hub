@@ -1,32 +1,48 @@
 {
-  "date": "2026-12-31",
-  "posted": "2026-12-31T06:39:00+08:00",
+  "date": "2027-01-01",
+  "posted": "2027-01-01T06:39:00+08:00",
   "source": "update-apple-daily-7am",
-  "headline": "Bocoran baru bilang iPhone 18, iPhone 18e dan iPhone Air 2 bakal diumumkan 3 Maret 2027",
+  "headline": "Bocoran baru dari Weibo memperlihatkan desain MagSafe baru yang kabarnya dipakai iPhone 20 Pro",
   "items": [
     {
       "icon": "iphone",
-      "title": "iPhone 18, 18e dan Air 2 diumumkan 3 Maret 2027",
-      "summary": "Leaker @earlyappleleaks bilang iPhone 18 sampai ke pembeli 10 Maret, jadi AppleInsider memperkirakan pengumumannya 3 Maret 2027. Track record leakernya belum panjang; stok trio baru bisa datang sekitar Q1, jadwal Indonesia belum ada.",
+      "title": "MagSafe baru di iPhone 20 Pro",
+      "summary": "Leaker Fixed Focus Digital memposting foto komponen MagSafe dengan dua cincin magnet bersegmen (satu di luar, satu kecil di tengah), beberapa versinya juga ada antena NFC.",
       "label": "Rumor",
-      "url": "https://appleinsider.com/articles/26/12/29/iphone-18-rumored-to-launch-on-march-3",
-      "published": "2026-12-29"
+      "url": "https://www.macrumors.com/2026/12/31/iphone-20-pro-rumored-magsafe-redesign-leaked/",
+      "published": "2026-12-31"
     },
     {
-      "icon": "siri",
-      "title": "Siri punya app sendiri di iOS 27",
-      "summary": "Siri muncul sebagai app di Home Screen dengan riwayat chat, sinkron iCloud, dan bisa terima foto atau file buat dianalisis. Cuma jalan di iPhone 15 Pro ke atas, bisa jadi alasan upgrade buat customer iPhone lama.",
-      "label": "Resmi",
-      "url": "https://9to5mac.com/2026/12/30/ios-27-adds-an-all-new-app-to-your-iphones-home-screen/",
+      "icon": "iphone",
+      "title": "Bezel iPhone 20 Pro hampir nggak kelihatan",
+      "summary": "Ice Universe share video sampel kaca depan yang ujungnya melengkung seperti lensa, jadi layar terlihat lebih lebar dari aslinya. Sampelnya belum tentu sesuai spek final.",
+      "label": "Rumor",
+      "url": "https://www.macrumors.com/2026/12/31/iphone-20-pro-could-use-optical-trick/",
+      "published": "2026-12-31"
+    },
+    {
+      "icon": "iphone",
+      "title": "iPhone 20 Pro titanium sedikit lebih kecil",
+      "summary": "Leaker yang sama bilang iPhone 20 Pro titanium bakal sedikit lebih kecil dari iPhone 18 Pro, tanpa ukuran pasti.",
+      "label": "Rumor",
+      "url": "https://appleinsider.com/articles/26/12/30/titanium-iphone-20-pro-might-be-a-hair-smaller-than-iphone-18-pro",
       "published": "2026-12-30"
     },
     {
-      "icon": "airpods",
-      "title": "Bug AirPods Pro 3 makan storage iPhone",
-      "summary": "Firmware 9B47 bikin iPhone terus download ulang file update 18MB, System Data ada yang tembus 130GB. Belum ada fix; sementara Forget AirPods di Settings > Bluetooth, tapi balik lagi kalau dipasang ulang.",
+      "icon": "ios",
+      "title": "Camera Control versi simpel",
+      "summary": "Kode iOS 27.4 beta mengecek apakah Camera Control punya fitur sentuh, artinya iPhone 18 dan/atau 18e kemungkinan dapat tombol tanpa fitur sentuh, beda dengan 18 Pro. Buat di toko, ini bisa jadi poin pembeda Pro vs non-Pro.",
       "label": "Laporan kuat",
-      "url": "https://www.macrumors.com/2026/12/28/airpods-pro-3-storage-bug/",
-      "published": "2026-12-28"
+      "url": "https://9to5mac.com/2026/12/30/ios-27-4-hints-at-button-change-on-future-iphone-models/",
+      "published": "2026-12-30"
+    },
+    {
+      "icon": "apple",
+      "title": "Harga Apple bisa naik karena RAM",
+      "summary": "AppleInsider memperkirakan ada kenaikan harga di banyak produk sebelum akhir Maret 2027 karena Apple bayar memori sekitar 30% lebih mahal ke Samsung. Ini estimasi media, belum ada info harga Indonesia.",
+      "label": "Rumor",
+      "url": "https://appleinsider.com/articles/26/12/30/yes-apple-is-paying-a-lot-more-for-ram-in-2027-but-not-because-of-deal-today",
+      "published": "2026-12-30"
     }
   ]
 }
