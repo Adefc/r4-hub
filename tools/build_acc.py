@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """AR & SOB% Aksesori harian untuk kartu kalender menu (coverage TSH Ade Fajri, 11 store iBox Bali).
 
-  python3 -I tools/build_acc.py OUT.json [--stores PETA.json] [--seed OLD.json] SLS-007_hari1.tsv [SLS-007_hari2.tsv ...]
+  python3 -I tools/build_acc.py OUT.json [--stores PETA.json[,PETA_2027-01.json]] [--seed OLD.json] SLS-007_hari1.tsv [SLS-007_hari2.tsv ...]
 
 --stores (sejak 31 Des, filter TSH & territory menu Aksesoris): semua store R4 dari PETA.json
   ({"tsh": {nama TSH: [territory, LOB, "kode kode ..."]}}), bukan cuma 11 store Ade; ikut ditulis OUT_stores.json
   {rows: [{code, name, ter, lob, tsh}]}. Dipakai untuk acc/data/acc_r4*.json (file SLS-007 semua org).
+  Beberapa peta dipisah koma: peta dengan "from" (YYYY-MM-DD) berlaku untuk baris mulai tanggal itu (STO baru per periode),
+  peta tanpa "from" untuk tanggal sebelumnya; OUT_stores.json ambil TSH/territory dari peta terbaru yang memuat store itu.
 
 OUT = {"rows": [{date, code, acc_q, acc_v, dev, omset}], "meta": []}, nilai excl. tax (permintaan Adee 26 Des,
 sama dengan tabel review hariannya). Masukan: SLS-007 (TSV, kolom total_nett_amount_exc_tax) atau ledger operator
@@ -37,6 +39,13 @@ import csv, gzip, json, re, sys
 # shortcut: daftar 11 store Ade ditulis tetap; ubah bila STO berubah.
 STORES = {'X008', 'X009', 'X061', 'X103', 'X109', 'X113', 'X130', 'X136', 'X140', 'X162', 'X181'}
 SITE = {}  # kode store -> site_desc dari file yang dibaca
+PER = []  # [(from, set kode)] urut tanggal, dari --stores; kosong = STORES untuk semua tanggal
+
+
+def allowed(code, d):
+    """Store ikut dihitung di tanggal d menurut peta STO yang berlaku saat itu."""
+    s = [c for f, c in PER if f <= d]
+    return not PER or code in (s[-1] if s else PER[0][1])
 DEVICE = {'ET01', 'ET03', 'ET05'}
 NOT_ACC = ('Com-Soft', 'True Wireless-Aple', 'Headphone-Aple', 'Smart Watch-Aple')
 
@@ -160,13 +169,15 @@ def read(path):
         code = (r.get('site_code') or '').strip()
         if code not in STORES:
             continue
-        SITE[code] = (r.get('site_desc') or '').strip()
+        SITE[code] = (r.get('site_desc') or '').strip() or SITE.get(code, code)
         try:
             q = float(r.get('quantity') or 0)
             v = float(r['total_nett_amount_exc_tax'] or 0) if 'total_nett_amount_exc_tax' in r else float(r.get('total_nett_amount_with_tax') or 0) / 1.11
         except ValueError:
             continue
         d = iso(r['order_date'])
+        if not allowed(code, d):
+            continue
         o = out.setdefault((d, code), dict({'date': d, 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0, 't12': 0, 't24': 0, 't36': 0}, **{k: 0 for k in PEN}))
         pk = pen((r.get('item_group') or '')[:4], (r.get('item_group_desc') or '').strip(), r.get('article_description') or '', r.get('brand_name') or '')
         if pk:
@@ -259,8 +270,14 @@ def main(a):
     sets = {sfx: {} for sfx in KEYS}
     peta = None
     if a and a[0] == '--stores':
-        a.pop(0); peta = json.load(open(a.pop(0)))['tsh']
-        STORES.clear(); STORES.update(c for v in peta.values() for c in v[2].split())
+        a.pop(0); maps = sorted((json.load(open(f)) for f in a.pop(0).split(',')), key=lambda m: m.get('from', ''))
+        PER[:] = [(m.get('from', ''), {c for v in m['tsh'].values() for c in v[2].split()}) for m in maps]
+        peta = {}  # kode -> (tsh, territory, lob) dari peta terbaru yang memuat store itu
+        for m in maps:
+            for c, nm in m.get('names', {}).items(): SITE.setdefault(c, nm)  # nama STO, ditimpa site_desc file penjualan
+            for t, v in m['tsh'].items():
+                for c in v[2].split(): peta[c] = (t, v[0], v[1])
+        STORES.clear(); STORES.update(peta)
     if a and a[0] == '--seed':
         a.pop(0); seed = a.pop(0)
         for sfx, ks in KEYS.items():
@@ -273,7 +290,7 @@ def main(a):
         res = save(side(out, sfx), sets[sfx], ks)
         print(side(out, sfx), 'hari:', len({r['date'] for r in res}), 'baris:', len(res))
     if peta:
-        rows = [{'code': c, 'name': SITE.get(c, c), 'ter': v[0], 'lob': v[1], 'tsh': t} for t, v in peta.items() for c in v[2].split()]
+        rows = [{'code': c, 'name': SITE.get(c, c), 'ter': v[1], 'lob': v[2], 'tsh': v[0]} for c, v in peta.items()]
         json.dump({'rows': rows, 'meta': []}, open(side(out, '_stores'), 'w'), separators=(',', ':'))
         print(side(out, '_stores'), 'store:', len(rows))
 
@@ -292,6 +309,9 @@ if __name__ == '__main__':
     assert dji_line('DJI MINI 4K (GL)') == 'DJI Drone' and dji_line('DJI OSMO MOBILE 8') == 'DJI Osmo Mobile & gimbal' and dji_line('DJI OSMO ACTION 6 ADV COMBO') == 'DJI Osmo Action'
     assert model('IPHONE 18 PRO MAX 256GB BURGUNDY') == 'iPhone 18 Pro Max' and model('IPHONE DUO 512GB NIGHT SKY') == 'iPhone Duo' and model('IPHONE 15 128GB PINK') == 'iPhone 15' and model('PO IPHONE DUO 256GB X') == 'iPhone Duo' and model('IPHONE 17E 256GB') == 'iPhone 17e'
     assert item('ET0102', 'Smartphone-Aple', 'x', 'dev') == 'iPhone' and item('ET09', 'True Wireless-Aple', 'AIRPODS 4', None) == 'AirPods'
+    PER[:] = [('', {'A'}), ('2027-01-01', {'B'})]
+    assert allowed('A', '2026-12-31') and not allowed('A', '2027-01-02') and allowed('B', '2027-01-01') and not allowed('B', '2026-12-30')
+    PER[:] = []
     assert iso('11/1/2026') == '2026-11-01' and iso('2026-12-29') == '2026-12-29'
     assert kind('ET10', 'RepCont-TecProtec', '') is None and kind('ET06', 'Com-Soft-Microsoft', '') is None
     main(sys.argv[1:])
