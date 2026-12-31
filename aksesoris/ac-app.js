@@ -43,11 +43,12 @@
   const UL = () => (SC().unit === 'T' ? 'TSH' : 'Store'), UW = () => (SC().unit === 'T' ? 'TSH' : 'toko');
   const area = (p) => (p.tsh !== 'SEMUA' ? p.tsh : p.ter !== 'SEMUA' ? p.ter : 'Region 4');
   const totL = (p) => 'Total ' + area(p), totN = (n) => `Total (${n} ${UW()})`;
-  // baris data: acc*.json + acc_r4*.json (tanggal+store yang sudah ada di acc.json tidak diambil dari r4); unit 'T' = store dijumlah ke TSH-nya
-  const RC = {}; let HAVE = null;
+  // baris data: acc*.json + acc_r4*.json (tanggal+store yang sudah ada di file 11 store itu sendiri tidak diambil dari r4); unit 'T' = store dijumlah ke TSH-nya
+  // per dataset (31 Des): file 11 store yang belum ikut di-update (atau tidak ada, mis. type) diisi dari r4
+  const RC = {};
   const RS = (id) => { const u = SC().unit, k = id + u; if (RC[k]) return RC[k]; const m = meta(); if (!m) return [];
-    HAVE = HAVE || new Set((dash.data('acc').data || []).map((r) => r.date + '|' + r.code));
-    let rs = (dash.data(id).data || []).concat((dash.data(id + '_r4').data || []).filter((r) => r && !HAVE.has(r.date + '|' + r.code))).filter((r) => r && r.date && m[r.code]);
+    const own = dash.data(id).data || [], have = new Set(own.map((r) => r.date + '|' + r.code));
+    let rs = own.concat((dash.data(id + '_r4').data || []).filter((r) => r && !have.has(r.date + '|' + r.code))).filter((r) => r && r.date && m[r.code]);
     if (u === 'T') rs = rs.map((r) => Object.assign({}, r, { code: 'T:' + m[r.code].tsh }));
     if (u === 'T' && id === 'acc') { const g = {}; rs.forEach((r) => { const o = (g[r.date + '|' + r.code] = g[r.date + '|' + r.code] || { date: r.date, code: r.code });
       Object.keys(r).forEach((f) => { if (typeof r[f] === 'number') o[f] = (o[f] || 0) + r[f]; }); }); rs = Object.values(g); }
@@ -294,7 +295,7 @@
   dash.draw('pensub', (el) => { const d = data(); if (!d) return; const p = P(); el.textContent = `1–${+p.day.slice(8)} ${BLN[+d.month.slice(5) - 1]} · % = per qty iPhone · AR AirPods = AirPods ÷ iPhone (standar 12%) · AR lain = total acc device itu ÷ qty device`; });
 
   // ---------- Produktivitas ERO (MTD s/d tanggal terpilih)
-  let eroSort = 'ar';
+  let eroSort = 'ar'; const ERO_MIN = 10;
   document.addEventListener('click', (ev) => { const th = ev.target.closest && ev.target.closest('[data-erosort]'); if (th) { eroSort = th.getAttribute('data-erosort'); dash.draw('ero'); } });
   dash.draw('ero', (el) => { const d = data(); if (!d) return; const p = P(); if (p.unit === 'T') { el.innerHTML = '<p class="ac-empty">Pilih satu TSH di filter atas untuk melihat per ERO.</p>'; return; } const E = {};
     RS('ero').forEach((r) => { if (!r.date.startsWith(d.month) || r.date > p.day || !inScope(r.code, p) || !NAMES[r.code]) return;
@@ -306,8 +307,11 @@
     // dikelompokkan per store (permintaan Adee 30 Des): baris store = total store, ERO di bawahnya; store & ERO ikut urutan kolom terpilih
     const G = {}; rs.forEach((o) => { (G[o.code] = G[o.code] || { m: z(), t: z(), e: [] }).e.push(o); add(G[o.code].m, o.m); add(G[o.code].t, o.t); });
     const groups = Object.entries(G).sort((a, b) => val[eroSort](b[1]) - val[eroSort](a[1]));
+    // peringkat #1–#3 AR & SOB% (seperti Bolttech): semua ERO di filter, min. ERO_MIN device MTD, seri -> device lebih banyak
+    const rk = (f) => { const r = new Map(); rs.filter((o) => o.m.dev >= ERO_MIN && f(o.m) != null).sort((a, b) => f(b.m) - f(a.m) || b.m.dev - a.m.dev).slice(0, 3).forEach((o, i) => r.set(o, i + 1)); return r; };
+    const RA = rk(ar), RB = rk(sob), badge = (n) => (n ? ` <span class="ac-rk r${n}" title="Peringkat ${n} (min. ${ERO_MIN} device)">#${n}</span>` : '');
     const row = (lead, o, cls_) => `<tr${cls_ ? ` class="${cls_}"` : ''}><td class="l">${lead}</td><td>${int(o.m.dev)}</td><td>${int(o.m.acc_q)}</td>` +
-      `<td class="ac-b ${cls(ar(o.m), 'ar')}">${pct(ar(o.m), 0)}</td><td>${rp(o.m.acc_v)}</td><td class="ac-b ${cls(sob(o.m), 'sob')}">${pct(sob(o.m))}</td><td>${o.t.acc_v ? rp(o.t.acc_v) : '–'}</td><td class="${cls(ar(o.t), 'ar')}">${pct(ar(o.t), 0)}</td></tr>`;
+      `<td class="ac-b ${cls(ar(o.m), 'ar')}">${pct(ar(o.m), 0)}${badge(RA.get(o))}</td><td>${rp(o.m.acc_v)}</td><td class="ac-b ${cls(sob(o.m), 'sob')}">${pct(sob(o.m))}${badge(RB.get(o))}</td><td>${o.t.acc_v ? rp(o.t.acc_v) : '–'}</td><td class="${cls(ar(o.t), 'ar')}">${pct(ar(o.t), 0)}</td></tr>`;
     const T = { m: z(), t: z() }; rs.forEach((o) => { add(T.m, o.m); add(T.t, o.t); });
     el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">${UL()} / ERO</th>${th('Device', 'dev')}${th('Acc', 'acc_q')}${th('AR Acc', 'ar')}${th('Nilai Acc', 'acc_v')}${th('SOB%', 'sob')}${th('Acc ' + LD(), 'tv')}<th>AR ${LD()}</th></tr></thead><tbody>` +
       groups.map(([c, g]) => row(`<span class="bv-store">${esc(NAMES[c])}</span>`, g, 'op-subtot') +
@@ -374,17 +378,42 @@
       `</tbody><tfoot><tr class="tot"><td class="l">Total ${esc(c)} (${keys.length} SKU)</td><td>${int(keys.reduce((t, k) => t + g[k].q, 0))}</td><td>${rp(tot)}</td><td>100%</td><td>${int(Object.values(T).reduce((t, x) => t + x.q, 0))}</td></tr></tfoot></table>`; });
   dash.draw('skutitle', (el) => { el.firstChild.textContent = 'SKU terlaris: ' + curCat(); });
   // ---------- struk device tanpa Acc per ERO (bahan coaching), per store, urut jumlah device only
-  dash.draw('dvo', (el) => { const d = data(); if (!d) return; const p = P(); if (p.unit === 'T') { el.innerHTML = '<p class="ac-empty">Pilih satu TSH di filter atas untuk melihat per ERO.</p>'; return; }
+  // TSH = Semua: baris per TSH (dikelompokkan territory), tanpa ERO; satu TSH: per store + ERO di bawahnya
+  // tanpa Acc = device only + device dengan VAS saja (struk device yang tidak berisi Acc sama sekali)
+  const DK = ['td', 'dvo', 'dva', 'd12', 'd3', 'gold'];
+  dash.draw('dvo', (el) => { const d = data(); if (!d) return; const p = P();
     const rows = RS('trx').filter((r) => r.date.startsWith(d.month) && r.date <= p.day && inScope(r.code, p) && NAMES[r.code]);
-    const G = {}; rows.forEach((r) => { const g = (G[r.code] = G[r.code] || { o: {}, e: {} }); [g.o, (g.e[r.ero] = g.e[r.ero] || {})].forEach((o) => ['td', 'dvo', 'd12', 'd3', 'gold'].forEach((k) => { o[k] = (o[k] || 0) + (r[k] || 0); })); });
-    const groups = Object.entries(G).filter(([, g]) => g.o.td > 0).sort((a, b) => b[1].o.dvo - a[1].o.dvo);
+    const G = {}; rows.forEach((r) => { const g = (G[r.code] = G[r.code] || { o: {}, e: {} }); [g.o, (g.e[r.ero] = g.e[r.ero] || {})].forEach((o) => DK.forEach((k) => { o[k] = (o[k] || 0) + (r[k] || 0); })); });
+    const groups = Object.entries(G).filter(([, g]) => g.o.td > 0).sort((a, b) => div(b[1].o.dvo + b[1].o.dva, b[1].o.td) - div(a[1].o.dvo + a[1].o.dva, a[1].o.td));
     if (!groups.length) { el.innerHTML = '<p class="ac-empty">Belum ada struk device.</p>'; return; }
-    const row = (lead, o, c_) => { const r = div(o.dvo, o.td); return `<tr${c_ ? ` class="${c_}"` : ''}><td class="l">${lead}</td><td>${int(o.td)}</td><td class="ac-tdvo">${int(o.dvo)}</td><td class="ac-b">${pct(r, 0)}</td><td>${int((o.d12 || 0) + (o.d3 || 0))}</td><td class="ac-tgold">${int(o.gold)}</td></tr>`; };
-    const T = {}; groups.forEach(([, g]) => ['td', 'dvo', 'd12', 'd3', 'gold'].forEach((k) => { T[k] = (T[k] || 0) + g.o[k]; }));
-    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">${UL()} / ERO</th><th>Struk device</th><th>Device only</th><th>% device only</th><th>Device + Acc</th><th>Golden</th></tr></thead><tbody>` +
-      groups.map(([c, g]) => row(`<span class="bv-store">${esc(NAMES[c])}</span>`, g.o, 'op-subtot') + Object.entries(g.e).filter(([, o]) => o.td > 0).sort((a, b) => b[1].dvo - a[1].dvo || b[1].td - a[1].td)
-        .map(([n, o], i) => row(`<span class="bv-store ac-ero" title="${esc(n)}">${i + 1}. ${esc(n)}</span>`, o)).join('')).join('') +
-      `</tbody>${groups.length > 1 ? `<tfoot>${row(totN(groups.length), T, 'tot')}</tfoot>` : ''}</table>`; });
+    const row = (lead, o, c_) => { const na = (o.dvo || 0) + (o.dva || 0); return `<tr${c_ ? ` class="${c_}"` : ''}><td class="l">${lead}</td><td>${int(o.td)}</td><td class="ac-tdvo">${int(na)}</td><td class="ac-b">${pct(div(na, o.td), 0)}</td><td>${int(o.dvo)}</td><td>${int(o.dva)}</td><td>${int((o.d12 || 0) + (o.d3 || 0))}</td><td class="ac-tgold">${int(o.gold)}</td></tr>`; };
+    const sum = (list) => { const T = {}; list.forEach((o) => DK.forEach((k) => { T[k] = (T[k] || 0) + (o[k] || 0); })); return T; };
+    const head = `<table class="bv-tbl"><thead><tr><th class="l">${UL()}${p.unit === 'T' ? '' : ' / ERO'}</th><th>Struk device</th><th>Tanpa Acc</th><th>% tanpa Acc</th><th>Device only</th><th>Device + VAS</th><th>Device + Acc</th><th>Golden</th></tr></thead><tbody>`;
+    const body = p.unit === 'T'
+      ? bands(groups, ([c]) => c, ([c, g]) => row(`<span class="bv-store">${esc(NAMES[c])}</span>`, g.o), (t, gs) => row(esc(t), sum(gs.map(([, g]) => g.o)), 'tot bv-subt'))
+      : groups.map(([c, g]) => row(`<span class="bv-store">${esc(NAMES[c])}</span>`, g.o, 'op-subtot') + Object.entries(g.e).filter(([, o]) => o.td > 0).sort((a, b) => b[1].dvo + b[1].dva - a[1].dvo - a[1].dva || b[1].td - a[1].td)
+        .map(([n, o], i) => row(`<span class="bv-store ac-ero" title="${esc(n)}">${i + 1}. ${esc(n)}</span>`, o)).join('')).join('');
+    el.innerHTML = head + body + `</tbody>${groups.length > 1 ? `<tfoot>${row(totL(p), sum(groups.map(([, g]) => g.o)), 'tot')}</tfoot>` : ''}</table>`; });
+
+  // ---------- AR Acc per tipe device (acc di struk yang sama ikut tipe device terbanyak di struk itu; acc tanpa device terpisah)
+  const DT = [['iPhone', 'iPhone'], ['iPad', 'iPad'], ['Mac', 'Mac'], ['lain', 'Device lain']], LAIN = ['HP lain', 'Tablet lain', 'Laptop lain'];
+  const tz = () => ({ iPhone: { dev: 0, acc: 0, accv: 0, trx: 0, trxa: 0 }, iPad: { dev: 0, acc: 0, accv: 0, trx: 0, trxa: 0 }, Mac: { dev: 0, acc: 0, accv: 0, trx: 0, trxa: 0 }, lain: { dev: 0, acc: 0, accv: 0, trx: 0, trxa: 0 }, nd: { acc: 0, accv: 0 } });
+  const tadd = (o, r) => { const k = r.type === 'Tanpa device' ? 'nd' : LAIN.includes(r.type) ? 'lain' : r.type, x = o[k]; if (!x) return o; Object.keys(x).forEach((f) => { x[f] += r[f] || 0; }); return o; };
+  const tmerge = (list) => list.reduce((o, t) => { Object.keys(o).forEach((k) => Object.keys(o[k]).forEach((f) => { o[k][f] += t[k][f]; })); return o; }, tz());
+  dash.draw('dtype', (el) => { const d = data(); if (!d) return; const p = P(); const S = {};
+    RS('type').forEach((r) => { if (r.date.startsWith(d.month) && r.date <= p.day && inScope(r.code, p) && NAMES[r.code]) tadd((S[r.code] = S[r.code] || tz()), r); });
+    const codes = Object.keys(S); if (!codes.length) { el.innerHTML = '<p class="ac-empty">Data tipe device belum ada untuk periode ini.</p>'; return; }
+    const showLain = codes.some((c) => S[c].lain.dev > 0), cols = DT.filter(([k]) => k !== 'lain' || showLain);
+    const tot = (o) => { const dv = cols.reduce((t, [k]) => t + o[k].dev, 0), ac = cols.reduce((t, [k]) => t + o[k].acc, 0) + o.nd.acc; return div(ac, dv); };
+    const row = (lead, o, c_) => `<tr${c_ ? ` class="${c_}"` : ''}><td class="l">${lead}</td>` + cols.map(([k]) => { const x = o[k];
+      return `<td>${int(x.dev)}</td><td>${int(x.acc)}</td><td class="ac-b">${pct(div(x.acc, x.dev), 0)}</td><td class="ac-mut">${pct(div(x.trxa, x.trx), 0)}</td>`; }).join('') +
+      `<td>${int(o.nd.acc)}</td><td class="ac-b ${cls(tot(o), 'ar')}">${pct(tot(o), 0)}</td></tr>`;
+    codes.sort((a, b) => (div(S[b].iPhone.acc, S[b].iPhone.dev) ?? -1) - (div(S[a].iPhone.acc, S[a].iPhone.dev) ?? -1));
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l" rowspan="2">${UL()}</th>${cols.map(([, l]) => `<th class="ac-grp" colspan="4">${l}</th>`).join('')}<th class="ac-grp" colspan="2">Semua</th></tr>` +
+      `<tr>${cols.map(() => '<th>Device</th><th>Acc</th><th>AR</th><th>Struk ber-Acc</th>').join('')}<th>Acc tanpa device</th><th>AR Acc</th></tr></thead><tbody>` +
+      bands(codes, (c) => c, (c) => row(`<span class="bv-store">${esc(NAMES[c])}</span>`, S[c]), (t, g) => row(esc(t), tmerge(g.map((c) => S[c])), 'tot bv-subt')) +
+      `</tbody>${codes.length > 1 ? `<tfoot>${row(totL(p), tmerge(codes.map((c) => S[c])), 'tot')}</tfoot>` : ''}</table>`; });
+  dash.draw('dtypesub', (el) => { const d = data(); if (!d) return; const p = P(); el.textContent = `1–${+p.day.slice(8)} ${BLN[+d.month.slice(5) - 1]} · AR = acc di struk device itu ÷ qty device · struk ber-Acc = % struk device itu yang berisi Acc · acc tanpa device dihitung di AR total saja · urut AR iPhone`; });
 
   // ---------- bulan ini vs bulan lalu (periode sama: tanggal 1 s/d last day)
   const prevMonth = (m) => { const y = +m.slice(0, 4), mo = +m.slice(5, 7); return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, '0')}`; };

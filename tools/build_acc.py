@@ -29,6 +29,9 @@ Kategori dari kode item_group (4 huruf awal) + item_group_desc:
     OUT_sku.json  {rows: [{date, code, cat, sku, q, v}]}  aksesori per SKU (article_description)
     OUT_model.json {rows: [{date, code, model, ip, trx, case, tg, chg, pb}]}  per model iPhone: ip = qty iPhone, trx = struk,
                   case/tg/chg/pb = qty acc kategori itu di struk yang sama (struk dengan >1 model: acc ke model terbanyak)
+    OUT_type.json {rows: [{date, code, type, dev, acc, accv, trx, trxa}]}  AR Acc per tipe device (sejak 31 Des): acc di struk ikut tipe
+                  device terbanyak di struk itu (iPhone/iPad/Mac, non-Apple = 'HP lain'/'Tablet lain'/'Laptop lain'), struk tanpa device = 'Tanpa device';
+                  dev = qty tipe itu, trx/trxa = struk tipe itu / yang berisi acc. Jumlah acc & dev semua tipe = acc_q & dev store.
     OUT_pair.json {rows: [{date, code, a, b, n}]}  pasangan barang dalam satu struk (kategori acc + iPhone/iPad/Mac/AirPods/Apple Watch),
                   n = jumlah struk berisi keduanya
   t12/t24/t36 = qty TecPro (brand Tecprotec / Samsung Care Plus) per durasi, aturan dur() sama dengan Bolttech
@@ -186,7 +189,7 @@ def read(path):
         name = (r.get('sales_name') or '').strip() or '(tanpa nama)'
         e = ero.setdefault((d, code, name), {'date': d, 'code': code, 'ero': name, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0})
         o['omset'] += v; e['omset'] += v
-        t = pos.setdefault((d, code, (r.get('pos_number') or '').strip()), {'ero': {}, 'dev': 0, 'acc': 0, 'vas': 0, 'v': 0, 'models': {}, 'cats': {}, 'items': set()})
+        t = pos.setdefault((d, code, (r.get('pos_number') or '').strip()), {'ero': {}, 'dev': 0, 'acc': 0, 'vas': 0, 'v': 0, 'models': {}, 'cats': {}, 'items': set(), 'types': {}, 'accv': 0})
         t['v'] += v; t['ero'][name] = t['ero'].get(name, 0) + v
         if (r.get('item_group') or '')[:4] in ('ET10', 'ET18'): t['vas'] += q
         if (r.get('brand_name') or '').strip() in ('Tecprotec', 'Samsung Care Plus'):
@@ -201,9 +204,10 @@ def read(path):
             if it: t['items'].add(it)
         if k == 'dev':
             o['dev'] += q; e['dev'] += q; t['dev'] += q
+            ty = dtype((r.get('item_group') or '')[:4], r.get('brand_name') or ''); t['types'][ty] = t['types'].get(ty, 0) + q
             if (r.get('item_group') or '')[:4] == 'ET01' and 'IPHONE' in art.upper(): mo = model(art); t['models'][mo] = t['models'].get(mo, 0) + q  # per model iPhone saja (store Erafone jual Android)
         elif k == 'acc':
-            o['acc_q'] += q; o['acc_v'] += v; e['acc_q'] += q; e['acc_v'] += v; t['acc'] += q
+            o['acc_q'] += q; o['acc_v'] += v; e['acc_q'] += q; e['acc_v'] += v; t['acc'] += q; t['accv'] += v
             b = (r.get('brand_name') or '').strip() or 'Lainnya'
             c = cat(desc, r.get('article_description') or '')
             if c == 'DJI': b = dji_line(r.get('article_description') or '')
@@ -225,7 +229,25 @@ def read(path):
         for i in range(len(its)):
             for j in range(i + 1, len(its)):
                 y = pair.setdefault((d, code, its[i], its[j]), {'date': d, 'code': code, 'a': its[i], 'b': its[j], 'n': 0}); y['n'] += 1
-    return out, ero, mix, trx_rows(pos), sku, mod, pair
+    return out, ero, mix, trx_rows(pos), sku, mod, pair, type_rows(pos)
+
+
+def dtype(group, brand):
+    apple = brand.strip().upper() == 'APPLE'
+    return {'ET01': ('iPhone', 'HP lain'), 'ET03': ('iPad', 'Tablet lain'), 'ET05': ('Mac', 'Laptop lain')}[group][0 if apple else 1]
+
+
+def type_rows(pos):
+    res = {}
+    for (d, code, _), t in pos.items():
+        tys = {k: q for k, q in t['types'].items() if q}
+        if not tys and not t['acc']: continue
+        top = max(tys, key=tys.get) if tys and t['dev'] > 0 else 'Tanpa device'
+        for ty in set(tys) | {top}:
+            o = res.setdefault((d, code, ty), {'date': d, 'code': code, 'type': ty, 'dev': 0, 'acc': 0, 'accv': 0, 'trx': 0, 'trxa': 0})
+            o['dev'] += tys.get(ty, 0)
+            if ty == top: o['acc'] += t['acc']; o['accv'] += t['accv']; o['trx'] += 1; o['trxa'] += t['acc'] > 0
+    return res
 
 
 TRX = ('trx', 'td', 'dvo', 'ao', 'd12', 'd3', 'dva', 'vo', 'gold', 'accd', 'devq', 'dvo_v', 'gold_v')
@@ -266,7 +288,7 @@ def save(path, rows, keys):
 def main(a):
     out = a.pop(0)
     side = lambda base, sfx: base[:-5] + sfx + '.json' if base.endswith('.json') else base + sfx
-    KEYS = {'': ('date', 'code'), '_ero': ('date', 'code', 'ero'), '_mix': ('date', 'code', 'cat', 'brand'), '_trx': ('date', 'code', 'ero'), '_sku': ('date', 'code', 'cat', 'sku'), '_model': ('date', 'code', 'model'), '_pair': ('date', 'code', 'a', 'b')}
+    KEYS = {'': ('date', 'code'), '_ero': ('date', 'code', 'ero'), '_mix': ('date', 'code', 'cat', 'brand'), '_trx': ('date', 'code', 'ero'), '_sku': ('date', 'code', 'cat', 'sku'), '_model': ('date', 'code', 'model'), '_pair': ('date', 'code', 'a', 'b'), '_type': ('date', 'code', 'type')}
     sets = {sfx: {} for sfx in KEYS}
     peta = None
     if a and a[0] == '--stores':
@@ -312,6 +334,9 @@ if __name__ == '__main__':
     PER[:] = [('', {'A'}), ('2027-01-01', {'B'})]
     assert allowed('A', '2026-12-31') and not allowed('A', '2027-01-02') and allowed('B', '2027-01-01') and not allowed('B', '2026-12-30')
     PER[:] = []
+    _y = type_rows({('d', 'X', '1'): {'types': {'iPhone': 1, 'iPad': 2}, 'dev': 3, 'acc': 4, 'accv': 9}, ('d', 'X', '2'): {'types': {}, 'dev': 0, 'acc': 1, 'accv': 2}})
+    assert _y[('d', 'X', 'iPad')]['acc'] == 4 and _y[('d', 'X', 'iPhone')]['dev'] == 1 and _y[('d', 'X', 'iPhone')]['acc'] == 0 and _y[('d', 'X', 'Tanpa device')]['acc'] == 1
+    assert dtype('ET01', 'APPLE') == 'iPhone' and dtype('ET03', 'SAMSUNG') == 'Tablet lain'
     assert iso('11/1/2026') == '2026-11-01' and iso('2026-12-29') == '2026-12-29'
     assert kind('ET10', 'RepCont-TecProtec', '') is None and kind('ET06', 'Com-Soft-Microsoft', '') is None
     main(sys.argv[1:])
