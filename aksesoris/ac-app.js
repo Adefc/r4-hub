@@ -46,7 +46,7 @@
   // baris data: acc*.json + acc_r4*.json (tanggal+store yang sudah ada di file 11 store itu sendiri tidak diambil dari r4); unit 'T' = store dijumlah ke TSH-nya
   // per dataset (31 Des): file 11 store yang belum ikut di-update (atau tidak ada, mis. type) diisi dari r4
   const RC = {};
-  const RS = (id) => { const u = SC().unit, k = id + u; if (RC[k]) return RC[k]; const m = meta(); if (!m) return [];
+  const RS = (id, u0) => { const u = u0 || SC().unit, k = id + u; if (RC[k]) return RC[k]; const m = meta(); if (!m) return [];
     const own = dash.data(id).data || [], have = new Set(own.map((r) => r.date + '|' + r.code));
     const r4 = dash.data(id + '_r4').data || [], ix = id === 'acc' ? new Map(r4.map((r) => [r.date + '|' + r.code, r])) : null;
     // acc.json lama tidak punya kolom penetrasi (ip, c_ori, …) sebelum 30 Des: kolom yang tidak ada diisi dari acc_r4 tanggal & store yang sama
@@ -508,4 +508,145 @@
     const cs = Object.keys(S).sort((a, b) => key(S[b]) - key(S[a])); const T = [z(), z(), z()]; cs.forEach((c) => S[c].forEach((x, i) => add(T[i], x)));
     el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l" rowspan="2">${UL()}</th><th class="ac-grp" colspan="4">AR Acc</th><th class="ac-grp" colspan="4">SOB% Acc</th></tr><tr>${lb.map((l) => `<th>${l}</th>`).join('')}<th>Δ ${lb[2]}</th>${lb.map((l) => `<th>${l}</th>`).join('')}<th>Δ ${lb[2]}</th></tr></thead><tbody>` +
       bands(cs, (c) => c, (c) => `<tr><td class="l"><span class="bv-store">${esc(NAMES[c])}</span></td>${cells(S[c])}</tr>`, (t, g) => { const G = [z(), z(), z()]; g.forEach((c) => S[c].forEach((x, i) => add(G[i], x))); return `<tr${BAND}><td class="l">${esc(t)}</td>${cells(G)}</tr>`; }) + `</tbody>${cs.length > 1 ? `<tfoot><tr class="tot"><td class="l">${totN(cs.length)}</td>${cells(T)}</tr></tfoot>` : ''}</table>`; });
+
+  // ---------- Review ala deck "AR ACC, VAS, dan SOB Performance Region 4" (contoh W39, permintaan Adee 1 Jan 2027)
+  // LOB = jenis store dari nama store; AR VAS = (TecPro/Samsung Care Plus + kartu operator) ÷ device (kolom tp, op dari build_acc.py).
+  // Tabel gabungan (region, territory, TSH, LOB head) mulai tanggal pertama data semua store R4 (acc_r4, 1 Des 2026); store sendiri pakai semua datanya.
+  const LOBS = ['Erafone', 'iBox', 'NASA', 'Xiaomi', 'Huawei'];
+  const lobOf = (name, code) => { const n = String(name || '').toUpperCase();
+    if (/^IBOX/.test(n)) return 'iBox'; if (/^(SES|SAMSUNG|SPS|SEP|SPP)\b/.test(n)) return 'NASA'; if (/^(HUAWEI|HONOR)\b/.test(n)) return 'Huawei';
+    if (/^(XIAOMI|MI)\b/.test(n)) return 'Xiaomi'; if (/^(ERAFONE|MEGASTORE)\b/.test(n)) return 'Erafone';
+    return n === code ? { X: 'iBox', S: 'NASA', E: 'Erafone', F: 'Erafone', M: 'Erafone' }[code[0]] || null : null; }; // XL Center, Marshall: tidak ikut
+  // shortcut: kelas brand Acc ditebak dari nama brand (Apple, Samsung, C Brand = brand HP China); 3rd Party / Lifestyle / Private Label menunggu daftar brand dari Adee
+  const CB = new Set(['XIAOMI', 'HUAWEI', 'OPPO', 'VIVO', 'REALME', 'INFINIX', 'TECNO', 'HONOR', 'ITEL', 'IQOO', 'ZTE', 'MOTOROLA', 'REDMI', 'POCO', 'ONEPLUS']);
+  const CLS = ['Apple', 'Samsung', 'C Brand', 'Lainnya'];
+  const clsOf = (b) => { const u = String(b || '').toUpperCase(); return u === 'APPLE' ? 'Apple' : u === 'SAMSUNG' ? 'Samsung' : CB.has(u) ? 'C Brand' : 'Lainnya'; };
+  const HEADS = ['Deni Agus Halim', 'Fajar Fadhillah', 'Nanang Khotib', 'Syahrir'];
+  let SIc = null; const SI = () => { if (SIc) return SIc; const rs = dash.data('stores').data || []; if (!rs.length) return {};
+    SIc = {}; rs.forEach((r) => { SIc[r.code] = { lob: lobOf(r.name, r.code), head: r.lob, ter: r.ter, tsh: r.tsh }; }); return SIc; };
+  const rvZ = () => ({ acc_q: 0, acc_v: 0, dev: 0, omset: 0, vas: 0 });
+  const rvAdd = (o, r) => { add(o, r); o.vas += r.vas != null ? r.vas : (r.tp || 0) + (r.op || 0); return o; };
+  const vas = (o) => div(o.vas, o.dev);
+  let RVs = null, RVr = null;
+  const rvRows = () => { const s = RS('acc', 'S'), si = SI(); if (s !== RVs) { RVs = s; RVr = s.filter((r) => si[r.code] && si[r.code].lob); } return RVr; };
+  let AFs = null, AF = '9999';
+  const aggFrom = () => { const d = dash.data('acc_r4').data || []; if (d !== AFs) { AFs = d; AF = d.reduce((m, r) => (r && r.date && r.date < m ? r.date : m), '9999'); } return AF; };
+  const dayAdd = (x, n) => { const t = new Date(x + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  const monday = (x) => dayAdd(x, -((new Date(x + 'T00:00:00Z').getUTCDay() + 6) % 7));
+  const span = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+  // periode: bulan (mulai bulan data R4) dan n minggu ISO terakhir s/d last day; from dipotong ke awal data (agg) bila diminta
+  const rvMonths = (p, agg) => { const f = agg ? aggFrom() : '2000-01-01', out = []; let m = (agg ? f : rvRows().reduce((a, r) => (r.date < a ? r.date : a), p.day)).slice(0, 7);
+    while (m <= p.day.slice(0, 7)) { const y = +m.slice(0, 4), mo = +m.slice(5, 7), dim = new Date(y, mo, 0).getDate(), end = m + '-' + String(dim).padStart(2, '0');
+      out.push({ from: (m + '-01') < f ? f : m + '-01', to: end < p.day ? end : p.day, label: BLN[mo - 1], dim, full: end <= p.day });
+      m = mo === 12 ? y + 1 + '-01' : y + '-' + String(mo + 1).padStart(2, '0'); } return out; };
+  const rvWeeks = (p, n, agg) => { const f = agg ? aggFrom() : '2000-01-01', ms = []; for (let m = monday(p.day); ms.length < n && dayAdd(m, 6) >= f; m = dayAdd(m, -7)) ms.unshift(m);
+    return ms.map((m) => { const from = m < f ? f : m, to = dayAdd(m, 6) < p.day ? dayAdd(m, 6) : p.day;
+      return { from, to, days: span(from, to), full: from === m && to === dayAdd(m, 6), label: 'W' + isoWeek(m), sub: `${tgl(from)}–${tgl(to)}` }; }); };
+  // satu lintasan data: jumlah per kunci untuk rentang tanggal; keyOf(code) boleh mengembalikan array kunci
+  const rvSum = (from, to, keyOf) => { const o = {}, si = SI(); rvRows().forEach((r) => { if (r.date < from || r.date > to) return;
+    const k = keyOf(r.code, si[r.code]); if (k == null) return; (Array.isArray(k) ? k : [k]).forEach((kk) => { if (kk != null) rvAdd((o[kk] = o[kk] || rvZ()), r); }); }); return o; };
+  const inTer = (c, p) => { const x = SI()[c]; return !!x && (p.ter === 'SEMUA' || x.ter === p.ter); };
+  const areaT = (p) => (p.ter === 'SEMUA' ? 'Region 4' : p.ter);
+  const mtdR = (p) => ({ from: (p.day.slice(0, 8) + '01') < aggFrom() ? aggFrom() : p.day.slice(0, 8) + '01', to: p.day });
+  const lobsIn = (o) => LOBS.filter((l) => o['R|' + l] && o['R|' + l].dev > 0); // LOB tanpa device (mis. Xiaomi belum ada di file) disembunyikan
+  const lobHead = (first, lobs, sub) => `<tr><th class="l" rowspan="2">${first}</th>${lobs.map((l) => `<th class="ac-grp rv-${l}" colspan="${sub.length}">${l.toUpperCase()}</th>`).join('')}</tr><tr>${lobs.map(() => sub.map((x) => `<th>${x}</th>`).join('')).join('')}</tr>`;
+  const low = (v, ref) => (v != null && ref != null && v < ref ? ' class="ac-fail"' : ''); // pink = di bawah angka Region 4 LOB itu (belum ada standar per LOB)
+  const c3 = (o, ref) => (!o || (!o.dev && !o.omset) ? '<td class="ac-nil">–</td>'.repeat(3)
+    : `<td${low(ar(o), ref && ar(ref))}>${pct(ar(o), 0)}</td><td${low(vas(o), ref && vas(ref))}>${pct(vas(o), 0)}</td><td${low(sob(o), ref && sob(ref))}>${pct(sob(o))}</td>`);
+  const grouped = (names, terOf, rowFn, bandFn, p) => { if (p.ter !== 'SEMUA') return names.map(rowFn).join('');
+    return TER_ORDER.concat([...new Set(names.map(terOf))].filter((t) => !TER_ORDER.includes(t))).map((t) => { const g = names.filter((n) => terOf(n) === t); return g.length ? g.map(rowFn).join('') + bandFn(t, g) : ''; }).join(''); };
+  const tshTer = (t) => (META && META['T:' + t] ? META['T:' + t].ter : '');
+
+  dash.draw('rvsub', (el) => { if (!base()) return; const p = P(), m = mtdR(p);
+    el.textContent = `${tgl(m.from)}–${tgl(m.to)} · AR Acc = acc (tanpa AirPods & Apple Watch) ÷ device · AR VaS = (TecPro + kartu operator) ÷ device · SoB Acc = nilai acc ÷ omset (excl. tax) · tabel Region/territory = semua store, tabel TSH & grafik ikut Territory, daftar store ikut Territory, TSH & Store`; });
+  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-rvp],[data-rvb]'); if (!b) return;
+    dash.setParams(b.hasAttribute('data-rvp') ? { rvp: b.getAttribute('data-rvp') } : { rvb: b.getAttribute('data-rvb') }); });
+  dash.draw('rvpbtn', (el) => { const v = dash.params().rvp === 'w' ? 'w' : 'm'; el.querySelectorAll('[data-rvp]').forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-rvp') === v ? 'true' : 'false')); });
+
+  // grafik tren per LOB (bulanan / mingguan) + tabel angkanya
+  const RVM = [['ar', 'AR Acc', ar, 0], ['vas', 'AR VaS', vas, 0], ['sob', 'SoB Acc', sob, 1]];
+  const rvPer = (p) => (dash.params().rvp === 'w' ? rvWeeks(p, 4, true) : rvMonths(p, true));
+  const rvTrend = (p) => { const per = rvPer(p), all = rvSum(aggFrom(), p.day, (c, x) => 'R|' + x.lob), lobs = lobsIn(all);
+    return { per, lobs, S: per.map((q) => rvSum(q.from, q.to, (c, x) => (inTer(c, p) ? x.lob : null))) }; };
+  dash.draw('rvchart', (el) => { if (!base()) return; const p = P(), k = el.getAttribute('data-k'), [, label, f, dd] = RVM.find((x) => x[0] === k), t = rvTrend(p);
+    const W = Math.max(280, el.clientWidth || 320), H = 170, L = 40, R = 14, T = 12, B = 24, n = t.per.length;
+    const vals = t.lobs.map((l) => t.S.map((o) => (o[l] ? f(o[l]) : null))), mx = Math.max(0.01, ...vals.flat().filter((v) => v != null)) * 1.15;
+    const X = (i) => (n < 2 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (n - 1)), Y = (v) => T + (H - T - B) * (1 - v / mx);
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" class="ac-chart" role="img" aria-label="${label} per LOB">`;
+    [0, mx / 2, mx / 1.15].forEach((v) => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="ac-grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ac-ax">${pct(v, 0)}</text>`; });
+    t.per.forEach((q, i) => { s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" class="ac-ax">${q.label}</text>`; });
+    t.lobs.forEach((l, j) => { const pts = vals[j].map((v, i) => (v == null ? null : [X(i), Y(v)])).filter(Boolean);
+      if (pts.length > 1) s += `<polyline class="rv-ln rv-s-${l}" fill="none" stroke-width="2.5" points="${pts.map((x) => x.join(',')).join(' ')}"/>`;
+      pts.forEach(([x, y]) => { s += `<circle class="rv-s-${l}" cx="${x}" cy="${y}" r="3.5"/>`; }); });
+    el.innerHTML = s + '</svg>'; });
+  dash.draw('rvtrend', (el) => { if (!base()) return; const p = P(), t = rvTrend(p), per = t.per;
+    const head = `<tr><th class="l" rowspan="2">LOB · ${esc(areaT(p))}</th>${RVM.map(([, l]) => `<th class="ac-grp" colspan="${per.length}">${l}</th>`).join('')}</tr><tr>${RVM.map(() => per.map((q) => `<th>${q.label}${q.full ? '' : `<small class="ac-wk">${q.sub || 's/d ' + tgl(q.to)}</small>`}</th>`).join('')).join('')}</tr>`;
+    el.innerHTML = `<table class="bv-tbl"><thead>${head}</thead><tbody>${t.lobs.map((l) => `<tr><td class="l"><span class="rv-dot rv-s-${l}"></span>${l.toUpperCase()}</td>${RVM.map(([, , f, dd]) => t.S.map((o) => `<td>${o[l] ? pct(f(o[l]), dd) : '–'}</td>`).join('')).join('')}</tr>`).join('')}</tbody></table>`; });
+
+  // Region 4 & territory per LOB (selalu semua store, seperti halaman 2 deck)
+  dash.draw('rvlob', (el) => { if (!base()) return; const p = P(), m = mtdR(p), o = rvSum(m.from, m.to, (c, x) => ['R|' + x.lob, x.ter + '|' + x.lob]), lobs = lobsIn(o);
+    const ters = TER_ORDER.filter((t) => lobs.some((l) => o[t + '|' + l]));
+    el.innerHTML = `<table class="bv-tbl"><thead>${lobHead('Area', lobs, ['AR Acc', 'AR VaS', 'SoB Acc'])}</thead><tbody>` +
+      ters.map((t) => `<tr><td class="l">${esc(t)}</td>${lobs.map((l) => c3(o[t + '|' + l], o['R|' + l])).join('')}</tr>`).join('') +
+      `</tbody><tfoot><tr class="tot"><td class="l">Region 4</td>${lobs.map((l) => c3(o['R|' + l])).join('')}</tr></tfoot></table>`; });
+
+  // per TSH per LOB (halaman 3 deck), ikut filter Territory
+  dash.draw('rvtsh', (el) => { if (!base()) return; const p = P(), m = mtdR(p);
+    const o = rvSum(m.from, m.to, (c, x) => ['R|' + x.lob, inTer(c, p) ? x.tsh + '|' + x.lob : null, inTer(c, p) ? 'A|' + x.lob : null, inTer(c, p) ? 'G|' + x.ter + '|' + x.lob : null]), lobs = lobsIn(o);
+    const tshs = [...new Set(Object.keys(o).filter((k) => !/^(R|A|G)\|/.test(k)).map((k) => k.split('|')[0]))].sort((a, b) => a.localeCompare(b));
+    const row = (name, pre, extra) => `<tr${extra || ''}><td class="l"><span class="bv-store">${esc(name)}</span></td>${lobs.map((l) => c3(o[pre + l], o['R|' + l])).join('')}</tr>`;
+    el.innerHTML = `<table class="bv-tbl"><thead>${lobHead('TSH', lobs, ['AR Acc', 'AR VaS', 'SoB Acc'])}</thead><tbody>` +
+      grouped(tshs, tshTer, (t) => row(t, t + '|'), (t) => row(t, 'G|' + t + '|', BAND), p) + `</tbody><tfoot>${row(areaT(p), 'A|', ' class="tot"')}</tfoot></table>`; });
+
+  // AR Acc mingguan per TSH per LOB (halaman 4 deck): merah = turun dari minggu sebelumnya
+  dash.draw('rvwk', (el) => { if (!base()) return; const p = P(), wk = rvWeeks(p, 4, true);
+    const S = wk.map((w) => rvSum(w.from, w.to, (c, x) => ['R|' + x.lob, inTer(c, p) ? x.tsh + '|' + x.lob : null, inTer(c, p) ? 'A|' + x.lob : null, inTer(c, p) ? 'G|' + x.ter + '|' + x.lob : null]));
+    const all = rvSum(aggFrom(), p.day, (c, x) => 'R|' + x.lob), lobs = lobsIn(all);
+    const tshs = [...new Set(S.flatMap((o) => Object.keys(o)).filter((k) => !/^(R|A|G)\|/.test(k)).map((k) => k.split('|')[0]))].sort((a, b) => a.localeCompare(b));
+    const cells = (key) => lobs.map((l) => S.map((o, i) => { const v = o[key + l] ? ar(o[key + l]) : null, pv = i && S[i - 1][key + l] ? ar(S[i - 1][key + l]) : null;
+      return v == null ? '<td class="ac-nil">–</td>' : `<td class="${pv != null && v < pv ? 'ac-bad ac-b' : ''}">${pct(v, 0)}</td>`; }).join('')).join('');
+    const row = (name, key, extra) => `<tr${extra || ''}><td class="l"><span class="bv-store">${esc(name)}</span></td>${cells(key)}</tr>`;
+    el.innerHTML = `<table class="bv-tbl"><thead>${lobHead('TSH', lobs, wk.map((w) => w.label + (w.full ? '' : `<small class="ac-wk">${w.sub}</small>`)))}</thead><tbody>` +
+      grouped(tshs, tshTer, (t) => row(t, t + '|'), (t) => row(t, 'G|' + t + '|', BAND), p) + `</tbody><tfoot>${row(areaT(p), 'A|', ' class="tot"')}</tfoot></table>`; });
+  dash.draw('rvwksub', (el) => { if (!base()) return; const w = rvWeeks(P(), 4, true); el.textContent = `Minggu Senin–Minggu (${w.map((x) => x.label + ' ' + x.sub).join(' · ')}) · merah = AR turun dari minggu sebelumnya · ikut Territory`; });
+
+  // Nilai Acc per LOB head per kelas brand (halaman 5 deck); Est = proyeksi akhir bulan/minggu dari rata-rata harian; target belum ada
+  dash.draw('rvval', (el) => { if (!base()) return; const p = P(), ms = rvMonths(p, true), wk = rvWeeks(p, 4, true), si = SI(), f = aggFrom();
+    const mix = RS('mix', 'S').filter((r) => r && r.date >= f && r.date <= p.day && si[r.code] && si[r.code].lob && inTer(r.code, p));
+    const sum = (q) => { const o = {}; mix.forEach((r) => { if (r.date < q.from || r.date > q.to) return; const h = si[r.code].head, c = clsOf(r.brand);
+      [h + '|', h + '|' + c, 'T|', 'T|' + c].forEach((k) => { o[k] = (o[k] || 0) + (r.v || 0); }); }); return o; };
+    const M = ms.map(sum), Wk = wk.map(sum), cm = ms[ms.length - 1], pm = ms.length > 1 ? M[M.length - 2] : null, cw = wk[wk.length - 1], pw = wk.length > 1 && wk[wk.length - 2].full ? Wk[Wk.length - 2] : null;
+    const est = (v, q, len) => (v == null ? null : (v / q.days) * len); cm.days = span(cm.from, cm.to);
+    const chg = (a, b) => { if (a == null || !b) return '<td class="ac-nil">–</td>'; const x = Math.round((a / b - 1) * 100); return `<td class="ac-b ${x >= 0 ? 'ac-imp' : 'ac-fail'}">${x > 0 ? '+' : ''}${x}%</td>`; };
+    const row = (k, label, extra) => { const e = est(M[M.length - 1][k] || 0, cm, cm.full && cm.from.endsWith('-01') ? cm.days : cm.dim), ew = est(Wk[Wk.length - 1][k] || 0, cw, 7);
+      return `<tr${extra || ''}><td class="l">${label}</td>${M.map((o) => `<td>${o[k] ? rp(o[k]) : '–'}</td>`).join('')}<td class="ac-b">${rp(e)}</td>${chg(e, pm && pm[k])}` +
+        `${Wk.map((o) => `<td>${o[k] ? rp(o[k]) : '–'}</td>`).join('')}<td class="ac-b">${rp(ew)}</td>${chg(ew, pw && pw[k])}</tr>`; };
+    const heads = HEADS.concat([...new Set(mix.map((r) => si[r.code].head))].filter((h) => !HEADS.includes(h))).filter((h) => M.some((o) => o[h + '|']));
+    const block = (pre, label, extra) => row(pre + '|', esc(label), extra) + CLS.map((c) => row(pre + '|' + c, 'Acc ' + c)).join('');
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">LOB</th>${ms.map((q) => `<th>${q.label}${q.full ? '' : `<small class="ac-wk">s/d ${tgl(q.to)}</small>`}</th>`).join('')}<th>Est</th><th>MtM</th>` +
+      `${wk.map((w) => `<th>${w.label}${w.full ? '' : `<small class="ac-wk">${w.sub}</small>`}</th>`).join('')}<th>Est W</th><th>WtW</th></tr></thead><tbody>` +
+      heads.map((h) => block(h, h, ' class="op-subtot"')).join('') + `</tbody><tfoot>${block('T', areaT(p), ' class="tot"')}</tfoot></table>`; });
+
+  // daftar store per LOB (halaman 6–8 deck), ikut Territory/TSH/Store; urut AR Acc MTD
+  const rvLobNow = (p, avail) => { const b = dash.params().rvb; return avail.includes(b) ? b : avail[0]; };
+  const rvStoreAvail = (p) => { const m = mtdR(p), o = rvSum(m.from, m.to, (c, x) => (inScope(c, p) ? x.lob : null)); return LOBS.filter((l) => o[l] && (o[l].dev || o[l].omset)).sort((a, b) => o[b].dev - o[a].dev); };
+  dash.draw('rvbchips', (el) => { if (!base()) return; const p = P(), av = rvStoreAvail(p), cur = rvLobNow(p, av);
+    el.innerHTML = '<span>LOB</span>' + av.map((l) => `<button type="button" class="op-iop" data-rvb="${l}" aria-pressed="${l === cur}">${l}</button>`).join(''); });
+  dash.draw('rvstore', (el) => { if (!base()) return; const p = P(), av = rvStoreAvail(p), lob = rvLobNow(p, av), si = SI();
+    if (!lob) { el.innerHTML = '<p class="ac-empty">Belum ada data store di filter ini.</p>'; return; }
+    const m = { from: p.day.slice(0, 8) + '01', to: p.day }, ms = rvMonths(p, false).filter((q) => q.to < m.from), wk = rvWeeks(p, 4, false);
+    const key = (c, x) => (x.lob === lob && inScope(c, p) ? c : null), cur = rvSum(m.from, m.to, key), MS = ms.map((q) => rvSum(q.from, q.to, key)), WS = wk.map((w) => rvSum(w.from, w.to, key));
+    const ref = rvSum(mtdR(p).from, p.day, (c, x) => (x.lob === lob ? 'R' : null)).R, codes = Object.keys(cur).sort((a, b) => (ar(cur[b]) ?? -1) - (ar(cur[a]) ?? -1));
+    const tot = (list) => list.reduce((o, c) => (cur[c] ? rvAdd(o, cur[c]) : o), rvZ()), totOf = (S) => codes.reduce((o, c) => (S[c] ? rvAdd(o, S[c]) : o), rvZ());
+    const wkc = (S, c) => S.map((o, i) => { const v = o[c] ? ar(o[c]) : null, pv = i && S[i - 1][c] ? ar(S[i - 1][c]) : null; return v == null ? '<td class="ac-nil">–</td>' : `<td class="${pv != null && v < pv ? 'ac-bad ac-b' : ''}">${pct(v, 0)}</td>`; }).join('');
+    const showT = p.tsh === 'SEMUA';
+    const row = (name, code, o, mo, wo, extra) => `<tr${extra || ''}><td class="l"><span class="bv-store" title="${esc(name)}">${esc(name)}${code ? ` <small class="ac-mut">${code}</small>` : ''}</span></td>${showT ? `<td class="l">${code ? esc(si[code].tsh) : ''}</td>` : ''}` +
+      `<td>${int(o.acc_q)}</td><td>${int(o.dev)}</td><td${low(ar(o), ref && ar(ref))}>${pct(ar(o), 0)}</td><td${low(vas(o), ref && vas(ref))}>${pct(vas(o), 0)}</td><td${low(sob(o), ref && sob(ref))}>${pct(sob(o))}</td>` +
+      `${mo.map((x) => `<td>${x && (x.dev || x.omset) ? pct(ar(x), 0) : '–'}</td>`).join('')}${wo}</tr>`;
+    el.innerHTML = `<table class="bv-tbl"><thead><tr><th class="l">Store ${lob}</th>${showT ? '<th class="l">TSH</th>' : ''}<th>Acc</th><th>Device</th><th>AR Acc</th><th>AR VaS</th><th>SoB Acc</th>` +
+      `${ms.map((q) => `<th>AR ${q.label}</th>`).join('')}${wk.map((w) => `<th>${w.label}${w.full ? '' : `<small class="ac-wk">${w.sub}</small>`}</th>`).join('')}</tr></thead><tbody>` +
+      codes.map((c) => row(NAMES[c] || c, c, cur[c], MS.map((S) => S[c]), wkc(WS, c))).join('') + `</tbody>` +
+      (codes.length > 1 ? `<tfoot>${row(`Total ${codes.length} store`, '', tot(codes), MS.map(totOf), WS.map((S) => { const v = ar(totOf(S)); return `<td>${pct(v, 0)}</td>`; }).join(''), ' class="tot"')}</tfoot>` : '') + '</table>'; });
+  dash.draw('rvstoresub', (el) => { if (!base()) return; const p = P();
+    el.textContent = `MTD 1–${tgl(p.day)} · kolom bulan = AR bulan penuh sebelumnya (Okt–Nov hanya 11 store Ade) · minggu Senin–Minggu, merah = AR turun dari minggu sebelumnya · pink = di bawah angka Region 4 LOB ini`; });
 })();

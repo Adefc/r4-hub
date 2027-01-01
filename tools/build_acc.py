@@ -34,6 +34,7 @@ Kategori dari kode item_group (4 huruf awal) + item_group_desc:
                   dev = qty tipe itu, trx/trxa = struk tipe itu / yang berisi acc. Jumlah acc & dev semua tipe = acc_q & dev store.
     OUT_pair.json {rows: [{date, code, a, b, n}]}  pasangan barang dalam satu struk (kategori acc + iPhone/iPad/Mac/AirPods/Apple Watch),
                   n = jumlah struk berisi keduanya
+  tp = qty semua TecPro/Samsung Care Plus, op = qty kartu operator (ET18 tanpa E-Voucher); AR VAS menu Review = (tp + op) / dev (sejak 1 Jan 2027).
   t12/t24/t36 = qty TecPro (brand Tecprotec / Samsung Care Plus) per durasi, aturan dur() sama dengan Bolttech
   (mix 24 bulan = t24 / (t12+t24+t36)).
 """
@@ -194,7 +195,7 @@ def read(path):
         d = iso(r['order_date'])
         if not allowed(code, d):
             continue
-        o = out.setdefault((d, code), dict({'date': d, 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0, 't12': 0, 't24': 0, 't36': 0}, **{k: 0 for k in PEN}))
+        o = out.setdefault((d, code), dict({'date': d, 'code': code, 'acc_q': 0, 'acc_v': 0, 'dev': 0, 'omset': 0, 't12': 0, 't24': 0, 't36': 0, 'tp': 0, 'op': 0}, **{k: 0 for k in PEN}))
         pk = pen((r.get('item_group') or '')[:4], (r.get('item_group_desc') or '').strip(), r.get('article_description') or '', r.get('brand_name') or '', code.startswith('X'))
         if pk:
             o[pk] += q
@@ -205,7 +206,9 @@ def read(path):
         t = pos.setdefault((d, code, (r.get('pos_number') or '').strip()), {'ero': {}, 'dev': 0, 'acc': 0, 'vas': 0, 'v': 0, 'models': {}, 'cats': {}, 'items': set(), 'types': {}, 'accv': 0})
         t['v'] += v; t['ero'][name] = t['ero'].get(name, 0) + v
         if (r.get('item_group') or '')[:4] in ('ET10', 'ET18'): t['vas'] += q
+        if (r.get('item_group') or '')[:4] == 'ET18' and not (r.get('item_group_desc') or '').startswith('E-Voucher'): o['op'] += q
         if (r.get('brand_name') or '').strip() in ('Tecprotec', 'Samsung Care Plus'):
+            o['tp'] += q
             du = dur(r.get('article_description'))
             if du in (12, 24, 36): o['t%d' % du] += q
             continue
