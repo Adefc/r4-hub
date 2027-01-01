@@ -1,0 +1,8 @@
+/* Skin menu (2 Jan 2027), lihat dash/skin.css. Kredit: skill dashboard-design (inui-ai), adaptasi unslop oleh Damir Sokolovsky, CC BY 4.0. */
+html body .bv :is(.bv-card, .bv-cmp-slot) { background: var(--sk-surf) !important; border: 1px solid var(--sk-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+html body .bv .bv-card:hover { transform: none !important; }
+html body .bv :is(.bv-side, .bv-top, .bv-footer) { background: var(--sk-head) !important; border: 1px solid var(--sk-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+html body .bv { --color-panel: var(--sk-surf); }
+html body .bv :is(.bv-nav a.on, .bv-pdf, .bv-pdf:hover) { background: var(--sk-accent) !important; box-shadow: none !important; }
+/* pemandangan Bali di hero tetap, tapi diam */
+html body :is(.bv-jepun-r, .bv-jepun-r2, .bv-sun, .bv-stars circle, .bv-waves path) { animation: none !important; }
