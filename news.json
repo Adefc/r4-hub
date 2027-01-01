@@ -1,48 +1,48 @@
 {
-  "date": "2027-01-01",
-  "posted": "2027-01-01T06:39:00+08:00",
+  "date": "2027-01-02",
+  "posted": "2027-01-02T06:39:00+08:00",
   "source": "update-apple-daily-7am",
-  "headline": "Bocoran baru dari Weibo memperlihatkan desain MagSafe baru yang kabarnya dipakai iPhone 20 Pro",
+  "headline": "Gurman bilang produk Apple pertama 2027 keluar Februari atau Maret, dipimpin iPhone 18, iPhone 18e dan MacBook Air M6",
   "items": [
     {
       "icon": "iphone",
-      "title": "MagSafe baru di iPhone 20 Pro",
-      "summary": "Leaker Fixed Focus Digital memposting foto komponen MagSafe dengan dua cincin magnet bersegmen (satu di luar, satu kecil di tengah), beberapa versinya juga ada antena NFC.",
-      "label": "Rumor",
-      "url": "https://www.macrumors.com/2026/12/31/iphone-20-pro-rumored-magsafe-redesign-leaked/",
-      "published": "2026-12-31"
+      "title": "Lineup awal 2027",
+      "summary": "Gelombang pertama (Feb atau Mar) kabarnya iPhone 18, iPhone 18e (A20, 9GB RAM), iPad entry dengan A19, MacBook Neo dan MacBook Air M6. Gelombang kedua (akhir Mar atau Apr): iPhone Air 2, iPad Air OLED M5, iPad Pro baru. Di toko, siapin jawaban \"tunggu atau beli sekarang\" soal iPhone 17 dan 17e.",
+      "label": "Laporan kuat",
+      "url": "https://www.macrumors.com/2027/01/01/apple-first-2027-products/",
+      "published": "2027-01-01"
     },
     {
-      "icon": "iphone",
-      "title": "Bezel iPhone 20 Pro hampir nggak kelihatan",
-      "summary": "Ice Universe share video sampel kaca depan yang ujungnya melengkung seperti lensa, jadi layar terlihat lebih lebar dari aslinya. Sampelnya belum tentu sesuai spek final.",
-      "label": "Rumor",
-      "url": "https://www.macrumors.com/2026/12/31/iphone-20-pro-could-use-optical-trick/",
+      "icon": "mac",
+      "title": "MacBook Pro 15 inci Touch Bar jadi obsolete",
+      "summary": "Apple resmi masukin semua MacBook Pro 15 inci Touch Bar ke daftar obsolete, jadi udah ga dapat servis resmi lagi. Momen bagus buat nawarin upgrade atau trade-in ke pemakai lama.",
+      "label": "Resmi",
+      "url": "https://9to5mac.com/2026/12/31/every-15-inch-macbook-pro-with-a-touch-bar-is-now-obsolete/",
       "published": "2026-12-31"
-    },
-    {
-      "icon": "iphone",
-      "title": "iPhone 20 Pro titanium sedikit lebih kecil",
-      "summary": "Leaker yang sama bilang iPhone 20 Pro titanium bakal sedikit lebih kecil dari iPhone 18 Pro, tanpa ukuran pasti.",
-      "label": "Rumor",
-      "url": "https://appleinsider.com/articles/26/12/30/titanium-iphone-20-pro-might-be-a-hair-smaller-than-iphone-18-pro",
-      "published": "2026-12-30"
     },
     {
       "icon": "ios",
-      "title": "Camera Control versi simpel",
-      "summary": "Kode iOS 27.4 beta mengecek apakah Camera Control punya fitur sentuh, artinya iPhone 18 dan/atau 18e kemungkinan dapat tombol tanpa fitur sentuh, beda dengan 18 Pro. Buat di toko, ini bisa jadi poin pembeda Pro vs non-Pro.",
-      "label": "Laporan kuat",
-      "url": "https://9to5mac.com/2026/12/30/ios-27-4-hints-at-button-change-on-future-iphone-models/",
-      "published": "2026-12-30"
+      "title": "Fitur iOS 27.4 yang lagi ditunggu",
+      "summary": "Siri Recap (ringkasan interaksi Apple Watch) udah masuk beta iOS 27.4, plus integrasi Siri AI dari app pihak ketiga yang dijanjikan Apple \"dalam beberapa bulan\". Kemungkinan rilis di iOS 27.4 atau 27.5.",
+      "label": "Resmi",
+      "url": "https://9to5mac.com/2026/12/31/ios-27-4-features-and-later-heres-what-apple-has-announced-is-coming/",
+      "published": "2026-12-31"
     },
     {
       "icon": "apple",
-      "title": "Harga Apple bisa naik karena RAM",
-      "summary": "AppleInsider memperkirakan ada kenaikan harga di banyak produk sebelum akhir Maret 2027 karena Apple bayar memori sekitar 30% lebih mahal ke Samsung. Ini estimasi media, belum ada info harga Indonesia.",
+      "title": "iCloud+ dapat perk AI buat kamera HomeKit",
+      "summary": "Di iOS 27, paket iCloud+ 2TB ke atas dapat deskripsi video pakai AI dan bisa dicari pakai kalimat biasa. Butuh home hub seperti HomePod, Apple TV 4K atau HomeView.",
+      "label": "Resmi",
+      "url": "https://9to5mac.com/2026/12/31/icloud-has-new-perk-in-ios-27-if-you-pay-for-more-storage/",
+      "published": "2026-12-31"
+    },
+    {
+      "icon": "apple",
+      "title": "Apple Music revamp pakai AI",
+      "summary": "Bocoran nunjukin tab New dan Library baru dengan rekomendasi AI, termasuk kategori \"forgotten favorites\". Masih tersembunyi di iOS 27, belum pasti dirilis.",
       "label": "Rumor",
-      "url": "https://appleinsider.com/articles/26/12/30/yes-apple-is-paying-a-lot-more-for-ram-in-2027-but-not-because-of-deal-today",
-      "published": "2026-12-30"
+      "url": "https://appleinsider.com/articles/27/01/01/possible-apple-music-app-revamp-puts-ai-suggestions-front-and-center",
+      "published": "2027-01-01"
     }
   ]
 }
