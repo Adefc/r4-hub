@@ -385,7 +385,11 @@ window.RA = (() => {
   const cls = (v) => v == null ? '' : v >= 1 ? 'ok' : v >= 0.9 ? 'warn' : 'bad';
   const key = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
   const n = (v) => +v || 0;
-  return {rp, pct, cls, key, n, f0, PERIOD_DAYS: 91, C: {ibox: '#ff8c42', era: '#8cc7ff', target: '#f2c26b', grid: 'rgba(255,255,255,.08)'}};
+  // label tanggal program (perbaikan 2 Jan 2027): hari ke-d sejak 1 Des 2026, jadi hari 32 = 1 Jan 2027, bukan "32 Des"
+  const MONR = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const dl = (d) => { const x = new Date(2026, 11, d); return x.getDate() + ' ' + MONR[x.getMonth()]; };
+  const dly = (d) => dl(d) + ' ' + new Date(2026, 11, d).getFullYear();
+  return {rp, pct, cls, key, n, f0, dl, dly, PERIOD_DAYS: 91, C: {ibox: '#ff8c42', era: '#8cc7ff', target: '#f2c26b', grid: 'rgba(255,255,255,.08)'}};
 })();
 window.RA.state = {layerAll: false, storeAll: false, q: '', lq: '', sortS: null, sortL: null};
 // Naik/turun peringkat: sales kumulatif s.d. hari ke-k, posisi urut desc, selisih posisi lama - posisi sekarang (+ = naik).
@@ -467,7 +471,7 @@ dash.calc('daily', {
       const c = 'sales_d' + d;
       const ibox = d3.sum(rs.filter((r) => r.bu === 'iBox'), (r) => n(r[c]));
       const erafone = d3.sum(rs.filter((r) => r.bu === 'Erafone'), (r) => n(r[c]));
-      return {day: d + ' Des', ibox, erafone, total: ibox + erafone, target_day: tday};
+      return {day: window.RA.dl(d), ibox, erafone, total: ibox + erafone, target_day: tday};
     });
   },
 });
@@ -802,7 +806,7 @@ function pdfAll() {
   if (['days', 'pdfdata', 'kpi', 'regions', 'storelist'].some((id) => dash.data(id).status !== 'ok')) return null;
   const p = dash.params(), days = dash.data('days').data, D = dash.data('pdfdata').data;
   const reg = p.region || 'Nasional', ch = p.bu || 'iBox + Erafone';
-  const subs = ['Region: ' + reg + '  ·  Channel: ' + ch + '  ·  Naik/turun peringkat: ' + (p.mv === 'w' ? 'mingguan' : 'harian'), 'Sales excl. PPN, 1-' + days + ' Des 2026 (hari ke-' + days + ' dari 91)'];
+  const subs = ['Region: ' + reg + '  ·  Channel: ' + ch + '  ·  Naik/turun peringkat: ' + (p.mv === 'w' ? 'mingguan' : 'harian'), 'Sales excl. PPN, 1 Des 2026 – ' + window.RA.dly(days) + ' (hari ke-' + days + ' dari 91)'];
   const sec = (title, heads, align, rows, hl) => ({title: 'Racing Apple · ' + title, subs, heads, rights: [...align].map((c) => c === 'r'), rows, hl, foot: 'Racing Apple · Erafone & iBox · excl. PPN' + (hl ? '  ·  Baris biru = Region 4' : '')});
   const mvc = (v) => v > 0 ? RGB.ok : v < 0 ? RGB.bad : null, stc = (v) => v === 'Eligible' ? RGB.ok : RGB.bad;
   const K = (sc, f) => (row('kpi', sc) || {})[f];
@@ -837,7 +841,7 @@ function pdfSpec(kind) {
     const ths = [...document.querySelectorAll('#regions thead th')], wk = p.per === 'w', fs = ['nat', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
     const rows = d.data.map((r) => [[r.label], ...fs.map((f) => [pct(r[f]), RGB[cls(r[f])]])]);
     return {title: 'Racing Apple · Ach % per Region ' + (wk ? 'per Minggu' : 'per Hari'),
-      subs: ['Channel: ' + (p.bu || 'iBox + Erafone'), rows.length + (wk ? ' minggu' : ' hari') + '  ·  Sales excl. PPN, 1-' + dd.data + ' Des 2026 (hari ke-' + dd.data + ' dari 91)'],
+      subs: ['Channel: ' + (p.bu || 'iBox + Erafone'), rows.length + (wk ? ' minggu' : ' hari') + '  ·  Sales excl. PPN, 1 Des 2026 – ' + window.RA.dly(dd.data) + ' (hari ke-' + dd.data + ' dari 91)'],
       heads: ths.map((th) => th.textContent), rights: ths.map((th) => th.classList.contains('n')), rows,
       foot: 'Racing Apple · Erafone & iBox · excl. PPN', filename: 'Racing-Apple-Region-' + (wk ? 'Mingguan' : 'Harian') + '.pdf'};
   }
@@ -847,7 +851,7 @@ function pdfSpec(kind) {
     const ths = [...document.querySelectorAll('#periods thead th')], wk = p.per === 'w';
     const rows = d.data.map((r) => [[r.label], [pct(r.ach), RGB[cls(r.ach)]], [ptFmt(r.d_ach), r.d_ach > 0 ? RGB.ok : r.d_ach < 0 ? RGB.bad : null], [pct(r.cum_ach), RGB[cls(r.cum_ach)]], [rp(r.sales)], [rp(r.target)], [rp(r.ibox)], [rp(r.era)], [rp(r.cum)]]);
     return {title: 'Racing Apple · Pencapaian ' + (p.region || 'Nasional') + (wk ? ' per Minggu' : ' per Hari'),
-      subs: ['Region: ' + (p.region || 'Nasional') + '  ·  Channel: ' + (p.bu || 'iBox + Erafone'), rows.length + (wk ? ' minggu' : ' hari') + '  ·  Sales excl. PPN, 1-' + dd.data + ' Des 2026 (hari ke-' + dd.data + ' dari 91)'],
+      subs: ['Region: ' + (p.region || 'Nasional') + '  ·  Channel: ' + (p.bu || 'iBox + Erafone'), rows.length + (wk ? ' minggu' : ' hari') + '  ·  Sales excl. PPN, 1 Des 2026 – ' + window.RA.dly(dd.data) + ' (hari ke-' + dd.data + ' dari 91)'],
       heads: ths.map((th) => th.textContent), rights: ths.map((th) => th.classList.contains('n')), rows,
       foot: 'Racing Apple · Erafone & iBox · excl. PPN', filename: 'Racing-Apple-Nasional-' + (wk ? 'Mingguan' : 'Harian') + '.pdf'};
   }
@@ -866,7 +870,7 @@ function pdfSpec(kind) {
   const lay = p.layer || 'lob', HL = !isStore && (lay === 'lob' || lay === 'tsh') ? list.map((r) => String(r.region).split(', ').includes('Region 4')) : null;
   const tab = document.querySelector('.ra-tab[data-layer].on'), sortEl = document.querySelector('#f-sort');
   const subs = ['Region: ' + (p.region || 'Nasional') + (isStore ? '  ·  Channel: ' + (p.bu || 'iBox + Erafone') : '') + (isStore && sortEl ? '  ·  Urut: ' + sortEl.selectedOptions[0].textContent : '') + (q ? '  ·  Cari: "' + q + '"' : ''),
-    rows.length + (isStore ? ' store' : ' baris') + ' sesuai filter  ·  Sales excl. PPN, 1-' + dd.data + ' Des 2026 (hari ke-' + dd.data + ' dari 91)'];
+    rows.length + (isStore ? ' store' : ' baris') + ' sesuai filter  ·  Sales excl. PPN, 1 Des 2026 – ' + window.RA.dly(dd.data) + ' (hari ke-' + dd.data + ' dari 91)'];
   const title = isStore ? 'Racing Apple · Detail per Store' : 'Racing Apple · Leaderboard ' + (tab ? tab.textContent : '');
   return {title, subs, heads: ths.map((th) => th.textContent), rights: ths.map((th) => th.classList.contains('n')), rows,
     hl: HL, foot: (HL ? 'Baris biru = Region 4  ·  ' : '') + 'Racing Apple · Erafone & iBox · excl. PPN · Naik/turun ' + (p.mv === 'w' ? 'mingguan' : 'harian'), filename: isStore ? 'Racing-Apple-Detail-Store.pdf' : 'Racing-Apple-Leaderboard-' + (p.layer || 'lob') + '.pdf'};
@@ -921,8 +925,8 @@ const mvNote = (el) => {
   if (d.status !== 'ok') { el.textContent = ''; return; }
   const days = d.data, kb = window.RA.weekBase(days);
   el.textContent = dash.params().mv === 'w'
-    ? (kb ? 'Peringkat s.d. ' + days + ' Des dibanding akhir minggu lalu (s.d. ' + kb + ' Des)' : 'Mingguan tersedia mulai hari ke-8 (setelah minggu 1 selesai)')
-    : (days > 1 ? 'Peringkat s.d. ' + days + ' Des dibanding s.d. ' + (days - 1) + ' Des (kemarin)' : 'Harian tersedia mulai hari ke-2');
+    ? (kb ? 'Peringkat s.d. ' + window.RA.dl(days) + ' dibanding akhir minggu lalu (s.d. ' + window.RA.dl(kb) + ')' : 'Mingguan tersedia mulai hari ke-8 (setelah minggu 1 selesai)')
+    : (days > 1 ? 'Peringkat s.d. ' + window.RA.dl(days) + ' dibanding s.d. ' + window.RA.dl(days - 1) + ' (kemarin)' : 'Harian tersedia mulai hari ke-2');
 };
 dash.draw('pdfready', (el) => { el.textContent = ok('pdfdata') ? 'ok' : ''; });
 dash.draw('mvnote_l', mvNote);
@@ -938,7 +942,7 @@ const kpiPct = (scope, f) => () => { const r = row('kpi', scope); return {text: 
 const kpiRp = (scope, f) => () => { const r = row('kpi', scope); return {text: rp(r && r[f])}; };
 txt('days', 'days', () => ({text: String(dash.data('days').data)}));
 txt('days2', 'days', () => ({text: String(dash.data('days').data)}));
-txt('lastday', 'days', () => ({text: dash.data('days').data + ' Des 2026'}));
+txt('lastday', 'days', () => ({text: window.RA.dly(dash.data('days').data)}));
 dash.draw('dayfill', (el) => { el.style.width = ok('days') ? (dash.data('days').data / window.RA.PERIOD_DAYS * 100) + '%' : '0'; });
 dash.draw('scope', (el) => { const p = dash.params(); el.textContent = p.region ? p.region : 'nasional'; });
 dash.draw('crumb', (el) => { const p = dash.params(); el.textContent = (p.region || 'Nasional') + (p.bu ? ' · ' + p.bu : ''); });
