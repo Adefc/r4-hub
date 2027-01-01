@@ -1,0 +1,5 @@
+/* Skin menu (2 Jan 2027), lihat dash/skin.css. Kredit: skill dashboard-design (inui-ai), adaptasi unslop oleh Damir Sokolovsky, CC BY 4.0. */
+html body :is(.fx-card, .fx-scroll, .fx-intro) { background: var(--sk-surf) !important; border: 1px solid var(--sk-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+html body :is(.fx-side, .fx-top, .fx-foot) { background: var(--sk-head) !important; border: 1px solid var(--sk-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+html body .fx-loader { background: var(--sk-page) !important; }
+html body :is(.fx-kpis .fx-ico, .fx .fx-col.cut .fx-bar-sales, .fx-ld .lg) { animation: none !important; }
