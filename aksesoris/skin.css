@@ -1,0 +1,10 @@
+/* Skin menu (2 Jan 2027), lihat dash/skin.css. Kredit: skill dashboard-design (inui-ai), adaptasi unslop oleh Damir Sokolovsky, CC BY 4.0. */
+html body :is(.bv-card, .bv-intro, .cmp-ero, .cmp-sc, .op-pdfmenu) { background: var(--sk-surf) !important; border: 1px solid var(--sk-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+html body :is(.bv-card, .bv-intro, .cmp-ero, .cmp-sc):hover { transform: none !important; }
+html body :is(.bv-side, .bv-top, .bv-footer) { background: var(--sk-head) !important; border: 1px solid var(--sk-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+html body .op-loader { background: var(--sk-page) !important; }
+html body :is(.opl-w, .opl-sun, .opl-fl, .op-ld .lg) { animation: none !important; }
+/* tema terang tetap terang */
+html body .bv.op-light { --sk-surf: #ffffff; --sk-surf2: #f3f1ee; --sk-line: rgba(20, 20, 22, .09); }
+html body:has(.bv.op-light) { background: #f4f3f1 !important; }
+html body .bv.op-light .bv-side { background: var(--sk-surf) !important; }
