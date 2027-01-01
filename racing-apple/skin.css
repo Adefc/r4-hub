@@ -1,0 +1,6 @@
+/* Skin menu (2 Jan 2027), lihat dash/skin.css. Kredit: skill dashboard-design (inui-ai), adaptasi unslop oleh Damir Sokolovsky, CC BY 4.0. */
+html body .ra-glass { background: var(--sk-surf) !important; box-shadow: none !important; border: 1px solid var(--sk-line); }
+html body .ra-tip { background: var(--sk-surf2); box-shadow: none; }
+html body :is(.ra-logo, .ra-mini, .ra-navi.on, .ra-tab.on, .ra-more, .ra-pdf, .ra-pdfall, .ra-capb.main) { background: var(--sk-accent) !important; color: var(--sk-accent-ink); box-shadow: none !important; }
+html body .ra-fill { background: var(--sk-accent); }
+html body .ra-kpi-me { background: rgba(255, 140, 66, .12) !important; }
