@@ -8,8 +8,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=47" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=48" />
   <script>
     // HP dengan mode "Situs desktop" aktif: halaman dirender selebar ~980px lalu dikecilkan, jadi tulisan kekecilan.
     // Deteksi HP (layar sentuh saja, layar sempit) lalu perbesar halaman ke lebar layar asli dan pakai tata letak HP.
@@ -261,6 +261,41 @@
         </div>
       </section>
 
+      <!-- Skin Beranda (1 Jan 2027, atas persetujuan Adee): kartu AR hari terakhir di paling atas.
+           Arah desain dari skill dashboard-design (github.com/inui-ai/dashboard-design), yang mengadaptasi
+           unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+      <section class="home__today" id="hari-ini" aria-label="AR hari terakhir">
+        <!-- Right Card: Status Tanggal Terpilih + review harian -->
+        <div class="card glass summary-card" id="todo-panel">
+          <div class="card-header">
+            <div>
+              <div class="card-eyebrow">Status tanggal terpilih</div>
+              <h2 class="card-title" id="selectedDateHeading">--</h2>
+            </div>
+            <span class="status-pill-active" id="selectedDateBadge">Aktif</span>
+          </div>
+
+          <div class="date-highlight-box">
+            <div class="date-big-num num" id="selectedDayNumber">--</div>
+            <div class="date-big-meta">
+              <div class="date-big-full" id="selectedDateFull">--</div>
+              <div class="date-big-note" id="selectedDateNote">Review harian siap dijalankan untuk seluruh cabang Region 4.</div>
+              <div class="focus-tags" id="selectedFocus" hidden></div>
+            </div>
+          </div>
+
+          <div class="ar-day" id="arDay" aria-live="polite"></div>
+
+          <div class="region-chips">
+            <div class="region-chip"><span class="chip-dot c-teal"></span>Bali Nusra</div>
+            <div class="region-chip"><span class="chip-dot c-blue"></span>Jatim 1</div>
+            <div class="region-chip"><span class="chip-dot c-indigo"></span>Jatim 2</div>
+            <div class="region-chip"><span class="chip-dot c-purple"></span>Kalimantan</div>
+          </div>
+
+        </div>
+      </section>
+
       <!-- Dashboard Section -->
       <section class="dashboards-section" id="dashboards-list" aria-label="Daftar Dashboard Sales Review">
         <div class="section-bar">
@@ -469,25 +504,6 @@
       </section>
 
       <!-- Berita Apple terkini (data: news.json, diperbarui tiap pagi) -->
-      <section class="news card glass" id="appleNews" aria-label="Berita Apple terkini" hidden>
-        <div class="news-head">
-          <div class="news-brand" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h3"/></svg>
-          </div>
-          <div class="news-titles">
-            <div class="card-eyebrow">BERITA APPLE TERKINI</div>
-            <div class="news-date">--</div>
-          </div>
-          <span class="news-live"><span class="live-dot"></span>Hari ini</span>
-        </div>
-        <p class="news-headline" hidden></p>
-        <p class="news-stale" hidden>Belum ada update untuk hari ini, ini berita terakhir.</p>
-        <ul class="news-list"></ul>
-        <div class="news-foot">
-          <button type="button" class="news-more btn-mini-pill" hidden>Lihat berita lagi</button>
-          <span class="news-legend"><i class="lg lg--resmi"></i>Resmi <i class="lg lg--kuat"></i>Laporan kuat <i class="lg lg--rumor"></i>Rumor</span>
-        </div>
-      </section>
 
       <!-- Top Asymmetric Hero Grid (Sorvo .home__hero: 1.4fr / 1fr) -->
       <section class="home__hero" id="kalender-aktif" aria-label="Kalender Aktif dan Review Harian">
@@ -495,7 +511,7 @@
         <div class="card glass calendar-card" data-reveal>
           <div class="card-header">
             <div>
-              <div class="card-eyebrow">KALENDER AKTIF BULAN INI</div>
+              <div class="card-eyebrow">Kalender aktif bulan ini</div>
               <h2 class="card-title" id="calendarMonthTitle">Memuat bulan...</h2>
             </div>
             <div class="cal-actions">
@@ -539,34 +555,25 @@
           </div>
         </div>
 
-        <!-- Right Card: Status Tanggal Terpilih + review harian -->
-        <div class="card glass summary-card" id="todo-panel" data-reveal>
-          <div class="card-header">
-            <div>
-              <div class="card-eyebrow">STATUS TANGGAL TERPILIH</div>
-              <h2 class="card-title" id="selectedDateHeading">--</h2>
-            </div>
-            <span class="status-pill-active" id="selectedDateBadge">Aktif</span>
+      </section>
+
+      <section class="news card glass" id="appleNews" aria-label="Berita Apple terkini" hidden>
+        <div class="news-head">
+          <div class="news-brand" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h3"/></svg>
           </div>
-
-          <div class="date-highlight-box">
-            <div class="date-big-num num" id="selectedDayNumber">--</div>
-            <div class="date-big-meta">
-              <div class="date-big-full" id="selectedDateFull">--</div>
-              <div class="date-big-note" id="selectedDateNote">Review harian siap dijalankan untuk seluruh cabang Region 4.</div>
-              <div class="focus-tags" id="selectedFocus" hidden></div>
-            </div>
+          <div class="news-titles">
+            <div class="card-eyebrow">Berita Apple terkini</div>
+            <div class="news-date">--</div>
           </div>
-
-          <div class="ar-day" id="arDay" aria-live="polite"></div>
-
-          <div class="region-chips">
-            <div class="region-chip"><span class="chip-dot c-teal"></span>Bali Nusra</div>
-            <div class="region-chip"><span class="chip-dot c-blue"></span>Jatim 1</div>
-            <div class="region-chip"><span class="chip-dot c-indigo"></span>Jatim 2</div>
-            <div class="region-chip"><span class="chip-dot c-purple"></span>Kalimantan</div>
-          </div>
-
+          <span class="news-live"><span class="live-dot"></span>Hari ini</span>
+        </div>
+        <p class="news-headline" hidden></p>
+        <p class="news-stale" hidden>Belum ada update untuk hari ini, ini berita terakhir.</p>
+        <ul class="news-list"></ul>
+        <div class="news-foot">
+          <button type="button" class="news-more btn-mini-pill" hidden>Lihat berita lagi</button>
+          <span class="news-legend"><i class="lg lg--resmi"></i>Resmi <i class="lg lg--kuat"></i>Laporan kuat <i class="lg lg--rumor"></i>Rumor</span>
         </div>
       </section>
 
@@ -600,7 +607,6 @@
   </nav>
 
   <!-- GSAP 3 for Sorvo-style Choreographed Motion -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <div class="cap-modal conf-modal" id="focusDelModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="focusDelTitle" aria-describedby="focusDelMsg">
     <div class="conf-sheet">
       <h3 class="conf-title" id="focusDelTitle">Yakin mau dihapus?</h3>
@@ -628,9 +634,9 @@
     document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   </script>
-  <script src="app.js?v=32" defer></script>
+  <script src="app.js?v=33" defer></script>
   <script src="news.js?v=4" defer></script>
-  <script src="ar-day.js?v=45" defer></script>
+  <script src="ar-day.js?v=46" defer></script>
   <script src="tanya.js?v=2" defer></script>
   <script>
     (function () {

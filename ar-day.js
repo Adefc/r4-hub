@@ -111,12 +111,19 @@
   const MON = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   const last = (map) => { const k = Object.keys(map).sort().pop(); return k ? `, data terakhir ${+k.slice(8)} ${MON[+k.slice(5, 7) - 1]}` : ''; };
   const provs = (day, m) => `<div class="ar-prov">${PROV.map(([n, k]) => `<div class="ar-prov__r"><span>${n}</span><b>${rp(day['r_' + k])}</b><span>${num(day['q_' + k])} pkt</span><span class="ar-prov__m">MTD ${rp(m['r_' + k])}</span></div>`).join('')}</div>`;
-  const tile = (name, day, m, a, b, unit, val, map, extra) => {
+  // Garis standar (skin Beranda 1 Jan): isi = nilai hari itu, garis tegak = standar (di tengah, skala 0–2x standar).
+  const stdBar = (a, b, std) => {
+    if (!b) return '';
+    const v = a / b, w = Math.max(0, Math.min(v / (2 * std), 1)) * 100, ok = v >= std;
+    return `<div class="ar-std ${ok ? 'ar-std--ok' : 'ar-std--low'}" role="img" aria-label="${ok ? 'Di atas' : 'Di bawah'} standar ${Math.round(std * 100)}%"><i style="width:${w.toFixed(1)}%"></i><b></b></div>
+      <div class="ar-std__t">${ok ? 'Di atas' : 'Di bawah'} standar ${Math.round(std * 100)}%</div>`;
+  };
+  const tile = (name, day, m, a, b, unit, val, map, extra, std) => {
     if (!day) return `<div class="ar-tile"><div class="ar-tile__k">${name}</div><div class="ar-day__empty">Belum ada data${last(map)}</div></div>`;
     const arD = day[b] ? day[a] / day[b] : 0, arM = m[b] ? m[a] / m[b] : 0;
     const cls = !day[b] ? '' : arD >= arM ? 'ar-up' : 'ar-dn';
     return `<div class="ar-tile"><div class="ar-tile__k">${name}</div>
-      <div class="ar-tile__v ${cls}">${pct(day[a], day[b])}</div>
+      <div class="ar-tile__v ${cls}">${pct(day[a], day[b])}</div>${std ? stdBar(day[a], day[b], std) : ''}
       <div class="ar-tile__s">${num(day[a])} ${unit} / ${num(day[b])} device · ${rp(day[val])}</div>
       <div class="ar-tile__m">MTD ${pct(m[a], m[b])} <span class="ar-tile__s">(${num(m[a])}/${num(m[b])})</span></div>${extra ? extra(day, m) : ''}</div>`;
   };
@@ -129,11 +136,11 @@
     const cls = (a, b, ma, mb) => (!b ? '' : a / b >= (mb ? ma / mb : 0) ? 'ar-up' : 'ar-dn');
     // AR Acc & SOB% Acc berdampingan dalam satu baris (Adee 26 Des); keterangan tanggal sekali saja
     return `<div class="ar-acc-pair">${note ? `<div class="ar-acc-pair__note">${note.replace(/^ · /, '')}</div>` : ''}<div class="ar-tile"><div class="ar-tile__k">AR Acc</div>
-      <div class="ar-tile__v ${cls(day.acc_q, day.dev, m.acc_q, m.dev)}">${pct(day.acc_q, day.dev)}</div>
+      <div class="ar-tile__v ${cls(day.acc_q, day.dev, m.acc_q, m.dev)}">${pct(day.acc_q, day.dev)}</div>${stdBar(day.acc_q, day.dev, 1.8)}
       <div class="ar-tile__s">${num(day.acc_q)} acc / ${num(day.dev)} device</div>
       <div class="ar-tile__m">MTD ${pct(m.acc_q, m.dev)} <span class="ar-tile__s">(${num(m.acc_q)}/${num(m.dev)})</span>${from}</div></div>
       <div class="ar-tile"><div class="ar-tile__k">SOB% Acc</div>
-      <div class="ar-tile__v ${cls(day.acc_v, day.omset, m.acc_v, m.omset)}">${pct(day.acc_v, day.omset)}</div>
+      <div class="ar-tile__v ${cls(day.acc_v, day.omset, m.acc_v, m.omset)}">${pct(day.acc_v, day.omset)}</div>${stdBar(day.acc_v, day.omset, 0.08)}
       <div class="ar-tile__s">${rp(day.acc_v)} / ${rp(day.omset)} omset</div>
       <div class="ar-tile__m">MTD ${pct(m.acc_v, m.omset)} <span class="ar-tile__s">(${rp(m.acc_v)})</span>${from}</div></div></div>`;
   };
@@ -392,8 +399,8 @@
       box.innerHTML = `<div class="ar-day__head"><div class="ar-day__cap">AR coverage Ade Fajri · ${stores} store · data ${+dk.slice(8)} ${MON[+dk.slice(5, 7) - 1]}</div>
         <div class="ar-day__tools">${arrow(-1, prev)}${arrow(1, next)}<button type="button" class="btn-mini-pill ar-day__capbtn r4-capbtn" aria-label="Capture HD" title="Capture HD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div></div>
         <div class="ar-day__grid">
-          ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt, mix(acc, kb))}
-          ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs)}
+          ${tile('AR Bolttech', b, b && mtd(bolt, kb, ['tec', 'dev']), 'tec', 'dev', 'TecPro', 'val', bolt, mix(acc, kb), 0.35)}
+          ${tile('AR Operator', o, o && mtd(op, ko, ['qty', 'dev'].concat(...PROV.map(([, x]) => ['r_' + x, 'q_' + x]))), 'qty', 'dev', 'paket', 'rev', op, provs, 0.30)}
           ${accTile(a, a && mtd(acc, ka, ['acc_q', 'acc_v', 'dev', 'omset']), acc, ka, tag(ka))}
         </div>`;
       box.querySelectorAll('.ar-day__nav').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.to; if (t) show(new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8))); }));

@@ -540,6 +540,8 @@
         renderCalendar();
         updateSelectedDatePanel(day);
         renderTodosForDay(day);
+        // kartu AR ada di paling atas (skin 1 Jan): bawa layar ke sana setelah pilih tanggal
+        document.getElementById('hari-ini')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       calendarGrid.appendChild(btn);

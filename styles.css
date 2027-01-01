@@ -2026,3 +2026,83 @@ html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transit
 @media (max-width: 760px) {
   .ask-sheet { left: 0; right: 0; bottom: 0; width: auto; max-height: 78vh; border-radius: 20px 20px 0 0; padding: 12px 12px calc(10px + env(safe-area-inset-bottom)); }
 }
+
+/* ==========================================================================
+   Skin Beranda, 1 Jan 2027 (disetujui Adee).
+   Arah: papan angka toko setelah closing. Graphite polos, aksen oranye R4,
+   satu bagian menonjol = kartu AR hari terakhir dengan garis standar.
+   Dari skill dashboard-design (github.com/inui-ai/dashboard-design), yang mengadaptasi
+   unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0. Perubahan dibuat.
+   Prefix `html` supaya menang atas salinan CSS mode "situs desktop" di HP.
+   ========================================================================== */
+html[data-theme="dark"], html:not([data-theme]) {
+  --bg: #121314; --surf: #191a1c; --surf-2: #212225; --line: rgba(237, 237, 237, .08); --line-2: rgba(237, 237, 237, .15);
+  --ink: #ededed; --ink-2: #c9c9cc; --muted: #9a9aa0;
+  --glass: var(--surf); --glass-strong: var(--surf-2); --glass-soft: rgba(237, 237, 237, .04);
+  --rim: var(--line-2); --rim-low: var(--line);
+  --good: #8fcfa4; --bad: #e8a0a0; --std-ok: #8fcfa4; --std-low: #e8a0a0;
+  --shadow: none; --shadow-sm: none; --scrim: none;
+}
+html[data-theme="light"] {
+  --bg: #f4f3f1; --surf: #ffffff; --surf-2: #f0efec; --line: rgba(20, 20, 22, .08); --line-2: rgba(20, 20, 22, .15);
+  --ink: #1b1b1d; --ink-2: #3a3a3e; --muted: #66666c;
+  --glass: var(--surf); --glass-strong: var(--surf-2); --glass-soft: rgba(20, 20, 22, .035);
+  --rim: var(--line-2); --rim-low: var(--line);
+  --good: #2f8a55; --bad: #b5485a; --std-ok: #6fbf8a; --std-low: #e3a1ad;
+  --shadow: none; --shadow-sm: none; --scrim: none;
+}
+html body { font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); font-feature-settings: 'tnum' 1; }
+html .wall { display: none; }
+html .glass { background: var(--surf); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--line); box-shadow: none; }
+html .glass::before { display: none; }
+html .tabbar.glass, html .top__in.glass { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+
+/* tombol: datar, satu aksen */
+html .btn-accent-pill, html .date-big-num { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+html .btn-glass-pill { background: var(--surf); border: 1px solid var(--line); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+html .btn-mini-pill { background: var(--glass-soft); border-color: var(--line); }
+html .card-eyebrow { color: var(--muted); letter-spacing: 0; text-transform: none; font-size: 12px; font-weight: 600; }
+
+/* kepala halaman: salam jadi satu baris kecil, tanpa breadcrumb */
+html .crumb { display: none; }
+html .phead { align-items: center; gap: 10px; margin-bottom: 14px; }
+html .phead__h1 { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; line-height: 1.3; }
+html .phead__sub { display: none; }
+
+/* kartu AR hari terakhir: bagian utama Beranda */
+html .home__today { margin-bottom: var(--gap, 16px); }
+html .home__today .summary-card { border-color: var(--line-2); }
+html .home__today .card-header { margin-bottom: 10px; }
+html .home__today .date-highlight-box { background: transparent; border: 0; padding: 0; margin-bottom: 12px; gap: 12px; }
+html .home__today .date-big-num { width: 40px; height: 40px; border-radius: 10px; font-size: 18px; font-weight: 700; }
+html .ar-day__cap { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; }
+html .ar-tile { background: var(--surf-2); box-shadow: none; border: 1px solid var(--line); border-radius: 12px; }
+html .ar-tile__v { font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+html .home__today .region-chips { display: none; }
+.ar-std { position: relative; height: 6px; border-radius: 3px; background: var(--line-2); margin: 6px 0 3px; overflow: visible; }
+.ar-std i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--std-low, #e8a0a0); }
+.ar-std--ok i { background: var(--std-ok, #8fcfa4); }
+.ar-std b { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+.ar-std__t { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+
+/* menu: daftar ringkas, satu baris per menu */
+html .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html .dash-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 2px; padding: 12px 14px; border-radius: 12px; }
+html .dash-card.is-hidden { display: none; }
+html .dash-card-top { display: contents; }
+html .dash-icon-box { grid-column: 1; grid-row: 1 / span 2; width: 32px; height: 32px; border-radius: 8px; background: var(--glass-soft); }
+html .dash-icon-box svg { width: 17px; height: 17px; }
+html .dash-tag, html .dash-meta { display: none; }
+html .dash-body { grid-column: 2; grid-row: 1; min-width: 0; }
+html .dash-body h3 { font-size: 15px; font-weight: 600; }
+html .dash-body p { margin-top: 1px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .dash-footer { grid-column: 2; grid-row: 2; border-top: 0; padding-top: 4px; gap: 4px 10px; align-items: center; }
+html .dash-kpi { flex-basis: auto; order: 0; font-weight: 600; }
+html .dash-asof { font-weight: 600; color: var(--muted); }
+html .dash-asof.old { color: var(--bad); }
+html .dash-footer .btn-sm { margin-left: auto; padding: 6px 12px; }
+html .section-sub { display: none; }
+html .home__hero { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) { html .dashboard-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { html * { transition: none !important; animation: none !important; } }
+html #hari-ini { scroll-margin-top: 84px; }
