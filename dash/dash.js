@@ -12,6 +12,7 @@
   var PARAMS = {}, DEFAULTS = {};
   var ROOT = null, BOOTED = false, GEN = 0, CALC_STACK = [];
   var FAILED = [];
+  var DASH_DIR = document.currentScript ? new URL('./', document.currentScript.src).href : '../dash/';  // folder dash.js (untuk skin.css)
   var ELSTATE = new WeakMap(); // el -> {gen, made, mounted, width}
 
   function isRows(v) { return Array.isArray(v); }
@@ -288,6 +289,10 @@
     ROOT = document.getElementById('dash-root');
     var base = opt.base || './';
     var status = document.getElementById('dash-loading');
+    // skin menu (2 Jan 2027): dash/skin.css + <menu>/skin.css di akhir body supaya menang atas <style> halaman
+    if (opt.skin) [DASH_DIR + 'skin.css?v=1', base + 'skin.css?v=1'].forEach(function (h) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.body.appendChild(l);
+    });
     loaderUI(status);
     return Promise.all([
       fetch(base + 'datasets.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),

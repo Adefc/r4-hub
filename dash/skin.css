@@ -1,0 +1,23 @@
+/* Skin menu R4 (2 Jan 2027, atas permintaan Adee: "Semuanya deh gas").
+   Arah sama dengan Beranda: graphite polos, aksen oranye R4, tanpa kaca buram, cahaya latar, gradasi dan animasi hiasan.
+   Dari skill dashboard-design (github.com/inui-ai/dashboard-design), yang mengadaptasi unslop oleh
+   Damir Sokolovsky (@heydamir), CC BY 4.0. Perubahan dibuat.
+   Dimuat oleh dash.js (DashBoot {skin:true}) di akhir <body>, jadi menang atas <style> halaman. Aturan khusus
+   tiap menu ada di <menu>/skin.css. Logika data, tabel, Capture HD dan warna status tidak disentuh. */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap');
+html body { --sk-font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sk-page: #0d1117; --sk-surf: #161a24; --sk-surf2: #1c212e; --sk-head: #161a24;
+  --sk-line: rgba(255, 255, 255, .08); --sk-line2: rgba(255, 255, 255, .14); --sk-accent: #ff8c42; --sk-accent-ink: #1b120c;
+  background: var(--sk-page) !important; }
+html body, html body #dash-root, html body #dash-root *:not(code):not(pre) { font-family: var(--sk-font) !important; }
+html body #dash-root td, html body #dash-root th, html body #dash-root .num { font-variant-numeric: tabular-nums; }
+/* kaca buram dan bayangan besar: datar */
+html body #dash-root *, html body .dash-back { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body :is(.ra, .gx, .fx, .bv, .lb) { --glass: var(--sk-surf); --glass-strong: var(--sk-surf2); --sv-glass: var(--sk-surf); --sv-rail: var(--sk-surf);
+  --sv-glow1: transparent; --sv-glow2: transparent; --sv-glow3: transparent; --shadow: none; --shadow-glass: none; --ib-glass: none; }
+html body :is(.gx, .fx, .bv) { background-image: none !important; }
+/* layar muat: datar, tanpa cahaya */
+html body #dash-loading { background: var(--sk-page); }
+html body #dash-loading .dl-logo { background: var(--sk-accent); box-shadow: none; }
+html body #dash-loading .dl-bar::before { background: var(--sk-accent); }
+html body .dash-back { background: var(--sk-surf); border-color: var(--sk-line2); }

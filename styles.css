@@ -2036,7 +2036,7 @@ html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transit
    Prefix `html` supaya menang atas salinan CSS mode "situs desktop" di HP.
    ========================================================================== */
 html[data-theme="dark"], html:not([data-theme]) {
-  --bg: #121314; --surf: #191a1c; --surf-2: #212225; --line: rgba(237, 237, 237, .08); --line-2: rgba(237, 237, 237, .15);
+  --bg: #0d1117; --surf: #161a24; --surf-2: #1c212e; --line: rgba(237, 237, 237, .08); --line-2: rgba(237, 237, 237, .15);
   --ink: #ededed; --ink-2: #c9c9cc; --muted: #9a9aa0;
   --glass: var(--surf); --glass-strong: var(--surf-2); --glass-soft: rgba(237, 237, 237, .04);
   --rim: var(--line-2); --rim-low: var(--line);
