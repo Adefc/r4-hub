@@ -101,7 +101,8 @@
     im.onload = () => done(im); im.onerror = () => done(null);
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
-  let data = load();  // dimuat ulang saat Capture, supaya aplikasi yang lama terbuka tetap pakai file terbaru
+  let data = load();
+  window.r4DayData = () => data;  // dipakai asisten Tanya data (tanya.js)  // dimuat ulang saat Capture, supaya aplikasi yang lama terbuka tetap pakai file terbaru
 
   // jumlah s/d tanggal itu (bulan yang sama)
   const mtd = (map, key, f) => Object.keys(map).filter((k) => k.slice(0, 7) === key.slice(0, 7) && k <= key)

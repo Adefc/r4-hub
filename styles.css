@@ -1992,7 +1992,7 @@ html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transit
   width: 52px; height: 52px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, var(--accent), var(--accent-hi));
-  color: var(--accent-ink); text-decoration: none;
+  color: var(--accent-ink); text-decoration: none; border: 0; cursor: pointer;
   box-shadow: 0 6px 18px rgba(255, 140, 66, .35), 0 2px 6px rgba(0, 0, 0, .3);
   transition: transform .15s ease;
 }
@@ -2001,4 +2001,27 @@ html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transit
 @media (max-width: 760px) {
   .ask-fab { right: 14px; bottom: calc(76px + env(safe-area-inset-bottom)); width: 48px; height: 48px; }
   .ask-fab svg { width: 22px; height: 22px; }
+}
+
+/* 1 Jan 2027: panel Tanya data (bottom sheet di HP, kotak kanan bawah di layar lebar) */
+.ask-wrap[hidden] { display: none; }
+.ask-scrim { position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .45); }
+.ask-sheet { position: fixed; z-index: 60; right: 20px; bottom: 84px; width: min(400px, calc(100vw - 40px)); max-height: min(560px, 75vh);
+  display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px; background: var(--glass-strong); color: var(--ink); }
+.ask-head { display: flex; align-items: center; justify-content: space-between; }
+.ask-head h3 { margin: 0; font-size: 15px; }
+.ask-x { width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--glass-soft); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.ask-log { flex: 1; min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.ask-msg { max-width: 88%; padding: 8px 10px; border-radius: 14px; font-size: 13px; line-height: 1.45; white-space: pre-line; }
+.ask-msg--bot { align-self: flex-start; background: var(--glass-soft); }
+.ask-msg--me { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent-hi)); color: var(--accent-ink); }
+.ask-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.ask-chip { flex: none; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--rim); background: transparent; color: var(--ink-2); font-size: 12px; cursor: pointer; }
+.ask-form { display: flex; gap: 6px; }
+.ask-in { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--rim); background: var(--glass-soft); color: var(--ink); font-size: 16px; }
+.ask-send { width: 40px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-hi)); color: var(--accent-ink); cursor: pointer; display: grid; place-items: center; }
+.ask-send svg { width: 18px; height: 18px; }
+.ask-link { align-self: center; font-size: 11.5px; color: var(--muted); }
+@media (max-width: 760px) {
+  .ask-sheet { left: 0; right: 0; bottom: 0; width: auto; max-height: 78vh; border-radius: 20px 20px 0 0; padding: 12px 12px calc(10px + env(safe-area-inset-bottom)); }
 }
