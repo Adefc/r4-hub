@@ -1,0 +1,10 @@
+/* Skin menu (2 Jan 2027), lihat dash/skin.css. Kredit: skill dashboard-design (inui-ai), adaptasi unslop oleh Damir Sokolovsky, CC BY 4.0. */
+html body .gx :is(.glass, .hc) { background: var(--sk-surf) !important; border: 1px solid var(--sk-line) !important; border-radius: 14px !important; box-shadow: none !important; }
+html body .gx .sb, html body .gx > .sb { background: var(--sk-head) !important; border-right: 1px solid var(--sk-line) !important; box-shadow: none !important; }
+html body .gx h1 { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--color-fg, #f4f0ee) !important; }
+html body .gx h2::before { background: var(--sk-accent) !important; animation: none !important; }
+html body .gx .kc, html body .gx .kc.a, html body .gx .kc.b, html body .gx .kc.c, html body .gx .kc.d { background: var(--sk-surf2) !important; animation: none !important; box-shadow: none !important; }
+html body .gx .kc::after { animation: none !important; }
+html body .gx .pill.bad { animation: none !important; }
+html body .gx .tuBar { background: var(--sk-accent); }
+html body .gx :is(.sb .on, .sb .active, .sb [aria-current], .exp, button.exp, .expb) { background: var(--sk-accent) !important; box-shadow: none !important; }
