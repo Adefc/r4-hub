@@ -181,8 +181,8 @@
     const mItems = [];
     mItems.push(['Financing ' + P.w1_lab + ' ' + F.rp(finTot.w1) + ' vs ' + P.w2 + ' ' + F.rp(finTot.w2) + ' (' + F.spct(finTot.wow) + '). ' + P.w1_note + '.', sg(finTot.wow)]);
     if (bestW) mItems.push(['Minggu penuh dengan financing tertinggi: ' + bestW.week + ' ' + F.rp(bestW.fin) + ' (FIN% ' + F.pct(bestW.fin_pct) + ').', C.navy]);
-    if (upS.length && upS[0].dlt > 0) mItems.push(['Store naik terbesar: ' + upS.slice(0, 3).filter((s) => s.dlt > 0).map((s) => s.name + ' +' + F.jt(s.dlt) + ' jt').join(', ') + '.', C.ok]);
-    if (dnS.length && dnS[0].dlt < 0) mItems.push(['Store turun terbesar: ' + dnS.slice(0, 3).filter((s) => s.dlt < 0).map((s) => s.name + ' ' + F.jt(s.dlt) + ' jt').join(', ') + '.', C.bad]);
+    if (upS.length && upS[0].dlt > 0) mItems.push(['Store naik terbesar: ' + upS.slice(0, 3).filter((s) => s.dlt > 0).map((s) => s.name + ' +' + F.jtu(s.dlt) + '').join(', ') + '.', C.ok]);
+    if (dnS.length && dnS[0].dlt < 0) mItems.push(['Store turun terbesar: ' + dnS.slice(0, 3).filter((s) => s.dlt < 0).map((s) => s.name + ' ' + F.jtu(s.dlt) + '').join(', ') + '.', C.bad]);
     const nDown = mv.filter((s) => s.dlt < 0).length; mItems.push([nDown + ' dari ' + mv.length + ' store financing-nya turun di ' + P.w1_lab + ' dibanding ' + P.w2 + '.', C.mute]);
     header('Tren mingguan', Math.max(595, 70 + estH(mItems) + 40 + (wk.length + 1) * 15 + 50 + 9 * 15 + 40));
     yy = concl(62, mItems);
@@ -205,7 +205,7 @@
       const pc = (a, b) => (b ? a / b - 1 : null);
       const tot = series('fin', 'total');
       const wItems = [];
-      wItems.push(['Total financing per minggu: ' + wks.map((w, i) => w.week + (w.current ? ' est.' : '') + ' ' + F.jt(tot[i]) + ' jt').join(', ') + '. ' + (lastI > 0 ? wks[lastI].week + (curW ? ' est.' : '') + ' vs ' + wks[lastI - 1].week + ': ' + F.spct(pc(tot[lastI], tot[lastI - 1])) + '.' : ''), sg(pc(tot[lastI], tot[lastI - 1]))]);
+      wItems.push(['Total financing per minggu: ' + wks.map((w, i) => w.week + (w.current ? ' est.' : '') + ' ' + F.jtu(tot[i]) + '').join(', ') + '. ' + (lastI > 0 ? wks[lastI].week + (curW ? ' est.' : '') + ' vs ' + wks[lastI - 1].week + ': ' + F.spct(pc(tot[lastI], tot[lastI - 1])) + '.' : ''), sg(pc(tot[lastI], tot[lastI - 1]))]);
       const perF = X.FIN.filter(([k]) => series('fin', k).some((v) => v)).map(([k, l]) => { const s = series('fin', k); return [l, pc(s[lastI], s[lastI - 1]), s]; });
       if (lastI > 0) wItems.push(['Per financier ' + wks[lastI].week + (curW ? ' est.' : '') + ' vs ' + wks[lastI - 1].week + ': ' + perF.map(([l, c]) => l + ' ' + F.spct(c)).join(', ') + '.', C.navy]);
       const down3 = perF.filter(([, , s]) => s.length >= 3 && s[lastI] < s[lastI - 1] && s[lastI - 1] < s[lastI - 2]).map(([l]) => l);
@@ -295,7 +295,7 @@
       if (wUp.length > 1) uItems.push(['Week to week terbaik ' + wUp[0].name + ' ' + F.spct(wUp[0].asing_wow) + '; terlemah ' + wUp[wUp.length - 1].name + ' ' + F.spct(wUp[wUp.length - 1].asing_wow) + '.', C.mute]);
       uItems.push(['Tanggal review: sales asing ' + F.rp(CT.da) + ' (' + F.pct(CT.dp) + ' dari sales hari itu).', C.mute]);
       uItems.push(['Catatan: estimasi. Asing = nama pemegang kartu berkarakter barat + kartu REGULAR OFF US / DEBIT OTHER tanpa nama Indonesia. Walk-in belum bisa dihitung (email customer tidak ada di EXPORT).', C.mute]);
-      const cgrp = []; tcs.forEach((t) => { const g = byDesc(cs.filter((r) => r.tsh === t.tsh), (r) => r.asing); cgrp.push({ __sep: 'TSH ' + t.tsh + '  |  asing ' + F.jt(t.asing) + ' jt  |  ' + F.pct(t.pct) + ' dari sales' }); g.forEach((r) => cgrp.push(r)); });
+      const cgrp = []; tcs.forEach((t) => { const g = byDesc(cs.filter((r) => r.tsh === t.tsh), (r) => r.asing); cgrp.push({ __sep: 'TSH ' + t.tsh + '  |  asing ' + F.jtu(t.asing) + '  |  ' + F.pct(t.pct) + ' dari sales' }); g.forEach((r) => cgrp.push(r)); });
       header('Customer bule vs lokal', Math.max(595, 70 + estH(uItems) + 200 + 40 + (tcs.length + 2) * 15 + 50 + cgrp.length * 12 + 50));
       yy = concl(62, uItems, 'Kesimpulan customer asing (bule) vs lokal - estimasi');
       if (cdy && cdy.length) {
@@ -347,7 +347,7 @@
       bs.map((r) => [{ t: r.bu, bold: true }, F.int(r.active) + '/' + F.int(r.n_sites), F.jt(r.f_hci), F.jt(r.f_ind), F.jt(r.f_kdv), F.jt(r.f_akl), F.jt(r.f_spl), F.jt(r.f_fo), { t: F.jt(r.fin), bold: true }, F.pct(r.fin_pct), F.jt(r.sales), F.pct0(r.contr_sales), { t: F.spct(r.mom_sales), c: sg(r.mom_sales) }, { t: F.spct(r.mom_fin), c: sg(r.mom_fin) }, sobC(r.sob)]), { rh: 18 });
 
     /* 9. Per store */
-    const grp = []; ts.forEach((t) => { const g = byDesc(site.filter((s) => s.tsh === t.tsh), (s) => s.fin); if (!g.length) return; grp.push({ __sep: 'TSH ' + t.tsh + '  (' + g.length + ' store)  |  financing ' + F.jt(t.fin) + ' jt  |  FIN% ' + F.pct(t.fin_pct) }); g.forEach((s) => grp.push(s)); });
+    const grp = []; ts.forEach((t) => { const g = byDesc(site.filter((s) => s.tsh === t.tsh), (s) => s.fin); if (!g.length) return; grp.push({ __sep: 'TSH ' + t.tsh + '  (' + g.length + ' store)  |  financing ' + F.jtu(t.fin) + '  |  FIN% ' + F.pct(t.fin_pct) }); g.forEach((s) => grp.push(s)); });
     const act = site.filter((s) => s.sales > 0), topS = byDesc(act, (s) => s.fin)[0], hiS = byDesc(act.filter((s) => s.sales >= 300e6), (s) => s.fin_pct), nof = act.filter((s) => !s.fin).length, dnM = act.filter((s) => ok(s.mom_fin) && s.mom_fin < 0).length;
     const sItems = [];
     if (topS) sItems.push(['Financing store terbesar ' + nm(topS) + ' ' + F.rp(topS.fin) + ' (FIN% ' + F.pct(topS.fin_pct) + ').', C.navy]);
@@ -367,11 +367,11 @@
 
     /* 10. Sorotan */
     const L = {
-      top: byDesc(act.filter((r) => r.fin > 0), (r) => r.fin).slice(0, 10).map((r) => [r.name, F.jt(r.fin) + ' jt | ' + F.pct0(r.fin_pct), C.fg]),
+      top: byDesc(act.filter((r) => r.fin > 0), (r) => r.fin).slice(0, 10).map((r) => [r.name, F.jtu(r.fin) + ' | ' + F.pct0(r.fin_pct), C.fg]),
       growth: byDesc(act.filter((r) => ok(r.mom_fin) && r.fin_lm >= 20e6), (r) => r.mom_fin).slice(0, 10).map((r) => [r.name, F.spct(r.mom_fin), sg(r.mom_fin)]),
       drop: byDesc(act.filter((r) => ok(r.mom_fin) && r.fin_lm >= 20e6), (r) => -r.mom_fin).slice(0, 10).map((r) => [r.name, F.spct(r.mom_fin), sg(r.mom_fin)]),
-      nofin: byDesc(act.filter((r) => !r.fin), (r) => r.sales).slice(0, 10).map((r) => [r.name, 'sales ' + F.jt(r.sales) + ' jt', C.bad]),
-      low: byDesc(act.filter((r) => r.sales >= 300e6), (r) => -(r.fin_pct || 0)).slice(0, 10).map((r) => [r.name, F.pct(r.fin_pct) + ' dr ' + F.jt(r.sales) + ' jt', C.bad]),
+      nofin: byDesc(act.filter((r) => !r.fin), (r) => r.sales).slice(0, 10).map((r) => [r.name, 'sales ' + F.jtu(r.sales) + '', C.bad]),
+      low: byDesc(act.filter((r) => r.sales >= 300e6), (r) => -(r.fin_pct || 0)).slice(0, 10).map((r) => [r.name, F.pct(r.fin_pct) + ' dr ' + F.jtu(r.sales) + '', C.bad]),
       dd: byDesc(act.filter((r) => r.lw_sales >= 10e6 && ok(r.day_vs_lw)), (r) => -r.day_vs_lw).slice(0, 10).map((r) => [r.name, F.spct(r.day_vs_lw), sg(r.day_vs_lw)])
     };
     const grN = act.filter((r) => ok(r.mom_fin) && r.fin_lm >= 20e6), grUp = grN.filter((r) => r.mom_fin > 0).length;
@@ -468,10 +468,10 @@
       const tList = byDesc([...TG2].map(([t, a]) => Object.assign(ag(a), { tsh: t, n: a.length })), (o) => o.w1_fin);
       const tRows = tList.map((o) => rowW('TSH ' + o.tsh + ' (' + o.n + ' store)', o, true)); const ALL = ag(site);
       tRows.push(Object.assign(rowW('Total', ALL, true), { __tot: 1 }));
-      const sRows = []; tList.forEach((o) => { sRows.push({ __sep: 'TSH ' + o.tsh }); byDesc(TG2.get(o.tsh), (r) => r.w1_fin).forEach((r) => sRows.push(rowW(r.name, r, false))); sRows.push(Object.assign(rowW('Subtotal ' + o.tsh, o, true), { __tot: 1 })); });
+      const sRows = []; tList.forEach((o) => { sRows.push({ __sep: 'TSH ' + o.tsh }); byDesc(TG2.get(o.tsh), (r) => r.w1_fin).forEach((r) => sRows.push(rowW(r.name, r, false))); sRows.push(Object.assign(rowW('TSH ' + o.tsh, o, true), { __tot: 1 })); });
       const colsW = () => { const c = [{ h: 'TSH / store', w: 150, align: 'left' }]; X.FIN.forEach(([k, l]) => { c.push({ h: l.slice(0, 10), w: 44 }); c.push({ h: '%', w: 30 }); }); c.push({ h: 'Fin ' + P.w2, w: 44 }, { h: 'Fin ' + P.w1_lab, w: 48 }, { h: 'WoW', w: 34 }, { h: 'Qty ' + P.w2, w: 38 }, { h: 'Qty ' + P.w1_lab.replace(' est.', 'e'), w: 40 }, { h: 'WoW', w: 34 }); return fit(c); };
       const sw2 = byDesc(tList.filter((o) => o.w2_fin > 0), (o) => pcx(o.w1_fin, o.w2_fin));
-      const swItems = [['Financing ' + P.w1_lab + ' ' + F.jt(ALL.w1_fin) + ' jt vs ' + P.w2 + ' ' + F.jt(ALL.w2_fin) + ' jt (' + F.spct(pcx(ALL.w1_fin, ALL.w2_fin)) + '). ' + P.w1_note + '.', sg(pcx(ALL.w1_fin, ALL.w2_fin))]];
+      const swItems = [['Financing ' + P.w1_lab + ' ' + F.jtu(ALL.w1_fin) + ' vs ' + P.w2 + ' ' + F.jtu(ALL.w2_fin) + ' (' + F.spct(pcx(ALL.w1_fin, ALL.w2_fin)) + '). ' + P.w1_note + '.', sg(pcx(ALL.w1_fin, ALL.w2_fin))]];
       if (sw2.length > 1) swItems.push(['TSH naik terbesar: ' + sw2.slice(0, 3).map((o) => o.tsh + ' ' + F.spct(pcx(o.w1_fin, o.w2_fin))).join(', ') + '. Turun terbesar: ' + sw2.slice(-3).reverse().map((o) => o.tsh + ' ' + F.spct(pcx(o.w1_fin, o.w2_fin))).join(', ') + '.', C.navy]);
       swItems.push(['Kolom financier = nilai ' + P.w1_lab + ' (juta) dan % perubahan vs ' + P.w2 + '. Tabel store dikelompokkan per TSH, sama seperti dropdown di dashboard.', C.mute]);
       header('Financing per TSH & store - mingguan', Math.max(595, 70 + estH(swItems) + 40 + (tRows.length + 1) * 14 + 50 + (sRows.length + 1) * 11.5 + 50));
@@ -618,7 +618,7 @@
       ts.map((r) => [{ t: r.tsh, bold: true }, F.int(r.active) + '/' + F.int(r.n_sites), { t: F.int(r.nofin), c: r.nofin ? C.bad : C.mute }, F.jt(r.f_hci), F.jt(r.f_ind), F.jt(r.f_kdv), F.jt(r.f_akl), F.jt(r.f_spl), F.jt(r.f_fo), { t: F.jt(r.fin), bold: true }, F.pct(r.fin_pct), F.jt(r.sales), F.pct0(r.contr_fin), { t: F.spct(r.mom_fin), c: sg(r.mom_fin) }, { t: F.spct(r.wow_fin), c: sg(r.wow_fin) }]), { rh: 20, size: 8 });
 
     /* 5. Per store (dikelompokkan per TSH) */
-    const grp = []; ts.forEach((t) => { const g = site.filter((s) => s.tsh === t.tsh).sort((a, b) => b.fin - a.fin); if (!g.length) return; grp.push({ __sep: 'TSH ' + t.tsh + '  (' + g.length + ' store)  |  financing ' + F.jt(t.fin) + ' jt  |  FIN% ' + F.pct(t.fin_pct) }); g.forEach((s) => grp.push(s)); });
+    const grp = []; ts.forEach((t) => { const g = site.filter((s) => s.tsh === t.tsh).sort((a, b) => b.fin - a.fin); if (!g.length) return; grp.push({ __sep: 'TSH ' + t.tsh + '  (' + g.length + ' store)  |  financing ' + F.jtu(t.fin) + '  |  FIN% ' + F.pct(t.fin_pct) }); g.forEach((s) => grp.push(s)); });
     const srh = 12;
     header('Per store - financing', Math.max(595, 120 + grp.length * srh + 40));
     sec(M, 72, 'Financing per store MTD', 'dikelompokkan per TSH, urut financing terbesar');
@@ -711,7 +711,7 @@
     ins.push([P.w1_lab + ' ' + F.rp(R.w1) + ' vs ' + P.w2 + ' ' + F.rp(R.w2) + ' (' + F.spct(R.wow) + ').', sg(R.wow)]);
     if (hiD) ins.push(['Hari terbaik bulan ini ' + hiD.label + ' ' + F.rp(hiD['f_' + fk]) + '.' + (zeroDays.length ? ' Hari tanpa transaksi ' + FL + ': ' + zeroDays.map((d) => +d.date.slice(8)).join(', ') + '.' : ''), zeroDays.length ? C.bad : C.navy]);
     if (tl.length > 1) ins.push(['TSH ' + FL + ' terbesar ' + tl[0].tsh + ' ' + F.rp(tl[0].v) + '; penetrasi tertinggi ' + byDesc(tl, (t) => t.pen)[0].tsh + ' (' + F.pct(byDesc(tl, (t) => t.pen)[0].pen) + ').', C.navy]);
-    if (noF.length) ins.push([noF.length + ' store ada sales tapi belum ada transaksi ' + FL + ', terbesar: ' + byDesc(noF, (o) => o.sales).slice(0, 3).map((o) => o.name + ' (sales ' + F.jt(o.sales) + ' jt)').join(', ') + '.', C.bad]);
+    if (noF.length) ins.push([noF.length + ' store ada sales tapi belum ada transaksi ' + FL + ', terbesar: ' + byDesc(noF, (o) => o.sales).slice(0, 3).map((o) => o.name + ' (sales ' + F.jtu(o.sales) + ')').join(', ') + '.', C.bad]);
     let yy = concl(196, ins, 'Kesimpulan ' + FL);
     if (yy + 170 < D.H - 30) {
       const y0 = yy + 12, h0 = Math.min(220, D.H - 40 - y0);
@@ -727,7 +727,7 @@
     /* 2. Harian & mingguan */
     const wk = wc.filter((r) => r.dim === 'fin' && r.key === fk).sort((a, b) => (a.mon < b.mon ? -1 : 1));
     const wItems = [];
-    if (wk.length > 1) { const a = wk[wk.length - 1], b = wk[wk.length - 2]; wItems.push(['Per minggu: ' + wk.map((w) => w.week + (w.current ? ' est.' : '') + ' ' + F.jt(w.est) + ' jt').join(', ') + '. ' + a.week + (a.current ? ' est.' : '') + ' vs ' + b.week + ' ' + F.spct(chg(a.est, b.est)) + '.', sg(chg(a.est, b.est))]); }
+    if (wk.length > 1) { const a = wk[wk.length - 1], b = wk[wk.length - 2]; wItems.push(['Per minggu: ' + wk.map((w) => w.week + (w.current ? ' est.' : '') + ' ' + F.jtu(w.est) + '').join(', ') + '. ' + a.week + (a.current ? ' est.' : '') + ' vs ' + b.week + ' ' + F.spct(chg(a.est, b.est)) + '.', sg(chg(a.est, b.est))]); }
     const upT = byDesc(tl.filter((t) => ok(t.wow)), (t) => t.wow);
     if (upT.length > 1) wItems.push(['TSH ' + P.w1_lab + ' vs ' + P.w2 + ': naik terbesar ' + upT[0].tsh + ' ' + F.spct(upT[0].wow) + ', turun terbesar ' + upT[upT.length - 1].tsh + ' ' + F.spct(upT[upT.length - 1].wow) + '.', C.navy]);
     const sUp = byDesc(st.filter((o) => o.w1 || o.w2), (o) => o.w1 - o.w2);
@@ -746,7 +746,7 @@
 
     /* 3. Per TSH */
     const tItems = [];
-    if (tl.length) tItems.push(['TSH dengan ' + FL + ' terbesar: ' + tl.slice(0, 3).map((t) => t.tsh + ' ' + F.jt(t.v) + ' jt').join(', ') + '.', C.navy]);
+    if (tl.length) tItems.push(['TSH dengan ' + FL + ' terbesar: ' + tl.slice(0, 3).map((t) => t.tsh + ' ' + F.jtu(t.v) + '').join(', ') + '.', C.navy]);
     const tm = byDesc(tl.filter((t) => ok(t.mom) && t.lm > 0), (t) => t.mom); if (tm.length > 1) tItems.push(['MoM terbaik ' + tm[0].tsh + ' ' + F.spct(tm[0].mom) + '; terlemah ' + tm[tm.length - 1].tsh + ' ' + F.spct(tm[tm.length - 1].mom) + '.', C.navy]);
     const tg = byDesc(tl, (t) => t.n - t.nf); if (tg.length && tg[0].n - tg[0].nf > 0) tItems.push(['Store belum ada ' + FL + ' terbanyak: ' + tg.slice(0, 3).filter((t) => t.n - t.nf > 0).map((t) => t.tsh + ' (' + (t.n - t.nf) + ' store)').join(', ') + '.', C.bad]);
     if (tl.length === 1) tItems.push(['Laporan difilter ke satu TSH. Pilih "Semua TSH" di dashboard untuk membandingkan antar TSH.', C.mute]);
@@ -758,7 +758,7 @@
         .concat([Object.assign([{ t: 'Total' }, withF.length + '/' + st.length, F.jt(R.mtd), F.int(R.trx), F.pct(penM), F.pct(penL), F.jt(R.lm), { t: F.spct(R.mom), c: sg(R.mom) }, F.jt(R.w2), F.jt(R.w1), { t: F.spct(R.wow), c: sg(R.wow) }, F.jt(R.day)], { __tot: 1 })]), { rh: 17 });
 
     /* 4. Per store */
-    const grp = []; tl.forEach((t) => { const g = byDesc(st.filter((o) => o.tsh === t.tsh), (o) => o.v); grp.push({ __sep: 'TSH ' + t.tsh + '  |  ' + t.nf + '/' + t.n + ' store ada ' + FL + '  |  ' + F.jt(t.v) + ' jt  |  penetrasi ' + F.pct(t.pen) }); g.forEach((o) => grp.push(o)); });
+    const grp = []; tl.forEach((t) => { const g = byDesc(st.filter((o) => o.tsh === t.tsh), (o) => o.v); grp.push({ __sep: 'TSH ' + t.tsh + '  |  ' + t.nf + '/' + t.n + ' store ada ' + FL + '  |  ' + F.jtu(t.v) + '  |  penetrasi ' + F.pct(t.pen) }); g.forEach((o) => grp.push(o)); });
     const sItems = [];
     if (withF.length) { const b = byDesc(withF, (o) => o.v)[0]; sItems.push(['Store ' + FL + ' terbesar ' + b.name + ' (' + b.tsh + ') ' + F.rp(b.v) + ', ' + F.int(b.q) + ' trx.', C.navy]); }
     const mo = byDesc(st.filter((o) => ok(o.mom) && o.lm >= 10e6), (o) => o.mom); if (mo.length > 1) sItems.push(['MoM terbaik ' + mo[0].name + ' ' + F.spct(mo[0].mom) + '; terlemah ' + mo[mo.length - 1].name + ' ' + F.spct(mo[mo.length - 1].mom) + '.', C.navy]);
@@ -772,12 +772,12 @@
 
     /* 5. Sorotan */
     const L = [
-      ['Top 10 ' + FL + ' MTD', byDesc(withF, (o) => o.v).slice(0, 10).map((o) => [o.name, F.jt(o.v) + ' jt | ' + F.int(o.q) + ' trx', C.fg])],
+      ['Top 10 ' + FL + ' MTD', byDesc(withF, (o) => o.v).slice(0, 10).map((o) => [o.name, F.jtu(o.v) + ' | ' + F.int(o.q) + ' trx', C.fg])],
       ['Tumbuh tertinggi (MoM)', byDesc(st.filter((o) => ok(o.mom) && o.lm >= 10e6), (o) => o.mom).slice(0, 10).map((o) => [o.name, F.spct(o.mom), sg(o.mom)])],
       ['Turun terdalam (MoM)', byDesc(st.filter((o) => ok(o.mom) && o.lm >= 10e6), (o) => -o.mom).slice(0, 10).map((o) => [o.name, F.spct(o.mom), sg(o.mom)])],
-      ['Ada sales, belum ada ' + FL, byDesc(noF, (o) => o.sales).slice(0, 10).map((o) => [o.name, 'sales ' + F.jt(o.sales) + ' jt', C.fg])],
+      ['Ada sales, belum ada ' + FL, byDesc(noF, (o) => o.sales).slice(0, 10).map((o) => [o.name, 'sales ' + F.jtu(o.sales) + '', C.fg])],
       ['Penetrasi terendah (sales >= 300 jt)', byDesc(st.filter((o) => o.sales >= 300e6), (o) => -(o.pen || 0)).slice(0, 10).map((o) => [o.name, F.pct(o.pen), C.fg])],
-      ['Naik terbesar ' + P.w1_lab + ' vs ' + P.w2, byDesc(st.filter((o) => o.w1 > o.w2), (o) => o.w1 - o.w2).slice(0, 10).map((o) => [o.name, '+' + F.jt(o.w1 - o.w2) + ' jt', C.ok])]];
+      ['Naik terbesar ' + P.w1_lab + ' vs ' + P.w2, byDesc(st.filter((o) => o.w1 > o.w2), (o) => o.w1 - o.w2).slice(0, 10).map((o) => [o.name, '+' + F.jtu(o.w1 - o.w2) + '', C.ok])]];
     const oItems = [];
     oItems.push(['Peluang terbesar: ' + noF.length + ' store ada sales tapi belum ada ' + FL + ', dan ' + st.filter((o) => o.sales >= 300e6 && (o.pen || 0) < (penM || 0)).length + ' store besar dengan penetrasi di bawah rata-rata ' + F.pct(penM) + '.', C.navy]);
     if (withF.length) oItems.push(['10 store teratas menyumbang ' + F.pct0(pen(sum(byDesc(withF, (o) => o.v).slice(0, 10), (o) => o.v), R.mtd)) + ' dari total ' + FL + ' MTD.', C.navy]);

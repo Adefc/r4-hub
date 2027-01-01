@@ -6,7 +6,10 @@
   const isNum = (v) => v !== null && v !== undefined && v !== '' && isFinite(v);
   const F = {
     rp: (v) => { if (!isNum(v)) return '—'; const a = Math.abs(v); return a >= 1e9 ? 'Rp ' + nf2.format(v / 1e9) + ' M' : a >= 1e6 ? 'Rp ' + nf1.format(v / 1e6) + ' jt' : 'Rp ' + nf0.format(v); },
-    jt: (v) => (!isNum(v) ? '—' : v === 0 ? '–' : nf0.format(v / 1e6)),
+    // juta; >= 1000 jt ditulis M (aturan Adee, perbaikan 2 Jan 2027). jtu = sama, dengan satuan jt bila bukan M
+    jt: (v) => (!isNum(v) ? '—' : v === 0 ? '–' : Math.abs(v) >= 1e9 ? nf2.format(v / 1e9) + ' M' : nf0.format(v / 1e6)),
+    jtu: (v) => { const s = F.jt(v); return /[M—–]$/.test(s) ? s : s + ' jt'; },
+    ax: (v) => (Math.abs(v) >= 1e9 ? nf2.format(v / 1e9) + ' M' : nf0.format(v / 1e6)),
     jt1: (v) => (!isNum(v) ? '—' : v === 0 ? '–' : nf1.format(v / 1e6)),
     pct: (v) => (!isNum(v) ? '—' : nf1.format(v * 100) + '%'),
     pct0: (v) => (!isNum(v) ? '—' : nf0.format(v * 100) + '%'),
@@ -143,7 +146,7 @@
     const ymax = d3.max(rows, (r) => Math.max(r.sales, r.sales_lm || 0)) || 1;
     const y = d3.scaleLinear().domain([0, ymax * 1.08]).nice().range([H - m.b, m.t]);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Sales per hari bulan ini dibanding sales tanggal yang sama bulan lalu');
-    svg.append('g').attr('class', 'fx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => nf0.format(v / 1e6))).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'fx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(F.ax)).call((g) => g.select('.domain').remove());
     svg.append('text').attr('class', 'fx-unit').attr('x', m.l - 6).attr('y', 10).attr('text-anchor', 'end').text('juta');
     const step = Math.ceil(rows.length / Math.max(4, Math.floor((W - m.l - m.r) / 34)));
     svg.append('g').attr('class', 'fx-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.date).filter((_, i) => i % step === 0)).tickFormat((s) => +s.slice(8, 10)).tickSizeOuter(0));
@@ -180,7 +183,7 @@
     const y = d3.scaleLinear().domain([0, (d3.max(rows, (r) => r.fin) || 1) * 1.1]).nice().range([H - m.b, m.t]);
     const y2 = d3.scaleLinear().domain([0, Math.max(0.05, d3.max(rows, (r) => r.fin_pct || 0) * 1.25)]).range([H - m.b, m.t]);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Financing per minggu per financier dan FIN% mingguan');
-    svg.append('g').attr('class', 'fx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => nf0.format(v / 1e6))).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'fx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(F.ax)).call((g) => g.select('.domain').remove());
     svg.append('g').attr('class', 'fx-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat((w) => { const r = rows.find((o) => o.week === w); return w + (r && r.partial ? '*' : ''); }));
     if (x.step() >= 44) svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => x(r.week) + x.bandwidth() / 2).attr('y', H - m.b + 28).attr('text-anchor', 'middle').attr('class', 'fx-sub').text((r) => (+r.start.slice(8, 10)) + (r.start.slice(5, 7) !== r.end.slice(5, 7) ? '/' + (+r.start.slice(5, 7)) : '') + '–' + (+r.end.slice(8, 10)) + '/' + (+r.end.slice(5, 7)));
     svg.append('g').attr('class', 'fx-axis').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y2).ticks(4).tickFormat((v) => nf0.format(v * 100) + '%')).call((g) => g.select('.domain').remove());
@@ -191,7 +194,7 @@
         .attr('height', (r) => y(0) - y(r['f_' + k]));
     }
     col.append('rect').attr('x', (r) => x(r.week)).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.b - m.t).style('fill', 'transparent');
-    col.append('text').attr('class', 'fx-val').attr('x', (r) => x(r.week) + x.bandwidth() / 2).attr('y', (r) => y(r.fin) - 4).attr('text-anchor', 'middle').text((r) => (x.bandwidth() > 30 ? nf0.format(r.fin / 1e6) : ''));
+    col.append('text').attr('class', 'fx-val').attr('x', (r) => x(r.week) + x.bandwidth() / 2).attr('y', (r) => y(r.fin) - 4).attr('text-anchor', 'middle').text((r) => (x.bandwidth() > 30 ? F.ax(r.fin) : ''));
     svg.append('path').datum(rows).attr('class', 'fx-line-pct').attr('d', d3.line().x((r) => x(r.week) + x.bandwidth() / 2).y((r) => y2(r.fin_pct || 0)));
     svg.append('g').selectAll('circle').data(rows).join('circle').attr('class', 'fx-dot-pct').attr('r', 3).attr('cx', (r) => x(r.week) + x.bandwidth() / 2).attr('cy', (r) => y2(r.fin_pct || 0));
     el.replaceChildren(svg.node());
@@ -249,7 +252,7 @@
     }
     el.replaceChildren(svg.node());
     const tip = tipFor(el);
-    col.on('mousemove', (ev, r) => tip.show(ev, [[r.label + ' · sales ' + F.rp(r.sales)], ...X.PM.filter(([k]) => r['p_' + k]).map(([k, l]) => [l, F.pct(r['p_' + k] / r.sales) + ' · ' + F.jt(r['p_' + k]) + ' jt', PC[k]])])).on('mouseleave', () => tip.hide());
+    col.on('mousemove', (ev, r) => tip.show(ev, [[r.label + ' · sales ' + F.rp(r.sales)], ...X.PM.filter(([k]) => r['p_' + k]).map(([k, l]) => [l, F.pct(r['p_' + k] / r.sales) + ' · ' + F.jtu(r['p_' + k]) + '', PC[k]])])).on('mouseleave', () => tip.hide());
   });
 
   const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; return c; };
@@ -584,11 +587,11 @@
     const d = dash.data('bysite');
     if (d.status !== 'ok') { ol.replaceChildren(); return; }
     const kind = ol.dataset.kind; const ht = window.FSORT.hl.tsh; let rows = d.data.filter((r) => !ht || r.tsh === ht), val = () => '';
-    if (kind === 'topfin') { rows = rows.filter((r) => r.fin > 0).sort((a, b) => b.fin - a.fin); val = (r) => F.jt(r.fin) + ' jt · ' + F.pct0(r.fin_pct); }
+    if (kind === 'topfin') { rows = rows.filter((r) => r.fin > 0).sort((a, b) => b.fin - a.fin); val = (r) => F.jtu(r.fin) + ' · ' + F.pct0(r.fin_pct); }
     if (kind === 'growth') { rows = rows.filter((r) => isNum(r.mom_fin) && r.fin_lm >= 20e6).sort((a, b) => b.mom_fin - a.mom_fin); val = (r) => F.spct(r.mom_fin); }
     if (kind === 'drop') { rows = rows.filter((r) => isNum(r.mom_fin) && r.fin_lm >= 20e6).sort((a, b) => a.mom_fin - b.mom_fin); val = (r) => F.spct(r.mom_fin); }
-    if (kind === 'nofin') { rows = rows.filter((r) => r.sales > 0 && !r.fin).sort((a, b) => b.sales - a.sales); val = (r) => 'sales ' + F.jt(r.sales) + ' jt'; }
-    if (kind === 'lowpct') { rows = rows.filter((r) => r.sales >= 300e6).sort((a, b) => (a.fin_pct || 0) - (b.fin_pct || 0)); val = (r) => F.pct(r.fin_pct) + ' dari ' + F.jt(r.sales) + ' jt'; }
+    if (kind === 'nofin') { rows = rows.filter((r) => r.sales > 0 && !r.fin).sort((a, b) => b.sales - a.sales); val = (r) => 'sales ' + F.jtu(r.sales) + ''; }
+    if (kind === 'lowpct') { rows = rows.filter((r) => r.sales >= 300e6).sort((a, b) => (a.fin_pct || 0) - (b.fin_pct || 0)); val = (r) => F.pct(r.fin_pct) + ' dari ' + F.jtu(r.sales) + ''; }
     if (kind === 'daydrop') { rows = rows.filter((r) => r.lw_sales >= 10e6 && isNum(r.day_vs_lw)).sort((a, b) => a.day_vs_lw - b.day_vs_lw); val = (r) => F.spct(r.day_vs_lw); }
     rows = rows.slice(0, kind === 'nofin' ? 30 : 10);
     if (!rows.length) { const li = document.createElement('li'); li.className = 'mute'; li.textContent = 'Tidak ada store di kategori ini.'; ol.replaceChildren(li); return; }

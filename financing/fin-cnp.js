@@ -67,7 +67,7 @@
     const pmax = Math.max(T * 2, (d3.max(rows, (r) => r.sob || 0) || 0) * 1.15);
     const y2 = d3.scaleLinear().domain([0, pmax]).range([H - m.b, m.t]);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'CNP per hari dengan SOB% harian, SOB% kumulatif MTD dan garis target 3%');
-    svg.append('g').attr('class', 'fx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => nf0.format(v / 1e6))).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'fx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(window.FF.ax)).call((g) => g.select('.domain').remove());
     const step = Math.ceil(rows.length / Math.max(4, Math.floor((W - m.l - m.r) / 34)));
     svg.append('g').attr('class', 'fx-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.date).filter((_, i) => i % step === 0)).tickFormat((s) => +s.slice(8, 10)).tickSizeOuter(0));
     svg.append('g').attr('class', 'fx-axis').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y2).ticks(4).tickFormat((v) => nf1.format(v * 100) + '%')).call((g) => g.select('.domain').remove());
@@ -136,7 +136,7 @@
         const g = G.get(t);
         const h = document.createElement('tr'); h.className = 'grp'; const c = td('TSH ' + t + ' · ' + g.length + ' store', 'l'); c.colSpan = 14; h.appendChild(c); out.push(h);
         for (const r of sortRows(g, st)) out.push(rowOf(r, false));
-        const s = rowOf(agg(g, { name: 'Subtotal ' + t }), true); s.className = 'sub'; out.push(s);
+        const s = rowOf(agg(g, { name: 'TSH ' + t }), true); s.className = 'sub'; out.push(s);
       }
     } else X.terrFlat(out, rows, st, rowOf, agg, sortRows, 14);
     if (rows.length) { const t = rowOf(agg(rows, { name: 'Grand total (' + rows.length + ' store)' }), true); t.className = 'tot'; out.push(t); }

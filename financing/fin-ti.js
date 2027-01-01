@@ -229,7 +229,7 @@
       for (const t of [...G.keys()].sort((a, b) => a.localeCompare(b))) {
         const g = G.get(t); const h = document.createElement('tr'); h.className = 'grp'; const c = td('TSH ' + t + ' · ' + g.length + ' store', 'l'); c.colSpan = 14; h.appendChild(c); out.push(h);
         for (const r of sortRows(g, st)) out.push(mk(r, false));
-        const s = mk(agg(g, { name: 'Subtotal ' + t }), true); s.className = 'sub'; out.push(s);
+        const s = mk(agg(g, { name: 'TSH ' + t }), true); s.className = 'sub'; out.push(s);
       }
     } else X.terrFlat(out, rows, st, mk, agg, sortRows, 14);
     if (rows.length) { const t = mk(agg(rows, { name: 'Grand total (' + rows.length + ' store)' }), true); t.className = 'tot'; out.push(t); }
