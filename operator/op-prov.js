@@ -42,11 +42,13 @@
 
   // ---------- data per store
   // 1-14 Des ada di dataset *_awal (file Region 4); hari yang sudah ada di dataset utama selalu dipakai dari dataset utama
-  const early = (id) => { const d = dash.data(id); return d.status === 'ok' ? d.data : d.status === 'loading' ? null : []; };
+  // hanya baris bulan berjalan: di Januari, 1-14 Des dari *_awal tidak ikut
+  const early = (id) => { const d = dash.data(id); if (d.status === 'loading') return null; if (d.status !== 'ok') return []; const i = info(); if (!i) return null;
+    const m = String(i.month || i.cutoff).slice(0, 7); return d.data.filter((x) => !x.date || x.date.slice(0, 7) === m); };
   function sdRows() { const r = OP.rows('storedaily'), e = early('storedaily_awal'); if (!r || !e) return null;
     const have = new Set(r.map((x) => x.date)); return e.length ? r.concat(e.filter((x) => !have.has(x.date))) : r; }
   function skuRows() { const r = OP.rows('storesku'), sd = OP.rows('storedaily'), e = early('storesku_awal'), ed = early('storedaily_awal'); if (!r || !sd || !e || !ed) return null;
-    if (!e.length) return r; const eds = new Set(ed.map((x) => x.date)); return sd.some((x) => eds.has(x.date)) ? r : r.concat(e); }
+    if (!e.length || !ed.length) return r; const eds = new Set(ed.map((x) => x.date)); return sd.some((x) => eds.has(x.date)) ? r : r.concat(e); }
   function storeList() {
     const r = OP.rows('stores'), i = info(); if (!r || !i) return null; const op = pvOp(), wk = weekInfo(i), left = wk ? wk.left : 0;
     const sd = sdRows(), wsold = new Map(), sx = SDX[op];
