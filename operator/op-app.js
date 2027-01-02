@@ -740,7 +740,7 @@
   dash.draw('erossub', (el) => { const i = info(); if (!i) { el.textContent = '—'; return; } sopMark();
     const ms = saleMonths(i), miss = ms.filter((m) => !m.have).map((m) => monS(m.month)), day = i.ero_day || i.cutoff, op = saleP().op;
     el.textContent = (OP.st.smode === 'day' ? 'qty & value tanggal ' + OP.dshort(day) : 'qty & value MTD s/d ' + OP.dshort(i.cutoff)) + ' · ' + (op === 'SEMUA' ? 'semua provider' : op) + ' · urut value'
-      + (miss.length ? ' · AR ' + miss.join(' & ') + ' per ERO belum ada datanya' : ' · status: AR ' + monS(i.month) + ' MTD vs ' + monS(ms[1].month) + (ms[1].stores ? ' (data ' + monS(ms[1].month) + ' baru ' + ms[1].stores.size + ' store)' : '')) + (i.inc_avg ? ' · insentif paket tanpa skema = rata-rata ERO' : ''); });
+      + (miss.length ? ' · AR ' + miss.join(' & ') + ' per ERO belum ada datanya' : ' · status: AR ' + monS(i.month) + ' MTD vs ' + monS(ms[1].month) + (ms[1].stores ? ' (data ' + monS(ms[1].month) + ' baru ' + ms[1].stores.size + ' store)' : '')) + (i.inc_avg ? ' · insentif paket tanpa skema = rata-rata ERO' : '') + ' · est. insentif akhir bulan = insentif MTD ÷ ' + i.day + ' hari × ' + i.days_in_month + ' hari'; });
   dash.draw('erosale', (el) => {
     sopMark(); const r = OP.rows('ero'), i = info(); if (!r || !i) return OP.wait(el, 'ero');
     const p = saleP(), s = OP.sfx(p.op), day = OP.st.smode === 'day', pre = day ? 'd_' : '', ms = saleMonths(i), cm = monS(i.month);
@@ -757,7 +757,9 @@
     const t = OP.el('table', 'bv-tbl op-erost'); t.setAttribute('data-source', 'ero'); t.setAttribute('data-row-key', 'code,ero');
     const hr = t.createTHead().insertRow();
     [['#', ''], ['ERO · ' + (day ? OP.dshort(i.ero_day || i.cutoff) : 'MTD'), 'l'], ['HP/iPhone', ''], ['ISAT', 'op-hi'], ['TSEL', 'op-ht'], ['XL', 'op-hx'], ['Qty', ''], ['Value', ''], ['Jualan', ''],
-      ...ms.map((m) => ['AR ' + monS(m.month), '']), ['AR ' + cm + ' MTD', ''], ['Status', ''], ['Est. insentif MTD', '']].forEach(([l, c]) => hr.append(OP.el('th', c || null, l)));
+      ...ms.map((m) => ['AR ' + monS(m.month), '']), ['AR ' + cm + ' MTD', ''], ['Status', ''], ['Est. Insentif', '']].forEach(([l, c]) => hr.append(OP.el('th', c || null, l)));
+    // est. insentif = insentif MTD / hari berjalan x hari sebulan (user 2 Jan: "Pake kolom est. Insentif itu aja")
+    const pf = i.day ? i.days_in_month / i.day : 1;
     const tb = t.createTBody(); const arOf = (q, dv) => (dv ? q / dv : q ? null : 0);
     const line = (x, rank, label, cls) => { const tr = tb.insertRow(); if (cls) tr.className = cls; tr.setAttribute('data-key', x.code ? x.code + ',' + x.ero : ',' + label);
       const add = (v, c) => { const td = tr.insertCell(); if (c) td.className = c; if (v instanceof Node) td.append(v); else td.textContent = v; return td; };
@@ -774,7 +776,7 @@
       if (rk) { const w = OP.el('span'); w.append(arc, ' ', OP.el('span', 'op-arb op-arb' + rk, '#' + rk)); w.title = 'AR tertinggi ke-' + rk; add(w); } else add(arc);
       const pm1 = ms[1]; const stv = saleStatus(cur, arOf(x.pm1q, x.pm1d), x.pm1c);
       add(stv || '—', stv ? (stv === 'IMPROVE' ? 'op-st-ok' : 'op-st-bad') : 'mute');
-      add(OP.el('b', x.inc > 0 ? null : 'mute', OP.rp(x.inc))); };
+      add(OP.el('b', x.inc > 0 ? null : 'mute', OP.rp(x.inc * pf))); };
     const tot = (grp) => { const S = {}; ['dev', 'isat', 'tsel', 'xl', 'qty', 'val', 'cq', 'cd', 'pm1q', 'pm1d', 'pm2q', 'pm2d', 'inc'].forEach((f) => { S[f] = d3.sum(grp, (x) => x[f] || 0); });
       S.pm1c = grp.every((x) => x.pm1c); S.pm2c = grp.every((x) => x.pm2c); S.n = grp.length; S.act = grp.filter((x) => x.last && Math.round((Date.parse(i.cutoff) - Date.parse(x.last)) / 864e5) <= 0).length; return S; };
     const groups = terrGroups(d, (x) => x.territory);
