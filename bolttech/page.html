@@ -498,7 +498,7 @@
       
       <a href='#diagnosis'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4M8 11h6'/></svg>Diagnosis Store</a>
       <a href='#refund'><svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 12a9 9 0 1 0 3-6.7M3 4v5h5'/></svg>Refund TecPro</a><a href='#yoy'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 17l6-6 4 4 8-8M15 7h6v6'/></svg>YoY, YTD &amp; AR L3M</a>
-      <a href='#arhist'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg>AR Okt–Des</a>
+      <a href='#arhist'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg>AR 3 Bulan</a>
       
       <a href='#komparasi'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M8 3v18M16 3v18'/><path d='M3 8h5M16 16h5'/><path d='M5 5l-2 3 2 3M19 13l2 3-2 3'/></svg>Komparasi TSH</a>
       <a href='#channel'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='3' y='3' width='7' height='18' rx='1'/><rect x='14' y='8' width='7' height='13' rx='1'/></svg>Per Channel</a>
@@ -665,9 +665,9 @@
     <div class='bv-sec' id='arl3m'><h2>AR% L3M &amp; YTD nilai</h2><p>AR L3M = total TecPro ÷ total device pada 3 bulan penuh terakhir (bukan rata-rata AR bulanan). YTD = nilai TecPro 1 Januari s/d tanggal data dibanding periode yang sama tahun lalu; riwayat hanya bulanan, jadi bulan tahun lalu yang sama dipro-rata sesuai hari berjalan. Device di riwayat = HP/iPhone, tablet/iPad, laptop/MacBook, TV dan Apple/Galaxy Watch (jam generik tidak ikut), sehingga bisa selisih tipis dari AR harian.</p></div>
     <div class='bv-card'><h2>Attach rate L3M per TSH<small>AR tiap bulan, AR L3M, dan AR bulan berjalan</small></h2><div data-draw='arl3m' data-source='tsh info'></div></div>
     <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>AR L3M per store<small>urut MTD vs L3M paling minus · gap = tambahan unit TecPro per bulan agar AR mencapai 25%</small></h2><div data-draw='arstores' data-source='stores'></div></div>
-    <div class='bv-sec' id='arhist'><h2>AR Bolttech Okt–Des</h2><p>AR = unit TecPro ÷ unit device, 11 store iBox TSH Ade. Okt dan Nov bulan penuh dari file SLS-007 bulanan, Des = MTD s/d tanggal data. AR Okt tidak menghitung 481 TecPro gratis bundling iPhone 18 (Rp0). Status seperti dashboard Operator: IMPROVE kalau AR Des MTD di atas AR Nov, selain itu GAGAL. Tekan angka AR untuk melihat jumlah TecPro/device.</p></div>
-    <div class='bv-card'><h2>AR Bolttech per store<small>Okt · Nov · Des MTD · TSH Ade</small></h2><div data-draw='arhstore' data-source='arhist'></div></div>
-    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>AR Bolttech per ERO<small>Okt · Nov · Des MTD · TSH Ade</small></h2><div data-draw='arhero' data-source='arhist'></div></div>
+    <div class='bv-sec' id='arhist'><h2>AR Bolttech 3 bulan</h2><p>AR = unit TecPro ÷ unit device, 11 store iBox TSH Ade. Dua bulan penuh terakhir + bulan berjalan (MTD s/d tanggal data), bergeser tiap ganti bulan. Status seperti dashboard Operator: IMPROVE kalau AR bulan ini MTD di atas AR bulan lalu, selain itu GAGAL. Tekan angka AR untuk melihat jumlah TecPro/device.</p></div>
+    <div class='bv-card'><h2>AR Bolttech per store<small>2 bulan penuh + bulan berjalan MTD · TSH Ade</small></h2><div data-draw='arhstore' data-source='arhist'></div></div>
+    <div class='bv-card' style='margin-top:var(--cds-gap-md)'><h2>AR Bolttech per ERO<small>2 bulan penuh + bulan berjalan MTD · TSH Ade</small></h2><div data-draw='arhero' data-source='arhist'></div></div>
 
     <div class='bv-sec' id='komparasi'><h2>Komparasi TSH</h2><p>Bandingkan 2 TSH berdampingan, boleh beda territory. Bagian ini tidak ikut filter Territory/LOB/TSH di header.</p></div>
     <div class='bv-cmp' data-draw='cmp' data-source='tsh stores daily weekly ero info'></div>
@@ -768,5 +768,5 @@
 </div>
 
 <script src='bv-helpers.js'></script>
-<script src='bv-app.js?v=20270102a'></script>
+<script src='bv-app.js?v=20270102b'></script>
 <script src="ux.js"></script>
