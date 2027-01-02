@@ -509,7 +509,7 @@
   // hijau hanya jika % Ach MTD DAN estimasi sudah >= threshold; kuning = estimasi lolos tapi Ach MTD belum
   const passCls = (x, thr) => (!x || x.est_pct == null ? 'mute' : x.est_pct >= thr && (x.ach || 0) >= thr ? 'ok' : x.est_pct >= thr ? 'warn' : 'bad');
   OP.passCls = passCls;
-  function needT(x, thr, i) { if (!x || !x.target) return OP.el('span', 'mute', '—'); const dl = i ? Math.max(1, i.days_left) : 1; const nt = (thr * x.target - x.mtd) / dl;
+  function needT(x, thr, i, o) { if (!x || !x.target) return OP.el('span', 'mute', '—'); const f = OP.focus(o, i); const dl = i ? Math.max(1, f ? f.left : i.days_left) : 1; const nt = (thr * x.target - x.mtd) / dl;
     if (nt <= 0) return OP.el('span', 'ok', 'lolos ✓'); const s = OP.el('span', x.avg7 != null && x.avg7 >= nt ? 'ok' : 'bad', OP.rp(nt)); s.title = 'Rata-rata 7 hari terakhir ' + OP.rp(x.avg7); return s; }
   dash.draw('provcards', (el) => {
     const r = OP.rows('tsh'), k = OP.rows('kpi'); if (!r || !k) return OP.wait(el, 'tsh');
@@ -524,10 +524,10 @@
       const w = OP.w({ territory: p.terr, operator: o });
       const sub = OP.el('div', 'bv-sub'); sub.append('Ach MTD ', OP.span(kk ? OP.pct(kk.ach) : '—', 'kpi', 'ach', w, kk && kk.ach >= thr ? 'ok' : 'bad', 'b'), ' · Est ', OP.span(kk ? OP.pct(kk.est_pct) : '—', 'kpi', 'est_pct', w, pc, 'b'));
       const g = OP.el('div', 'bv-ch-ns'); g.append(OP.el('b', pass === rows.length ? 'ok' : 'bad', pass + ' / ' + rows.length), ' TSH lolos (Ach & Est ≥ ' + OP.pct(thr, 0) + ') · ' + ontrack + ' TSH estimasi ≥ ' + OP.pct(thr, 0));
-      const inf = info(); const dl = inf ? Math.max(1, inf.days_left) : 1;
+      const inf = info(); const fo = OP.focus(o, inf); const dl = inf ? Math.max(1, fo ? fo.left : inf.days_left) : 1;
       const nd = OP.el('div', 'bv-ch-need');
       if (kk && kk.target) { const nt = (thr * kk.target - kk.mtd) / dl;
-        nd.append(OP.el('span', 'mute', 'Butuh/hari sampai closing untuk ' + OP.pct(thr, 0) + ' target'), OP.el('b', nt <= 0 ? 'ok' : (kk.avg7 >= nt ? 'ok' : 'bad'), nt <= 0 ? 'sudah lolos ✓' : OP.rp(nt)),
+        nd.append(OP.el('span', 'mute', 'Butuh/hari ' + (fo ? fo.label : 'sampai closing') + ' untuk ' + OP.pct(thr, 0) + ' target'), OP.el('b', nt <= 0 ? 'ok' : (kk.avg7 >= nt ? 'ok' : 'bad'), nt <= 0 ? 'sudah lolos ✓' : OP.rp(nt)),
           OP.el('span', 'mute', 'rata-rata 7 hari terakhir ' + OP.rp(kk.avg7) + (nt > 0 ? (kk.avg7 >= nt ? ' — cukup' : ' — kurang ' + OP.rp(nt - kk.avg7) + '/hari') : ''))); }
       card.append(h, bar, sub, g, nd); el.append(card);
     }
@@ -539,7 +539,7 @@
     const t = OP.el('table', 'bv-tbl bv-prov'); t.setAttribute('data-source', 'tsh'); t.setAttribute('data-row-key', 'tsh,operator');
     const h1 = t.createTHead().insertRow(); const h2 = t.tHead.insertRow();
     const th0 = OP.el('th', null, 'TSH'); th0.rowSpan = 2; th0.setAttribute('data-field', 'tsh'); h1.append(th0);
-    for (const o of OPS3) { const th = OP.el('th', 'grp', o + ' · threshold ' + OP.pct(OP.thr[o], 0)); th.colSpan = 5; th.style.borderBottom = '3px solid ' + OP.colors[o]; th.style.textAlign = 'center'; h1.append(th);
+    for (const o of OPS3) { const fo = OP.focus(o, i); const th = OP.el('th', 'grp', o + ' · threshold ' + OP.pct(OP.thr[o], 0) + (fo && fo.win ? ' · ' + fo.win : '')); th.colSpan = 5; th.style.borderBottom = '3px solid ' + OP.colors[o]; th.style.textAlign = 'center'; h1.append(th);
       [['Target', 'target'], ['MTD', 'mtd'], ['% Ach', 'ach'], ['% Est', 'est_pct'], ['Butuh/hari', null]].forEach(([l, f]) => { const x = OP.el('th', f ? null : 'sep', l); if (f) x.setAttribute('data-field', f); h2.append(x); }); }
     const tb = t.createTBody();
     const cell = (tr, x, c) => { const td = tr.insertCell(); if (c) td.className = c; if (x instanceof Node) td.append(x); else td.textContent = x; return td; };
@@ -548,7 +548,7 @@
     const kLine = (tr, T, label) => { cell(tr, label);
       for (const o of OPS3) { const x = k.find((q) => q.territory === T && q.operator === o) || {}; const w = OP.w({ territory: T, operator: o }); const thr = OP.thr[o];
         cell(tr, OP.span(OP.rp(x.target), 'kpi', 'target', w)); cell(tr, OP.span(OP.rp(x.mtd), 'kpi', 'mtd', w)); cell(tr, OP.span(OP.pct(x.ach), 'kpi', 'ach', w, x.ach >= thr ? 'ok' : 'bad'));
-        cell(tr, OP.span(OP.pct(x.est_pct), 'kpi', 'est_pct', w, passCls(x, thr))); cell(tr, needT(x, thr, i), 'sep'); } };
+        cell(tr, OP.span(OP.pct(x.est_pct), 'kpi', 'est_pct', w, passCls(x, thr))); cell(tr, needT(x, thr, i, o), 'sep'); } };
     for (const [T, grp] of terrGroups(names, (n) => tshTerr.get(n))) {
     for (const n of grp) {
       const tr = tb.insertRow(); cell(tr, OP.el('b', null, n));
@@ -558,7 +558,7 @@
         cell(tr, OP.span(OP.rp(x.target), 'tsh', 'target', w)); cell(tr, OP.span(OP.rp(x.mtd), 'tsh', 'mtd', w));
         cell(tr, OP.span(OP.pct(x.ach), 'tsh', 'ach', w, x.ach != null && x.ach >= thr ? 'ok' : 'bad'));
         const chip = OP.span(chipTxt(pc) + OP.pct(x.est_pct), 'tsh', 'est_pct', w, 'bv-chip ' + pc); if (pc === 'warn') chip.title = 'Estimasi lolos, tapi % Ach MTD belum ' + OP.pct(thr, 0);
-        cell(tr, chip); cell(tr, needT(x, thr, i), 'sep'); }
+        cell(tr, chip); cell(tr, needT(x, thr, i, o), 'sep'); }
     }
     if (T != null) { const tr = tb.insertRow(); tr.className = 'tot op-subtot'; kLine(tr, T, T); }
     }

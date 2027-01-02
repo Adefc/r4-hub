@@ -103,7 +103,7 @@
     opRows.forEach((x, k) => { const thr = OP.thr[x.operator], yy = y2 + 44 + k * 34, bx = M + 100, bw = lw0 - 290; const pc = pcc(OP.passCls(x, thr));
       P.text(M + 12, yy + 9, x.operator, { size: 9, bold: true, color: OPC[x.operator] }); P.rect(bx, yy + 2, bw, 9, PC.grid); P.rect(bx, yy + 2, Math.min(1, (x.ach || 0) / 1.2) * bw, 9, OPC[x.operator]); P.line(bx + thr / 1.2 * bw, yy - 2, bx + thr / 1.2 * bw, yy + 15, PC.fg, 1);
       P.text(bx + bw + 8, yy + 9, 'Ach ' + OP.pct(x.ach) + ' | Est ' + OP.pct(x.est_pct), { size: 8, bold: true, color: pc });
-      const nt = x.target ? (thr * x.target - x.mtd) / Math.max(1, info.days_left) : null; P.text(bx, yy + 24, 'MTD ' + OP.rp(x.mtd) + ' / ' + OP.rp(x.target) + ' | butuh/hari ke ' + OP.pct(thr, 0) + ': ' + (nt == null ? '-' : nt <= 0 ? 'lolos' : OP.rp(nt)), { size: 7, color: PC.mute }); });
+      const nt = x.target ? (thr * x.target - x.mtd) / Math.max(1, (OP.focus(x.operator, info) || { left: info.days_left }).left) : null; P.text(bx, yy + 24, 'MTD ' + OP.rp(x.mtd) + ' / ' + OP.rp(x.target) + ' | butuh/hari ke ' + OP.pct(thr, 0) + ': ' + (nt == null ? '-' : nt <= 0 ? 'lolos' : OP.rp(nt)), { size: 7, color: PC.mute }); });
     const ix0 = M + lw0 + 14, iw = CW - lw0 - 14; panel(ix0, ry, iw, H1, 'Key insights');
     const ins = []; ins.push(['Estimasi ' + opL + ' ' + OP.pct(t.est_pct) + ' dari target' + (t.est_pct >= 1 ? ' - on track.' : '; butuh ' + need(t.need_daily) + '/hari vs rata-rata 7 hari ' + OP.rp(t.avg7) + '.'), stc(t.est_pct)]);
     if (t.mom != null) ins.push(['Estimasi vs bulan lalu: ' + OP.sp(t.mom) + '.', sgc(t.mom)]);
@@ -133,10 +133,10 @@
       if (!SC) { const d = OP.TEN.map((_, j) => sum(all, (a) => a[j])); const q = sum(d, (v) => v); const r = ['Total', ...d.map((v) => (q ? OP.num(v) + ' (' + OP.pct(v / q, 0) + ')' : '0')), OP.num(q)]; r.__tot = 1; tenRows.push(r); } });
     const ph = Math.max(595, 120 + (names.length + 3) * 22 + 60 + tenRows.length * 15 + 60);
     header('Provider x TSH', ph);
-    secTitle(M, 72, 'Penjualan per provider per TSH vs target', 'threshold Indosat & XL 80%, Telkomsel 70% | hijau = Ach MTD & Est >= threshold, kuning = Est lolos tapi Ach belum | butuh/hari = (threshold x target - MTD) / sisa hari');
+    secTitle(M, 72, 'Penjualan per provider per TSH vs target', 'threshold 80% | hijau = Ach MTD & Est >= threshold, kuning = Est lolos tapi Ach belum | butuh/hari = (threshold x target - MTD) / sisa hari ' + (OP.focus('Indosat', info) ? 'fokus provider' : 'bulan'));
     const pcols = [{ h: 'TSH', w: 70, align: 'left' }]; ops3.forEach((o) => { const ab = o === 'XL Axiata' ? 'XL' : o === 'Indosat' ? 'Isat' : 'Tsel'; [['Target', 54], ['MTD', 54], ['Ach', 38], ['Est', 38], ['Butuh/hr', 54]].forEach(([h, w]) => pcols.push({ h: ab + ' ' + h, w })); });
     pcols[0].w += CW - sum(pcols, (c) => c.w);
-    const pcell = (x, o) => { const thr = OP.thr[o]; if (!x) return ['-', '-', '-', '-', '-']; const nt = x.target ? (thr * x.target - x.mtd) / Math.max(1, info.days_left) : null;
+    const pcell = (x, o) => { const thr = OP.thr[o]; if (!x) return ['-', '-', '-', '-', '-']; const nt = x.target ? (thr * x.target - x.mtd) / Math.max(1, (OP.focus(x.operator, info) || { left: info.days_left }).left) : null;
       return [OP.rp(x.target), OP.rp(x.mtd), { t: OP.pct(x.ach), c: x.ach >= thr ? PC.ok : PC.bad }, { t: OP.pct(x.est_pct), c: pcc(OP.passCls(x, thr)), bold: true }, nt == null ? '-' : nt <= 0 ? { t: 'lolos', c: PC.ok } : { t: OP.rp(nt), c: x.avg7 >= nt ? PC.ok : PC.bad }]; };
     const prs = names.map((nm) => [nm, ...ops3.flatMap((o) => pcell(tsh.find((x) => x.tsh === nm && x.operator === o), o))]);
     if (!SC) { const r = ['Total', ...ops3.flatMap((o) => pcell(kpi.find((x) => x.territory === p.terr && x.operator === o), o))]; r.__tot = 1; prs.push(r); }

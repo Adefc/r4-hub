@@ -5,7 +5,20 @@
   const MONL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const OP = {
     st: { sort: 'est_pct', dir: -1, q: '', status: '', eq: '', esort: 'rev', edir: -1 },
-    thr: { 'Indosat': 0.8, 'XL Axiata': 0.8, 'Telkomsel': 0.7 },
+    thr: { 'Indosat': 0.8, 'XL Axiata': 0.8, 'Telkomsel': 0.8 },
+    // fokus operator per bulan (kalender user 2 Jan): butuh/hari per provider = kekurangan ÷ sisa hari di jendela fokus provider itu
+    FOCUS: { '2027-01': { 'Indosat': ['2027-01-01', '2027-01-10'], 'XL Axiata': ['2027-01-11', '2027-01-22'], 'Telkomsel': ['2027-01-23', '2027-01-31'] } },
+    focus(op, i) {
+      if (!i) return null; const F = OP.FOCUS[String(i.month || i.cutoff).slice(0, 7)]; if (!F) return null;
+      const dd = (a, b) => Math.round((OP.day(b) - OP.day(a)) / 864e5), rng = (f) => +f[0].slice(8) + '–' + OP.dshort(f[1]), c = i.cutoff, dl = i.days_left;
+      const sh = (o) => (o === 'XL Axiata' ? 'XL' : o);
+      if (op === 'SEMUA' || !F[op]) return { left: dl, label: 'sisa bulan (' + dl + ' hr)', win: null,
+        note: 'dibagi sisa ' + dl + ' hari bulan ini (fokus: ' + Object.entries(F).map(([o, f]) => sh(o) + ' ' + rng(f)).join(', ') + ')' };
+      const f = F[op], win = 'Fokus ' + rng(f);
+      if (c < f[0]) { const n = dd(f[0], f[1]) + 1; return { left: n, label: win + ' (' + n + ' hr)', win, note: 'belum masuk fokus: dibagi ' + n + ' hari fokus ' + rng(f) }; }
+      if (c < f[1]) { const n = dd(c, f[1]); return { left: n, label: win + ' (sisa ' + n + ' hr)', win, note: 'dibagi sisa ' + n + ' hari fokus (s/d ' + OP.dshort(f[1]) + ')' }; }
+      return { left: dl, label: 'sisa bulan (' + dl + ' hr)', win: win + ' selesai', note: 'fokus ' + rng(f) + ' sudah lewat: dibagi sisa ' + dl + ' hari bulan ini' };
+    },
     colors: { 'Indosat': '#f5b800', 'XL Axiata': '#1f5fd1', 'Telkomsel': '#e0202f', 'Smartfren': '#b0177e' },
     tenorColors: { 'Prepaid': '#9aa5b8', '1 Bulan': '#7fd1c7', '3 Bulan': '#4db6ac', '6 Bulan': '#3b6fe0', '12 Bulan': '#7c4ddb', '24 Bulan': '#f08c2e', 'Lainnya': '#d0d5de' },
     tshColors: ['#3b6fe0', '#1f9d6b', '#7c4ddb', '#f08c2e', '#e0457b', '#4db6ac', '#9aa5b8', '#c08a2b', '#5b6478', '#2f9fd6'],
