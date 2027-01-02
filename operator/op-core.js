@@ -8,6 +8,7 @@
     thr: { 'Indosat': 0.8, 'XL Axiata': 0.8, 'Telkomsel': 0.8 },
     // fokus operator per bulan (kalender user 2 Jan): butuh/hari per provider = kekurangan ÷ sisa hari di jendela fokus provider itu
     FOCUS: { '2027-01': { 'Indosat': ['2027-01-01', '2027-01-10'], 'XL Axiata': ['2027-01-11', '2027-01-22'], 'Telkomsel': ['2027-01-23', '2027-01-31'] } },
+    fx(x, o, i) { const f = x && x.target ? OP.focus(o, i) : null; if (!f || !f.ef) return x; const est = (x.mtd || 0) * f.ef; return { ...x, est, est_pct: est / x.target }; },
     focus(op, i) {
       if (!i) return null; const F = OP.FOCUS[String(i.month || i.cutoff).slice(0, 7)]; if (!F) return null;
       const dd = (a, b) => Math.round((OP.day(b) - OP.day(a)) / 864e5), rng = (f) => +f[0].slice(8) + '–' + OP.dshort(f[1]), c = i.cutoff, dl = i.days_left;
@@ -15,9 +16,12 @@
       if (op === 'SEMUA' || !F[op]) return { left: dl, label: 'sisa bulan (' + dl + ' hr)', win: null,
         note: 'dibagi sisa ' + dl + ' hari bulan ini (fokus: ' + Object.entries(F).map(([o, f]) => sh(o) + ' ' + rng(f)).join(', ') + ')' };
       const f = F[op], win = 'Fokus ' + rng(f);
-      if (c < f[0]) { const n = dd(f[0], f[1]) + 1; return { left: n, label: win + ' (' + n + ' hr)', win, note: 'belum masuk fokus: dibagi ' + n + ' hari fokus ' + rng(f) }; }
-      if (c < f[1]) { const n = dd(c, f[1]); return { left: n, label: win + ' (sisa ' + n + ' hr)', win, note: 'dibagi sisa ' + n + ' hari fokus (s/d ' + OP.dshort(f[1]) + ')' }; }
-      return { left: dl, label: 'sisa bulan (' + dl + ' hr)', win: win + ' selesai', note: 'fokus ' + rng(f) + ' sudah lewat: dibagi sisa ' + dl + ' hari bulan ini' };
+      // estimasi di jendela fokus = laju MTD bulan ini x hari s/d akhir jendela (ef); di luar jendela tetap akhir bulan
+      const inw = c >= f[0] && c <= f[1], E = inw ? { ef: +f[1].slice(8) / +c.slice(8), estL: 's/d ' + OP.dshort(f[1]), estNote: 'estimasi = laju MTD s/d akhir fokus ' + OP.dshort(f[1]) }
+        : { ef: null, estL: '', estNote: 'estimasi = laju MTD s/d akhir bulan (' + (c < f[0] ? 'fokus belum mulai' : 'fokus sudah lewat') + ')' };
+      if (c < f[0]) { const n = dd(f[0], f[1]) + 1; return { ...E, left: n, label: win + ' (' + n + ' hr)', win, note: 'belum masuk fokus: dibagi ' + n + ' hari fokus ' + rng(f) }; }
+      if (c < f[1]) { const n = dd(c, f[1]); return { ...E, left: n, label: win + ' (sisa ' + n + ' hr)', win, note: 'dibagi sisa ' + n + ' hari fokus (s/d ' + OP.dshort(f[1]) + ')' }; }
+      return { ...E, left: dl, label: 'sisa bulan (' + dl + ' hr)', win: win + ' selesai', note: 'fokus ' + rng(f) + ' sudah lewat: dibagi sisa ' + dl + ' hari bulan ini' };
     },
     colors: { 'Indosat': '#f5b800', 'XL Axiata': '#1f5fd1', 'Telkomsel': '#e0202f', 'Smartfren': '#b0177e' },
     tenorColors: { 'Prepaid': '#9aa5b8', '1 Bulan': '#7fd1c7', '3 Bulan': '#4db6ac', '6 Bulan': '#3b6fe0', '12 Bulan': '#7c4ddb', '24 Bulan': '#f08c2e', 'Lainnya': '#d0d5de' },

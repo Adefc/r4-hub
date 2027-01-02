@@ -64,7 +64,7 @@
       let target, mtd, est, thrT;
       if (op === 'SEMUA') { const rs = OPS.map((o) => byOp.get(s.code + '|' + o)).filter(Boolean);
         target = d3.sum(rs, (x) => x.target || 0); mtd = s.mtd || 0; est = s.est || 0; thrT = d3.sum(rs, (x) => (x.target || 0) * THR[x.operator]); }
-      else { const x = byOp.get(s.code + '|' + op) || {}; target = x.target || 0; mtd = x.mtd || 0; est = x.est || 0; thrT = target * THR[op]; }
+      else { const x = byOp.get(s.code + '|' + op) || {}; target = x.target || 0; mtd = x.mtd || 0; est = OP.fx(x, op, i).est || 0; thrT = target * THR[op]; }
       const t = ten.get(s.code) || { '6 Bulan': 0, '12 Bulan': 0, '24 Bulan': 0, unit: 0 };
       const gap = target ? thrT - mtd : null;
       return { code: s.code, store: s.store, tsh: s.tsh, territory: s.territory, target, mtd, ach: target ? mtd / target : null, est, est_pct: target ? est / target : null,
@@ -90,7 +90,7 @@
 
   // ---------- subtitle
   dash.draw('pvsub', (el) => { const i = info(); const op = pvOp(); const nd = needDays(i, op); markOp();
-    el.textContent = (op === 'SEMUA' ? 'semua provider · threshold 80%' : SHORT[op] + (nd && nd.win ? ' · ' + nd.win : '') + ' · threshold ' + Math.round(THR[op] * 100) + '%') + (i ? ' · data s/d ' + OP.dshort(i.cutoff) + ' · sisa ' + i.days_left + ' hari' : '') + (nd ? ' · butuh/hari = kekurangan target bulan (100% / threshold) ' + nd.note : ''); });
+    el.textContent = (op === 'SEMUA' ? 'semua provider · threshold 80%' : SHORT[op] + (nd && nd.win ? ' · ' + nd.win : '') + ' · threshold ' + Math.round(THR[op] * 100) + '%') + (i ? ' · data s/d ' + OP.dshort(i.cutoff) + ' · sisa ' + i.days_left + ' hari' : '') + (nd ? ' · butuh/hari = kekurangan target bulan (100% / threshold) ' + nd.note + (nd.estNote ? ' · ' + nd.estNote : '') : ''); });
 
   // ---------- tenor summary per provider
   dash.draw('pvten', (el) => {
@@ -119,7 +119,7 @@
     const t = OP.el('table', 'bv-tbl op-pvt'); t.setAttribute('data-source', 'stores'); t.setAttribute('data-row-key', 'code');
     const hr = t.createTHead().insertRow(); const rd = () => dash.draw('pvstores');
     hr.append(OP.el('th', null, '#'));
-    [['Store', 'store', 'l'], ['Target', 'target'], ['MTD', 'mtd'], ['% Ach', 'ach'], ['Estimasi', 'est'], ['% Est', 'est_pct'], ['Gap ke ' + thrLbl, 'gap'], ['Butuh/hari 100% ' + wkLbl, 'need100'], ['Butuh/hari ' + thrLbl + ' ' + wkLbl, 'needthr'], ['6 bln', 't6'], ['12 bln', 't12'], ['24 bln', 't24'], ['Unit', 'unit']]
+    [['Store', 'store', 'l'], ['Target', 'target'], ['MTD', 'mtd'], ['% Ach', 'ach'], ['Estimasi' + (nd0 && nd0.ef ? ' ' + nd0.estL : ''), 'est'], ['% Est' + (nd0 && nd0.ef ? ' ' + nd0.estL : ''), 'est_pct'], ['Gap ke ' + thrLbl, 'gap'], ['Butuh/hari 100% ' + wkLbl, 'need100'], ['Butuh/hari ' + thrLbl + ' ' + wkLbl, 'needthr'], ['6 bln', 't6'], ['12 bln', 't12'], ['24 bln', 't24'], ['Unit', 'unit']]
       .forEach(([l, k, c]) => hr.append(sortTh(l, k, c, st, 'sort', 'dir', rd)));
     const tb = t.createTBody();
     const pc = (v) => OP.el('b', v == null ? 'mute' : v >= 1 ? 'ok' : v >= (op === 'SEMUA' ? 0.8 : THR[op]) ? 'warn' : 'bad', OP.pct(v));

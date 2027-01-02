@@ -515,9 +515,9 @@
     const r = OP.rows('tsh'), k = OP.rows('kpi'); if (!r || !k) return OP.wait(el, 'tsh');
     el.replaceChildren(); const p = P();
     for (const o of OPS3) {
-      const thr = OP.thr[o]; const rows = r.filter((x) => inTerr(x) && x.operator === o && x.target > 0);
+      const thr = OP.thr[o]; const rows = r.filter((x) => inTerr(x) && x.operator === o && x.target > 0).map((x) => OP.fx(x, o, info()));
       const pass = rows.filter((x) => passCls(x, thr) === 'ok').length, ontrack = rows.filter((x) => (x.est_pct || 0) >= thr).length;
-      const kk = k.find((x) => x.territory === p.terr && x.operator === o); const pc = passCls(kk, thr);
+      const kk = OP.fx(k.find((x) => x.territory === p.terr && x.operator === o), o, info()); const pc = passCls(kk, thr);
       const card = OP.el('div', 'bv-card bv-ch'); card.style.setProperty('--chc', OP.colors[o]);
       const h = OP.el('div', 'bv-ch-h'); h.append(OP.el('b', null, o), OP.el('span', 'bv-chip ' + pc, 'threshold ' + OP.pct(thr, 0)));
       const bar = OP.el('div', 'bv-ch-bar'); const bi = document.createElement('i'); bi.style.width = Math.min(100, 100 * (kk ? kk.ach || 0 : 0) / 1.2) + '%'; const bu = document.createElement('u'); bu.style.left = (100 * thr / 1.2) + '%'; bar.append(bi, bu);
@@ -539,20 +539,20 @@
     const t = OP.el('table', 'bv-tbl bv-prov'); t.setAttribute('data-source', 'tsh'); t.setAttribute('data-row-key', 'tsh,operator');
     const h1 = t.createTHead().insertRow(); const h2 = t.tHead.insertRow();
     const th0 = OP.el('th', null, 'TSH'); th0.rowSpan = 2; th0.setAttribute('data-field', 'tsh'); h1.append(th0);
-    for (const o of OPS3) { const fo = OP.focus(o, i); const th = OP.el('th', 'grp', o + ' · threshold ' + OP.pct(OP.thr[o], 0) + (fo && fo.win ? ' · ' + fo.win : '')); th.colSpan = 5; th.style.borderBottom = '3px solid ' + OP.colors[o]; th.style.textAlign = 'center'; h1.append(th);
-      [['Target', 'target'], ['MTD', 'mtd'], ['% Ach', 'ach'], ['% Est', 'est_pct'], ['Butuh/hari', null]].forEach(([l, f]) => { const x = OP.el('th', f ? null : 'sep', l); if (f) x.setAttribute('data-field', f); h2.append(x); }); }
+    for (const o of OPS3) { const fo = OP.focus(o, i); const th = OP.el('th', 'grp', o + ' · threshold ' + OP.pct(OP.thr[o], 0) + (fo && fo.win ? ' · ' + fo.win : '') + (fo && fo.ef ? ' · est ' + fo.estL : '')); th.colSpan = 5; th.style.borderBottom = '3px solid ' + OP.colors[o]; th.style.textAlign = 'center'; h1.append(th);
+      [['Target', 'target'], ['MTD', 'mtd'], ['% Ach', 'ach'], ['% Est' + (fo && fo.ef ? ' ' + fo.estL : ''), 'est_pct'], ['Butuh/hari', null]].forEach(([l, f]) => { const x = OP.el('th', f ? null : 'sep', l); if (f) x.setAttribute('data-field', f); h2.append(x); }); }
     const tb = t.createTBody();
     const cell = (tr, x, c) => { const td = tr.insertCell(); if (c) td.className = c; if (x instanceof Node) td.append(x); else td.textContent = x; return td; };
     const chipTxt = (pc) => (pc === 'ok' ? '✓ ' : pc === 'warn' ? '◔ ' : pc === 'bad' ? '✗ ' : '');
     const tshTerr = new Map(r.filter((x) => x.operator === 'SEMUA').map((x) => [x.tsh, x.territory]));
     const kLine = (tr, T, label) => { cell(tr, label);
-      for (const o of OPS3) { const x = k.find((q) => q.territory === T && q.operator === o) || {}; const w = OP.w({ territory: T, operator: o }); const thr = OP.thr[o];
+      for (const o of OPS3) { const x = OP.fx(k.find((q) => q.territory === T && q.operator === o) || {}, o, i); const w = OP.w({ territory: T, operator: o }); const thr = OP.thr[o];
         cell(tr, OP.span(OP.rp(x.target), 'kpi', 'target', w)); cell(tr, OP.span(OP.rp(x.mtd), 'kpi', 'mtd', w)); cell(tr, OP.span(OP.pct(x.ach), 'kpi', 'ach', w, x.ach >= thr ? 'ok' : 'bad'));
         cell(tr, OP.span(OP.pct(x.est_pct), 'kpi', 'est_pct', w, passCls(x, thr))); cell(tr, needT(x, thr, i, o), 'sep'); } };
     for (const [T, grp] of terrGroups(names, (n) => tshTerr.get(n))) {
     for (const n of grp) {
       const tr = tb.insertRow(); cell(tr, OP.el('b', null, n));
-      for (const o of OPS3) { const x = r.find((q) => q.tsh === n && q.operator === o); const thr = OP.thr[o];
+      for (const o of OPS3) { const x = OP.fx(r.find((q) => q.tsh === n && q.operator === o), o, i); const thr = OP.thr[o];
         if (!x) { [0, 1, 2, 3, 4].forEach(() => cell(tr, '—', 'mute')); continue; }
         const w = OP.w({ tsh: n, operator: o }); const pc = passCls(x, thr);
         cell(tr, OP.span(OP.rp(x.target), 'tsh', 'target', w)); cell(tr, OP.span(OP.rp(x.mtd), 'tsh', 'mtd', w));
