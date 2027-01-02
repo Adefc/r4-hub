@@ -161,16 +161,16 @@
     return can; };
   const open = () => { const b = box(); if (!b) return; b.hidden = false; if (typeof b.showPopover === 'function' && b.hasAttribute('popover')) { try { if (!b.matches(':popover-open')) b.showPopover(); } catch (e) { /* tampil biasa */ } } };
   const close = () => { const b = box(); if (!b) return; try { if (b.matches(':popover-open')) b.hidePopover(); } catch (e) { /* sudah tertutup */ } b.hidden = true; };
-  const release = () => { cap.parts = []; cap.files = []; };
+  const release = () => { cap.parts = []; cap.files = []; cap.next = 0; const sv = box() && box().querySelector('[data-capact="save"]'); if (sv) sv.textContent = 'Simpan PNG'; };
 
   dash.draw('gxcapview', (el) => {
     el.replaceChildren(); if (!cap.parts.length) { el.textContent = '—'; return; }
     cap.parts.forEach((p, i) => { const img = document.createElement('img'); img.src = p.url; img.alt = 'Pratinjau ' + p.name; el.append(img);
       if (cap.parts.length > 1) { const c = document.createElement('div'); c.className = 'gx-capn'; c.textContent = 'Bagian ' + (i + 1) + ' dari ' + cap.parts.length + ' · ' + p.rows + ' baris'; el.append(c); } });
   });
-  dash.draw('gxcapinfo', (el) => { el.textContent = cap.parts.length > 1 ? 'Tabel panjang (' + cap.total + ' baris) dipecah jadi ' + cap.parts.length + ' gambar supaya tetap tajam; judul dan header kolom ada di tiap gambar.' : 'Semua baris dan kolom ada dalam satu gambar.'; });
+  dash.draw('gxcapinfo', (el) => { el.textContent = cap.parts.length > 1 ? 'Tabel panjang (' + cap.total + ' baris) dipecah jadi ' + cap.parts.length + ' gambar supaya tetap tajam; judul dan header kolom ada di tiap gambar.' + (dl ? '' : ' Bagikan mengirim semua gambar, Simpan PNG menyimpan satu gambar per ketukan.') : 'Semua baris dan kolom ada dalam satu gambar.'; });
 
-  const gap = () => new Promise((r) => setTimeout(r, 1200)); // jeda antar unduhan: Chrome Android membuang unduhan yang terlalu beruntun
+  const gap = () => new Promise((r) => setTimeout(r, 1200)); // jeda antar simpan lewat Claude (dl.save)
   let busy = false;
   document.addEventListener('click', async (ev) => {
     const btn = ev.target.closest && ev.target.closest('.gx .gcb'); if (!btn || busy) return;
@@ -191,8 +191,10 @@
       catch (e) { if (e && e.name === 'AbortError') return; msg('noshare'); a.hidden = true; } return; }
     if (k === 'copy') { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': cap.parts[0].blob })]); msg('copied'); }
       catch (e) { msg('nocopy'); a.hidden = true; } return; }
-    if (k === 'save' && !dl) { // di luar Claude (GitHub Pages): unduh biasa
-      try { for (const [i, p] of cap.parts.entries()) { if (i) await gap(); const x = document.createElement('a'); x.href = p.url; x.rel = 'noopener'; x.download = p.name; x.click(); } msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
+    if (k === 'save' && !dl) { // di luar Claude (GitHub Pages): satu ketukan = satu file, karena Chrome Android membuang unduhan kedua dst. yang tidak lahir dari ketukan
+      try { const N = cap.parts.length, p = cap.parts[cap.next || 0]; const x = document.createElement('a'); x.href = p.url; x.rel = 'noopener'; x.download = p.name; x.click();
+        if (N > 1) { cap.next = (cap.next || 0) + 1; if (cap.next < N) { a.textContent = 'Simpan gambar ' + (cap.next + 1) + ' dari ' + N; return; } cap.next = 0; a.textContent = 'Simpan PNG'; }
+        msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
     if (k === 'save' && dl) { try { let ok = 0; for (const [i, p] of cap.parts.entries()) { if (i) await gap(); const r = await dl.save({ filename: p.name, data: p.blob }); if (r === true || (r && r.status === 'saved')) ok++; } if (ok) msg('saved'); }
       catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') { msg('wait'); return; } msg('nosave'); a.hidden = true; } }
   });
