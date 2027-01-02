@@ -15,8 +15,8 @@ sama dengan tabel review hariannya). Masukan: SLS-007 (TSV, kolom total_nett_amo
 --seed: hasil run sebelumnya (salinan TERBUKA); hari yang ada di file SLS-007 menimpa hari yang sama di seed.
 Kategori dari kode item_group (4 huruf awal) + item_group_desc:
   device  = ET01 Smartphone, ET03 Tablet, ET05 Laptop/Mac (tanpa unit demo)
-  aksesori= ET02..ET16 selain device, ET10 RepCont (TecPro/ACPP), Com-Soft (software),
-            True Wireless-Aple & Headphone-Aple (AirPods), Smart Watch-Aple (Apple Watch)
+  aksesori= ET02..ET16 selain device, ET10 RepCont (TecPro/ACPP),
+            True Wireless-Aple & Headphone-Aple (AirPods), Smart Watch-Aple (Apple Watch); Com-Soft (Microsoft Office) ikut acc sejak 2 Jan 2027 (Adee)
   omset   = semua baris store itu.
   Ikut ditulis di folder OUT (menu Aksesoris, sejak 30 Des 2026; seed = file bernama sama di folder --seed):
     OUT_ero.json  {rows: [{date, code, ero, acc_q, acc_v, dev, omset}]}  per ERO (kolom sales_name)
@@ -51,7 +51,7 @@ def allowed(code, d):
     s = [c for f, c in PER if f <= d]
     return not PER or code in (s[-1] if s else PER[0][1])
 DEVICE = {'ET01', 'ET03', 'ET05'}
-NOT_ACC = ('Com-Soft', 'True Wireless-Aple', 'Headphone-Aple', 'Smart Watch-Aple')
+NOT_ACC = ('True Wireless-Aple', 'Headphone-Aple', 'Smart Watch-Aple')
 
 
 def dur(desc):  # sama dengan update_day.py channel Bolttech
@@ -357,5 +357,5 @@ if __name__ == '__main__':
     assert _y[('d', 'X', 'iPad')]['acc'] == 4 and _y[('d', 'X', 'iPhone')]['dev'] == 1 and _y[('d', 'X', 'iPhone')]['acc'] == 0 and _y[('d', 'X', 'Tanpa device')]['acc'] == 1
     assert dtype('ET01', 'APPLE') == 'iPhone' and dtype('ET03', 'SAMSUNG') == 'Tablet lain'
     assert iso('11/1/2026') == '2026-11-01' and iso('2026-12-29') == '2026-12-29'
-    assert kind('ET10', 'RepCont-TecProtec', '') is None and kind('ET06', 'Com-Soft-Microsoft', '') is None
+    assert kind('ET10', 'RepCont-TecProtec', '') is None and kind('ET06', 'Com-Soft-Microsoft', '') == 'acc' and kind('ET17', 'Gimick-Mktg-Oth', '') is None
     main(sys.argv[1:])

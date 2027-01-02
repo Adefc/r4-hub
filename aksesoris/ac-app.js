@@ -1,7 +1,7 @@
 (() => {
   // Dashboard Aksesoris: AR Acc & SOB% Acc per store / TSH / territory Region 4 (data acc/data/acc*.json dari tools/build_acc.py, dibuka lock.js)
-  // acc*.json = 11 store Ade (histori Okt–Des); acc_r4*.json = semua store R4 (file SLS-007 semua org); per tanggal+store dipakai acc*.json bila ada
-  // AR Acc = qty aksesori (tanpa AirPods & Apple Watch) / qty device (iPhone, iPad, Mac). SOB% Acc = nilai aksesori / total omset (excl. tax).
+  // acc*.json = 11 store Ade (histori Okt–Des); acc_r4*.json = semua store R4 (file SLS-007 semua org); per tanggal+store dipakai acc_r4*.json bila ada (acc*.json untuk Okt–Nov)
+  // AR Acc = qty aksesori (tanpa AirPods & Apple Watch, MS Office ikut) / qty device (iPhone, iPad, Mac). SOB% Acc = nilai aksesori / total omset (excl. tax).
   const STD = { ar: 1.8, sob: 0.08 };
   // shortcut: nama pendek 11 store Ade ditulis tetap; store lain pakai nama sistem dari acc_r4_stores.json.
   const SHORT = { X008: 'Lippo Mall Kuta', X009: 'New Teuku Umar', X061: 'Trans Studio Mall', X103: 'Gatot Subroto', X109: 'Living World',
@@ -43,15 +43,12 @@
   const UL = () => (SC().unit === 'T' ? 'TSH' : 'Store'), UW = () => (SC().unit === 'T' ? 'TSH' : 'toko');
   const area = (p) => (p.tsh !== 'SEMUA' ? p.tsh : p.ter !== 'SEMUA' ? p.ter : 'Region 4');
   const totL = (p) => 'Total ' + area(p), totN = (n) => `Total (${n} ${UW()})`;
-  // baris data: acc*.json + acc_r4*.json (tanggal+store yang sudah ada di file 11 store itu sendiri tidak diambil dari r4); unit 'T' = store dijumlah ke TSH-nya
-  // per dataset (31 Des): file 11 store yang belum ikut di-update (atau tidak ada, mis. type) diisi dari r4
+  // baris data: acc_r4*.json + acc*.json (hanya tanggal+store yang tidak ada di r4); unit 'T' = store dijumlah ke TSH-nya
   const RC = {};
   const RS = (id, u0) => { const u = u0 || SC().unit, k = id + u; if (RC[k]) return RC[k]; const m = meta(); if (!m) return [];
-    const own = dash.data(id).data || [], have = new Set(own.map((r) => r.date + '|' + r.code));
-    const r4 = dash.data(id + '_r4').data || [], ix = id === 'acc' ? new Map(r4.map((r) => [r.date + '|' + r.code, r])) : null;
-    // acc.json lama tidak punya kolom penetrasi (ip, c_ori, …) sebelum 30 Des: kolom yang tidak ada diisi dari acc_r4 tanggal & store yang sama
-    let rs = own.map((r) => (ix && r && ix.has(r.date + '|' + r.code) ? Object.assign({}, ix.get(r.date + '|' + r.code), r) : r))
-      .concat(r4.filter((r) => r && !have.has(r.date + '|' + r.code))).filter((r) => r && r.date && m[r.code]);
+    // 2 Jan 2027: acc_r4 menang bila tanggal+store ada di sana (aturan acc terbaru: MS Office ikut acc); acc*.json 11 store hanya untuk hari yang tidak ada di r4 (Okt–Nov)
+    const r4 = (dash.data(id + '_r4').data || []).filter((r) => r && r.date), has4 = new Set(r4.map((r) => r.date + '|' + r.code));
+    let rs = (dash.data(id).data || []).filter((r) => r && r.date && !has4.has(r.date + '|' + r.code)).concat(r4).filter((r) => m[r.code]);
     if (u === 'T') rs = rs.map((r) => Object.assign({}, r, { code: 'T:' + m[r.code].tsh }));
     if (u === 'T' && id === 'acc') { const g = {}; rs.forEach((r) => { const o = (g[r.date + '|' + r.code] = g[r.date + '|' + r.code] || { date: r.date, code: r.code });
       Object.keys(r).forEach((f) => { if (typeof r[f] === 'number') o[f] = (o[f] || 0) + r[f]; }); }); rs = Object.values(g); }
