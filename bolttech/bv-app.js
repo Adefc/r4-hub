@@ -1314,7 +1314,7 @@ el.append(row([[tLbl(r)],[ly?B.rp(ly):'—'],[B.rp(r.mtd),'opt'],[B.rp(est),'opt
 
 DW('yoystores',el=>{ var sd=DD('stores'); el.replaceChildren(); if(sd.status!=='ok') return; var all=sd.data, lf=all.filter(s=>Number(s.ly)>0), up=lf.filter(s=>Number(s.est)>=Number(s.ly)).length, nw=all.filter(s=>!(Number(s.ly)>0)&&Number(s.est)>0).length;
 var sm=B.mk('div','bv-eronos-sum'), sp=B.mk('span','warn'); sp.append(B.mk('b',null,up+' naik / '+(lf.length-up)+' turun'),document.createTextNode(' dari '+lf.length+' store yang punya pembanding tahun lalu'+(nw?' · '+nw+' store baru/tanpa pembanding':''))); sm.append(sp); el.append(sm);
-var t=mkTbl(['Store','TSH','Tahun lalu','Estimasi','Selisih','YoY','YTD 2026','YTD 2025','YTD YoY'],2);
+var t=mkTbl(['Store','TSH','Tahun lalu','Estimasi','Selisih','YoY','YTD 2027','YTD 2026','YTD YoY'],2);
 all.filter(s=>Number(s.ytd_ly)>0).map(s=>({s:s,dl:Number(s.est)-Number(s.ly),yy:Number(s.ytd)/Number(s.ytd_ly)-1})).sort((a,b)=>a.yy-b.yy).slice(0,20).forEach(o=>{ var s=o.s; var tr=row([[s.store],[s.tsh],[B.rp(s.ly),'opt'],[B.rp(s.est)],[B.rp(o.dl)],[dEl(Number(s.est)/Number(s.ly)-1)],[B.rp(s.ytd),'opt'],[Number(s.ytd_ly)?B.rp(s.ytd_ly):'—','opt'],[dEl(dl2(s.ytd,s.ytd_ly))]]); tr.children[0].style.textAlign='left'; tr.children[1].style.textAlign='left'; t.body.append(tr); });
 el.append(t.wrap); });
 
@@ -1512,7 +1512,7 @@ t1.body.append(row([[t.tsh+' · '+c],[B.pct(ep,1)],[tI==null?'< 1%':TIERL[tI]],[
 var aT=arT2(Number(t.ar)), arTs=aT==null?0:ARTSH2[aT]; gT+=unitT+arTs; gS+=unitS+arS;
 t2.body.append(row([[t.tsh],[B.rp(unitT)],[B.rp(arTs)+(aT==null?' (AR <15%)':'')],[B.mk('b',null,B.rp(unitT+arTs))],[B.rp(unitS)],[B.rp(arS)],[B.mk('b',null,B.rp(unitS+arS))]])); });
 var cr=chipRow(el); cr('ok',B.rp(gT),'proyeksi insentif seluruh TSH'); cr('ok',B.rp(gS),'proyeksi insentif seluruh Store Leader');
-el.append(t2.wrap,subH('Syarat naik tier per TSH dan channel'),t1.wrap,B.mk('div','bv-tag','Proyeksi memakai estimasi akhir bulan (MTD ÷ hari berjalan × hari sebulan) dan skema insentif Desember yang diasumsikan sama dengan November. Insentif unit = unit TecPro MTD per durasi × tarif tier, dikali faktor proyeksi. Tambahan penjualan/hari = nilai yang harus ditambah di atas run-rate sekarang agar estimasi menyentuh batas tier berikutnya. Insentif ERO tidak ikut karena skemanya belum ada di dashboard. Untuk dicek manual.')); });
+el.append(t2.wrap,subH('Syarat naik tier per TSH dan channel'),t1.wrap,B.mk('div','bv-tag','Proyeksi memakai estimasi akhir bulan (MTD ÷ hari berjalan × hari sebulan) dan skema insentif Januari yang diasumsikan sama dengan Desember. Insentif unit = unit TecPro MTD per durasi × tarif tier, dikali faktor proyeksi. Tambahan penjualan/hari = nilai yang harus ditambah di atas run-rate sekarang agar estimasi menyentuh batas tier berikutnya. Insentif ERO tidak ikut karena skemanya belum ada di dashboard. Untuk dicek manual.')); });
 
 /* 2. Simulator what-if */
 DW('sim_old',el=>{ var td=DD('tsh'), i=info(); el.replaceChildren(); if(td.status!=='ok'||!i) return; var dl=Math.max(1,Number(i.days_left)), tr=td.data.filter(r=>r.level==='tsh').sort(ordTsh); if(!tr.length) return;
@@ -1611,7 +1611,7 @@ if(c.k==null||c.k<3){ var n=c.k==null?0:c.k+1, thr=c.k==null?0.01:TIERT[c.k], up
 else t2.body.append(row([[t.tsh],['sudah tier tertinggi'],['—'],['—']])); });
 if(gsI) subI('Total '+AREA(),GA,'tot');
 var cr=chipRow(el); cr('ok',B.rp(gT),'proyeksi insentif TSH'); cr('ok',B.rp(gS),'proyeksi insentif Store Leader'); cr('ok',B.rp(gE),'proyeksi insentif ERO');
-el.append(t1.wrap,subH('Syarat naik tier'),t2.wrap,B.mk('div','bv-tag','Aturan (disepakati 26/11): tier = % estimasi pencapaian seluruh TSH (bukan per channel), dipakai untuk tarif unit TSH dan Store Leader. AR TSH dari gabungan store Erafone, iBox, Xiaomi. Insentif unit = unit TecPro MTD per durasi 12/24/36 × tarif × faktor proyeksi ×'+F.toFixed(3).replace('.',',')+'. Bonus AR Store Leader per store. ERO = nilai TecPro × faktor proyeksi × persentase menurut estimasi store (1,5% / 3% / 5% / 8%). Skema Desember diasumsikan sama dengan November. Untuk dicek manual.')); });
+el.append(t1.wrap,subH('Syarat naik tier'),t2.wrap,B.mk('div','bv-tag','Aturan (disepakati 26/11): tier = % estimasi pencapaian seluruh TSH (bukan per channel), dipakai untuk tarif unit TSH dan Store Leader. AR TSH dari gabungan store Erafone, iBox, Xiaomi. Insentif unit = unit TecPro MTD per durasi 12/24/36 × tarif × faktor proyeksi ×'+F.toFixed(3).replace('.',',')+'. Bonus AR Store Leader per store. ERO = nilai TecPro × faktor proyeksi × persentase menurut estimasi store (1,5% / 3% / 5% / 8%). Skema Januari diasumsikan sama dengan Desember. Untuk dicek manual.')); });
 
 /* 2 (baru). Simulator: AR% → insentif, per TSH, store, atau ERO */
 function incCalcT(R,i_,tsh,ter,sc,fk){ return incCalc(R,i_,ter,tsh,sc,fk); }
@@ -1645,7 +1645,7 @@ else { var e=RE.find(x=>x.store===sSt.value&&x.ero===sEro.value&&x.tsh===p[0]); 
 row3(tb,'AR ERO',B.pct(a0,1),B.pct(q,1),(q>=a0?'+':'−')+pp1(q-a0)); row3(tb,'TecPro estimasi (unit)',B.f0(tecE2),B.f0(tecE2*g),'+'+B.f0(tecE2*(g-1))); row3(tb,'Estimasi nilai TecPro ERO',B.rp(r0.val),B.rp(r1.val),dR(r1.val-r0.val)); row3(tb,'Estimasi % target store',B.pct(r0.sp,1),B.pct(r1.sp,1),(r1.sp>=r0.sp?'+':'−')+pp1(r1.sp-r0.sp)); row3(tb,'Persentase insentif ERO',B.pct(r0.r,1),B.pct(r1.r,1),r0.r===r1.r?'tetap':'naik'); row3(tb,'Insentif ERO (est)',B.rp(r0.ins),B.rp(r1.ins),dR(r1.ins-r0.ins),true);
 lad=mkTbl(['AR ERO','TecPro (unit)','Nilai TecPro','Persentase','Insentif ERO','Selisih'],1); [null,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5].forEach(v=>{ var gg=v==null?1:v/a0, cc=eroCalc(RS,i,e,gg); lad.body.append(row([[v==null?'Sekarang ('+B.pct(a0,1)+')':B.pct(v,0)],[B.f0(tecE2*gg)],[B.rp(cc.val)],[B.pct(cc.r,1)],[B.mk('b',null,B.rp(cc.ins))],[v==null?'—':dR(cc.ins-r0.ins)]],v==null?'tot':null)); });
 note='Insentif ERO = nilai TecPro × persentase menurut estimasi pencapaian store (di bawah 80% = 1,5%, 80–100% = 3%, 100–120% = 5%, di atas 120% = 8%). Skema ERO tidak punya bonus AR tersendiri; AR yang bagus menambah insentif lewat jumlah TecPro (dan bisa menaikkan persentase bila estimasi store ikut naik).'; }
-out.append(tb.wrap,subH('Tangga AR → insentif'),lad.wrap,B.mk('div','bv-tag',note+' Proyeksi = MTD × faktor '+F.toFixed(3).replace('.',',')+' (hari berjalan ke akhir bulan), device dianggap tetap. Skema Desember diasumsikan sama dengan November. Untuk dicek manual.')); }
+out.append(tb.wrap,subH('Tangga AR → insentif'),lad.wrap,B.mk('div','bv-tag',note+' Proyeksi = MTD × faktor '+F.toFixed(3).replace('.',',')+' (hari berjalan ke akhir bulan), device dianggap tetap. Skema Januari diasumsikan sama dengan Desember. Untuk dicek manual.')); }
 sScope.onchange=()=>{ calc(true); }; sTsh.onchange=()=>{ fill(); calc(true); }; sSt.onchange=()=>{ fillEro(); calc(true); }; sEro.onchange=()=>{ calc(true); }; sl.oninput=()=>{ calc(false); }; fill(); calc(true); });
 
 DW('arstores',el=>{ var sd=DD('stores'); el.replaceChildren(); if(sd.status!=='ok') return;

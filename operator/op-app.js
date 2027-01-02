@@ -33,6 +33,8 @@
   dash.draw('summary', (el) => {
     const r = kRow(), i = info(); el.replaceChildren(); if (!r) { el.textContent = '—'; return; }
     const w = kW(), T = (t) => el.append(document.createTextNode(t)), B = (t, f, c) => el.append(OP.span(t, 'kpi', f, w, c, 'b'));
+    // bulan tanpa target (awal Januari sebelum target masuk): tampilkan MTD dan estimasi saja
+    if (!r.target) { T(terrLabel() + ' (' + opLabel() + ') sudah mencapai '); B(OP.rp(r.mtd), 'mtd'); T('. Target ' + (i ? OP.month(i.month) : 'bulan ini') + ' belum ada, jadi % ach dan % estimasi belum dihitung. Dengan laju sekarang estimasi akhir bulan '); B(OP.rp(r.est), 'est'); T('.'); return; }
     T(terrLabel() + ' (' + opLabel() + ') sudah mencapai '); B(OP.rp(r.mtd), 'mtd'); T(' atau '); B(OP.pct(r.ach), 'ach', OP.stat(r.ach / (i ? i.ideal : 1)));
     T(' dari target '); B(OP.rp(r.target), 'target'); T(' (posisi ideal hari ini ' + (i ? OP.pct(i.ideal, 0) : '—') + '). Dengan laju sekarang estimasi akhir bulan ');
     B(OP.rp(r.est), 'est'); T(' = '); B(OP.pct(r.est_pct), 'est_pct', OP.stat(r.est_pct)); T(' dari target');
@@ -269,7 +271,8 @@
     if (!kr || !tsh || !st || !i) { el.append(OP.el('li', null, '—')); return; }
     const w = kW(), B = (t, src, f, wh, c) => OP.span(t, src, f, wh, c, 'b');
     const item = (icon, color, parts) => { const li = OP.el('li'); const d = OP.el('span', 'd', icon); d.style.background = color; const s = OP.el('span'); parts.forEach((x) => s.append(x)); li.append(d, s); el.append(li); };
-    item(kr.est_pct >= 1 ? '✓' : '!', OP.statColor(kr.est_pct), ['Estimasi ' + opLabel() + ' ', B(OP.pct(kr.est_pct), 'kpi', 'est_pct', w, OP.stat(kr.est_pct)), ' dari target' + (kr.need_daily > 0 ? '; butuh ' : '.'), ...(kr.need_daily > 0 ? [B(OP.rp(kr.need_daily), 'kpi', 'need_daily', w), '/hari vs rata-rata 7 hari terakhir ', B(OP.rp(kr.avg7), 'kpi', 'avg7', w), '.'] : [])]);
+    if (!kr.target) item('i', '#9aa5b8', ['Target ' + OP.month(i.month) + ' belum ada: % ach, % estimasi dan butuh/hari tampil — sampai target masuk. Estimasi akhir bulan ', B(OP.rp(kr.est), 'kpi', 'est', w), '.']);
+    else item(kr.est_pct >= 1 ? '✓' : '!', OP.statColor(kr.est_pct), ['Estimasi ' + opLabel() + ' ', B(OP.pct(kr.est_pct), 'kpi', 'est_pct', w, OP.stat(kr.est_pct)), ' dari target' + (kr.need_daily > 0 ? '; butuh ' : '.'), ...(kr.need_daily > 0 ? [B(OP.rp(kr.need_daily), 'kpi', 'need_daily', w), '/hari vs rata-rata 7 hari terakhir ', B(OP.rp(kr.avg7), 'kpi', 'avg7', w), '.'] : [])]);
     if (p.op === 'SEMUA') {
       const ks = OP.rows('kpi').filter((x) => x.territory === p.terr && ['Indosat', 'XL Axiata', 'Telkomsel'].includes(x.operator)).sort((a, b) => (a.est_pct ?? 9) - (b.est_pct ?? 9));
       if (ks[0]) item('▼', OP.colors[ks[0].operator], ['Operator paling tertinggal: ' + ks[0].operator + ' (est ', B(OP.pct(ks[0].est_pct), 'kpi', 'est_pct', OP.w({ territory: p.terr, operator: ks[0].operator }), OP.stat(ks[0].est_pct)), '), terbaik ' + ks[ks.length - 1].operator + ' (', B(OP.pct(ks[ks.length - 1].est_pct), 'kpi', 'est_pct', OP.w({ territory: p.terr, operator: ks[ks.length - 1].operator }), OP.stat(ks[ks.length - 1].est_pct)), ').']);
