@@ -1892,7 +1892,7 @@ return {blob:blob,url:url,name:name}; }
 var busy=false;
 document.addEventListener('click',async function(ev){ var btn=ev.target.closest&&ev.target.closest('.bv-capbtn'); if(!btn||busy) return; ev.preventDefault(); ev.stopPropagation();
 var u=document.getElementById(btn.getAttribute('data-capunit')); if(!u) return;
-busy=true; btn.setAttribute('aria-busy','true'); cap.url=''; cap.blob=null; cap.file=null; cap.parts=null; cap.files=[]; view.replaceChildren(document.createTextNode('—')); openBox(); setActs(false); msg('busy');
+busy=true; btn.setAttribute('aria-busy','true'); cap.url=''; cap.blob=null; cap.file=null; cap.parts=null; cap.files=[]; cap.next=0; { var sv0=box.querySelector('[data-capact="save"]'); if(sv0) sv0.textContent='Simpan PNG'; } view.replaceChildren(document.createTextNode('—')); openBox(); setActs(false); msg('busy');
 var slim=+btn.getAttribute('data-capslim')||0, hid=[];
 if(slim){ parts(u).filter(function(t){ return t.tagName==='TABLE'&&t.tHead; }).forEach(function(t){ var nc=t.tHead.rows[0].cells.length;
 Array.from(t.rows).forEach(function(tr){ if(tr.cells.length!==nc) return; Array.from(tr.cells).forEach(function(td,i){ if(i>0&&i<nc-1-slim&&td.style.display!=='none'){ hid.push(td); td.style.display='none'; } }); }); }); CAPSUF=' · '+slim+' hari terakhir'; }
@@ -1901,7 +1901,7 @@ if(slim){ var rn=function(n){ return n.replace(/(_\d+dari\d+)?\.png$/,'_ringkas$
 cap.blob=r.blob; cap.url=r.url; cap.name=r.name; cap.parts=r.parts||[r]; try{ cap.file=new File([r.blob],r.name,{type:'image/png'}); }catch(e){ cap.file=null; }
 cap.files=cap.parts.map(function(p){ try{ return new File([p.blob],p.name,{type:'image/png'}); }catch(e){ return null; } }).filter(Boolean);
 view.replaceChildren(); cap.parts.forEach(function(p,i){ var img=document.createElement('img'); img.src=p.url; img.alt='Pratinjau '+p.name; view.append(img);
-if(cap.parts.length>1){ var c=document.createElement('div'); c.style.cssText='font-size:12px;opacity:.75;margin:4px 0 10px'; c.textContent='Gambar '+(i+1)+' dari '+cap.parts.length+(p.rows?' · '+p.rows+' baris':'')+(i===0?' · Bagikan/Simpan mengirim semua gambar':''); view.append(c); } });
+if(cap.parts.length>1){ var c=document.createElement('div'); c.style.cssText='font-size:12px;opacity:.75;margin:4px 0 10px'; c.textContent='Gambar '+(i+1)+' dari '+cap.parts.length+(p.rows?' · '+p.rows+' baris':'')+(i===0?' · Bagikan mengirim semua gambar, Simpan PNG satu gambar per ketukan':''); view.append(c); } });
 var can=setActs(true); msg(can.share||can.copy||can.save?'ready':'hold'); }
 catch(e){ console.error(e); msg('err'); }
 finally{ hid.forEach(function(td){ td.style.display=''; }); CAPSUF=''; busy=false; btn.removeAttribute('aria-busy'); } },true);
@@ -1909,7 +1909,7 @@ box.addEventListener('click',async function(ev){ var a=ev.target.closest&&ev.tar
 if(k==='close'){ closeBox(); return; } if(!cap.blob) return;
 if(k==='share'){ try{ await navigator.share({files:cap.files&&cap.files.length?cap.files:[cap.file],title:cap.name.replace(/\.png$/,'')}); msg('shared'); }catch(e){ if(e&&e.name==='AbortError') return; msg('noshare'); a.hidden=true; } return; }
 if(k==='copy'){ try{ await navigator.clipboard.write([new ClipboardItem({'image/png':cap.blob})]); msg('copied'); }catch(e){ msg('nocopy'); a.hidden=true; } return; }
-if(k==='save'&&cap.parts&&cap.parts.length>1){ try{ var ok=0; for(var pi=0;pi<cap.parts.length;pi++){ var pp=cap.parts[pi]; if(dl){ var rs=await dl.save({filename:pp.name,data:pp.blob}); if(!rs||rs===true||rs.status==='saved') ok++; } else { var pu=URL.createObjectURL(pp.blob), px=document.createElement('a'); px.href=pu; px.download=pp.name; document.body.append(px); px.click(); px.remove(); ok++; await new Promise(function(res){ setTimeout(res,400); }); } } if(ok) msg('saved'); }
+if(k==='save'&&cap.parts&&cap.parts.length>1){ try{ var ok=0; for(var pi=0;pi<cap.parts.length;pi++){ var pp=cap.parts[pi]; if(dl){ var rs=await dl.save({filename:pp.name,data:pp.blob}); if(!rs||rs===true||rs.status==='saved') ok++; } else { /* 2/1/2027: satu ketukan = satu file, Chrome Android membuang unduhan kedua dst. yang tidak lahir dari ketukan */ var n=cap.next||0; pp=cap.parts[n]; var pu=URL.createObjectURL(pp.blob), px=document.createElement('a'); px.href=pu; px.download=pp.name; document.body.append(px); px.click(); px.remove(); setTimeout(function(){ URL.revokeObjectURL(pu); },60000); cap.next=n+1; if(cap.next<cap.parts.length){ a.textContent='Simpan gambar '+(cap.next+1)+' dari '+cap.parts.length; return; } cap.next=0; a.textContent='Simpan PNG'; ok=1; break; } } if(ok) msg('saved'); }
 catch(e){ var c2=e&&e.code; if(c2==='declined') return; if(c2==='rate_limited'){ msg('wait'); return; } msg('nosave'); a.hidden=true; } return; }
 if(k==='save'&&!dl){ try{ var ou=URL.createObjectURL(cap.blob), x=document.createElement('a'); x.href=ou; x.download=cap.name; document.body.append(x); x.click(); x.remove(); setTimeout(function(){ URL.revokeObjectURL(ou); },60000); msg('saved'); }catch(e){ msg('nosave'); a.hidden=true; } return; }
 if(k==='save'&&dl){ try{ var rr=await dl.save({filename:cap.name,data:cap.blob}); if(!rr||rr.status==='saved'||rr===true) msg('saved'); }
