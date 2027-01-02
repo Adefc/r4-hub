@@ -198,13 +198,15 @@
 
   dash.draw('capview', (el) => {
     el.replaceChildren(); if (!cap.url) { el.textContent = '—'; return; }
-    (cap.parts || [cap]).forEach((p, i, all) => { const img = document.createElement('img'); img.src = p.url; img.alt = 'Pratinjau ' + p.name; el.append(img); if (all.length > 1) { const c = document.createElement('div'); c.style.cssText = 'font-size:12px;opacity:.75;margin:4px 0 10px'; c.textContent = 'Gambar ' + (i + 1) + ' dari ' + all.length + (p.rows ? ' · ' + p.rows + ' baris' : '') + (i === 0 ? ' · Bagikan/Simpan mengirim semua gambar' : ''); el.append(c); } });
+    (cap.parts || [cap]).forEach((p, i, all) => { const img = document.createElement('img'); img.src = p.url; img.alt = 'Pratinjau ' + p.name; el.append(img); if (all.length > 1) { const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;margin:4px 0 10px'; const c = document.createElement('span'); c.style.cssText = 'flex:1;font-size:12px;opacity:.75'; c.textContent = 'Gambar ' + (i + 1) + ' dari ' + all.length + (p.rows ? ' · ' + p.rows + ' baris' : '') + (i === 0 ? ' · Bagikan mengirim semua gambar, Simpan PNG satu gambar per ketukan' : '');
+      // tombol per gambar: satu ketukan = satu file, karena Chrome Android bisa membuang unduhan kedua dst. yang tidak lahir dari ketukan
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fx-capb'; b.style.cssText = 'flex:0 0 auto;padding:6px 12px;font-size:13px'; b.setAttribute('data-capact', 'save1'); b.setAttribute('data-i', i); b.textContent = 'Simpan gambar ' + (i + 1); row.append(c, b); el.append(row); } });
   });
 
   let busy = false;
   document.addEventListener('click', async (ev) => {
     const btn = ev.target.closest && ev.target.closest('.fx-cbtn'); if (!btn || busy) return;
-    busy = true; btn.setAttribute('aria-busy', 'true'); cap.url = ''; cap.file = null; cap.parts = null; cap.files = []; open(); acts(false); msg('busy'); dash.draw('capview');
+    busy = true; btn.setAttribute('aria-busy', 'true'); cap.url = ''; cap.file = null; cap.parts = null; cap.files = []; cap.next = 0; { const sv = box() && box().querySelector('[data-capact="save"]'); if (sv) sv.textContent = 'Simpan PNG'; } open(); acts(false); msg('busy'); dash.draw('capview');
     try { const r = await render(btn); if (!r || !r.blob) throw new Error('kosong');
       Object.assign(cap, r); cap.files = (r.parts || [r]).map((p) => { try { return new File([p.blob], p.name, { type: 'image/png' }); } catch (e) { return null; } }).filter(Boolean); try { cap.file = new File([r.blob], r.name, { type: 'image/png' }); } catch (e) { cap.file = null; }
       dash.draw('capview'); const can = acts(true); msg(can.share || can.copy || can.save ? 'ready' : 'hold'); }
@@ -219,10 +221,14 @@
       catch (e) { if (e && e.name === 'AbortError') return; msg('noshare'); a.hidden = true; } return; }
     if (k === 'copy') { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': cap.blob })]); msg('copied'); }
       catch (e) { msg('nocopy'); a.hidden = true; } return; }
-    // beberapa gambar: diunduh satu per satu dengan jeda 1,2 detik (Chrome Android membuang unduhan yang terlalu rapat)
-    if (k === 'save' && cap.parts && cap.parts.length > 1) { try { let ok = 0; for (const p of cap.parts) { if (dl) { const r = await dl.save({ filename: p.name, data: p.blob }); if (r === true || (r && r.status === 'saved')) ok++; } else { const u = URL.createObjectURL(p.blob); const x = document.createElement('a'); x.href = u; x.download = p.name; x.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); ok++; await new Promise((res) => setTimeout(res, 1200)); } } if (ok) msg('saved'); } catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') { msg('wait'); return; } msg('nosave'); a.hidden = true; } return; }
-    if (k === 'save' && !dl) {
-      try { const u = URL.createObjectURL(cap.blob); const x = document.createElement('a'); x.href = u; x.download = cap.name; x.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
+    if ((k === 'save' || k === 'save1') && !dl) { // browser biasa: satu ketukan = satu file, Chrome Android membuang unduhan kedua dst. yang tidak lahir dari ketukan
+      const all = cap.parts && cap.parts.length > 1 ? cap.parts : [cap];
+      try { const one = k === 'save1' ? all[+a.getAttribute('data-i')] : all[cap.next || 0]; if (!one) return; const u = URL.createObjectURL(one.blob); const x = document.createElement('a'); x.href = u; x.download = one.name; document.body.append(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+        if (k === 'save' && all.length > 1) { cap.next = (cap.next || 0) + 1; if (cap.next < all.length) { a.textContent = 'Simpan gambar ' + (cap.next + 1) + ' dari ' + all.length; return; } cap.next = 0; a.textContent = 'Simpan PNG'; }
+        msg('saved'); } catch (e) { msg('nosave'); a.hidden = true; } return; }
+    if ((k === 'save' || k === 'save1') && dl && cap.parts && cap.parts.length > 1) { const all = k === 'save1' ? [cap.parts[+a.getAttribute('data-i')]].filter(Boolean) : cap.parts;
+      try { let ok = 0; for (const p of all) { const r = await dl.save({ filename: p.name, data: p.blob }); if (r === true || (r && r.status === 'saved')) ok++; } if (ok) msg('saved'); }
+      catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') { msg('wait'); return; } msg('nosave'); a.hidden = true; } return; }
     if (k === 'save' && dl) { try { const r = await dl.save({ filename: cap.name, data: cap.blob }); if (r && r.status === 'saved') msg('saved'); }
       catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') { msg('wait'); return; } msg('nosave'); a.hidden = true; } }
   });

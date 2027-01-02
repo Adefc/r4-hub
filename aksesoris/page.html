@@ -535,8 +535,9 @@ html:has(.bv.op-light),html:has(.bv.op-light) body{background:#e9e6e2;color-sche
 .ac-rk.r1{color:#f5c542;background:rgba(245,197,66,.16)}.ac-rk.r2{color:#d3dbe6;background:rgba(211,219,230,.14)}.ac-rk.r3{color:#e8955a;background:rgba(232,149,90,.16)}
 .op-light .ac-rk.r1{color:#a87a00}.op-light .ac-rk.r2{color:#5d6b7e}.op-light .ac-rk.r3{color:#b25a1c}
 /* vs bulan lalu (aturan Adee 30 Des, semua menu): naik = IMPROVE hijau soft, tidak naik = GAGAL pink soft */
-.bv-tbl td.ac-imp{background:rgba(143,207,166,.2);color:#b9e6c8}.bv-tbl td.ac-fail{background:rgba(244,164,196,.2);color:#f7b6cf}
-.op-light .bv-tbl td.ac-imp{background:#e2f4e8;color:#2f7a4f}.op-light .bv-tbl td.ac-fail{background:#fde4ee;color:#b0476f}
+/* teks saja, tanpa latar sel, sama di semua baris (baris territory/total gelap juga) — aturan Adee 2 Jan */
+.bv .bv-tbl td.ac-imp{color:#5fd39b!important}.bv .bv-tbl td.ac-fail{color:#f49ab4!important}
+.bv.op-light .bv-tbl td.ac-imp{color:#1f8a5c!important}.bv.op-light .bv-tbl td.ac-fail{color:#c2577a!important}
 .ac-warn{color:#f2c26b}.op-light .ac-warn{color:#a8741a}
 .ac-chart .ac-hl{fill:var(--color-fg);fill-opacity:.07;transition:opacity .15s}
 .ac-chart rect.ac-hov{opacity:1;stroke:var(--color-fg);stroke-width:1.5}
@@ -695,5 +696,5 @@ polyline.rv-ln{fill:none}
 </div>
 
 <script src="ac-app.js"></script>
-<script src="ac-cap.js"></script>
+<script src="ac-cap.js?v=20270102a"></script>
 <script src="ux.js"></script>
